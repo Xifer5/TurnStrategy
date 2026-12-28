@@ -92,6 +92,7 @@ function chronicleChapterTwo() {
     [state.flags.corralsTaken, 'Caen los Corrales', 'Alguien compró aquí monturas para un viaje muy largo.', 'corrals'],
     [state.flags.forgeTaken, 'Cae la Forja', 'Allí se forjaron grilletes finos, para manos élficas.', 'forge'],
     [state.flags.corralsTaken && state.flags.forgeTaken, 'Se abre el puente', 'El Consejo de los clanes ya no puede ignorarla.', 'bridgeOpen'],
+    [state.flags.chiefBeaten, 'La Jefa de los Corrales', 'Salió a buscarla a campo abierto y tuvo que retirarse a su castillo.', 'chief'],
     [state.flags.councilTaken, 'Cae la Fortaleza del Consejo', 'El cuarto castillo. No queda ningún clan que no la haya visto vencer.', 'council'],
     [state.clan?.title, 'Señora de clan', 'Los clanes la reconocen como gran guerrera y responden ante ella.', 'recognition'],
     [state.clan?.title, 'El brujo', 'El consejero está cautivo con los elfos en otro enclave.', 'revelation'],

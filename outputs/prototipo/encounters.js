@@ -56,6 +56,7 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
       morale: heroMorale(), luck: heroLuck(),
       offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
     },
+    foe: foeFor(scenario),
     returnPosition: returnPosition || homeBase()
   });
   showScreen('battle');
@@ -69,7 +70,8 @@ function forecast(scenario) {
   const garrison = garrisonFor(scenario);
   const hero = isLieutenant() ? lieutenantCombat() : { attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
     offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') };
-  const key = JSON.stringify([scenario, army.map(u => [u.kind, u.count, u.morale]), garrison.troops.map(t => t.count), hero]);
+  const foe = foeFor(scenario);
+  const key = JSON.stringify([scenario, foe?.name, army.map(u => [u.kind, u.count, u.morale]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
   const size = troops => troops.reduce((sum, unit) => sum + unit.count, 0);
   let seed = 7;
@@ -77,7 +79,7 @@ function forecast(scenario) {
   let wins = 0, lost = 0;
   const games = 16;
   for (let i = 0; i < games && army.length; i++) {
-    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, returnPosition: { x: 0, y: 0 } });
+    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, returnPosition: { x: 0, y: 0 } });
     CombatRules.begin(battle);
     for (let turn = 0; turn < 900 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle), rng);
     if (battle.result !== 'victory') continue;
@@ -118,6 +120,7 @@ function endBattle(result) {
     const reward = rewards[b.scenario];
     if (b.scenario === 'raid') state.world.raid = null;
     else state.flags[encounterFlags[b.scenario]] = true;
+    if (b.scenario === 'chief') state.clan.chief = null;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
@@ -128,6 +131,8 @@ function endBattle(result) {
     if (b.scenario === 'council') crownMara();
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
+    // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
+    if (b.scenario === 'chief' && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
     else if (!isLieutenant()) {

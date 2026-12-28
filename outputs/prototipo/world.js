@@ -131,14 +131,15 @@ function endDay() {
   }
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
   moveRaid(events);
+  moveChief(events);
   spawnRaid(events);
   revealAround(state.hero.x, state.hero.y);
   renderMap(); saveGame(true);
   if (newWeek && typeof autosaveWeek === 'function') autosaveWeek();
   maybeIncident();
-  showDayReport(newWeek, [...sources, ...events.lines], events.fight);
+  showDayReport(newWeek, [...sources, ...events.lines], events.fight, events.chief);
 }
-function showDayReport(newWeek, lines, fight) {
+function showDayReport(newWeek, lines, fight, chief) {
   const dialog = document.querySelector('#day-report');
   document.querySelector('#day-report-title').textContent = newWeek ? `Semana ${Math.floor((state.day - 1) / 7) + 1}` : `Día ${state.day}`;
   document.querySelector('#day-report-list').replaceChildren(...lines.map(text => {
@@ -147,10 +148,12 @@ function showDayReport(newWeek, lines, fight) {
     return item;
   }));
   dialog.dataset.fight = String(fight);
+  dialog.dataset.chief = String(Boolean(chief));
   if (typeof sfx === 'function') sfx(newWeek ? 'week' : 'day');
   dialog.showModal();
 }
 document.querySelector('#day-report').addEventListener('close', event => {
+  if (event.target.dataset.chief === 'true' && state.clan?.chief) { event.target.dataset.chief = 'false'; startBattle('chief', state.lastSafePosition); return; }
   if (event.target.dataset.fight === 'true' && state.world.raid) startBattle('raid', state.lastSafePosition);
 });
 document.querySelector('#end-day').addEventListener('click', endDay);

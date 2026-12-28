@@ -402,6 +402,9 @@ function renderLocation() {
     const troops = garrisonFor(encounter).troops;
     const total = troops.reduce((sum, troop) => sum + troop.count, 0);
     enemySummary.textContent = `Ver guarnición · ${total} enemigos en ${troops.length} grupos`;
+    const foe = foeFor(guard);
+    if (foe) desc.textContent += ` Al mando, ${foeLine(foe)}`;
+    else if (guard === 'corrals') desc.textContent += ' La Jefa está fuera: su castillo no la tiene ahora.';
     for (const troop of troops) {
       const row = document.createElement('li');
       const count = document.createElement('strong');

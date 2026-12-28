@@ -170,7 +170,7 @@ test('Corrales y Forja abren el puente y traen dos incidentes más', ({ run }) =
   run("state.day += 3; maybeIncident();");
   assert.strictEqual(run("state.clan.morale"), 1);
   run("startBattle('forge');");
-  assert.strictEqual(run("state.battle.gates['10,5']"), 4);
+  assert.strictEqual(run("state.battle.gates['10,5']"), 5);
   run("endBattle('victory'); state.day += 1; maybeIncident(); resolveIncident('punish');");
   assert.strictEqual(run("[state.clan.orders[3], state.clan.morale, strongholdIncome()].join()"), 'punish,2,1500');
   run("state.flags.clanRoad4 = true; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) state.revealed.add(key(x, y));");
@@ -224,6 +224,19 @@ test('los castillos lejanos avisan hasta que Mara es señora de clan', ({ run })
   assert(run("state.screen === 'map' && farWarning().startsWith('Sin Mara delante')"));
   run("state.clan.title = true; visitCastle(STRONGHOLDS[0]);");
   assert(run("state.screen === 'castle' && !cityData().present()"));
+});
+
+test('los jefes mandan sus castillos y la Jefa sale a cazar hasta que la vencen', ({ run }) => {
+  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); assert = null;".replace(' assert = null;', ''));
+  assert(run("!state.battle.foe"));
+  run("endBattle('victory'); startBattle('forge');");
+  assert(run("state.battle.foe.name === 'Maestro forjador' && state.battle.gates['10,5'] === 5"));
+  run("endBattle('retreat'); state.hero = { x: 6, y: 7 }; state.day = 3; moveChief({ lines: [] });");
+  assert(run("state.clan.chief.x === 10 && foeFor('corrals') === null && tileLocation(10, 11).guard === 'chief'"));
+  run("state.hero = { x: 10, y: 9 }; globalThis.events = { lines: [] }; moveChief(events);");
+  assert(run("events.chief && state.clan.chief.y === 10"));
+  run("startBattle('chief'); endBattle('victory'); moveChief({ lines: [] });");
+  assert.strictEqual(run("[state.flags.chiefBeaten, Boolean(state.clan.chief), foeFor('corrals')?.name, state.battle.scenario, state.battle.result].join()"), 'true,false,Jefa de los Corrales,chief,victory');
 });
 
 console.log(`${passed} pruebas del juego correctas`);

@@ -434,8 +434,15 @@ function paintGate(cell, k) {
   cell.classList.toggle('rubble', hp === 0);
 }
 function renderHero() {
-  const battle = battleUi.battle;
+  const battle = battleUi.battle, foe = battle.foe;
   $('#round-number').textContent = battle.round;
+  $('#bf-foe').hidden = $('#bf-foe-line').hidden = !foe;
+  if (foe) {
+    $('#bf-foe').textContent = CombatRules.orderOn(battle) ? `⚔ ${foe.name} · ${foe.order.name}` : `⚔ ${foe.name}`;
+    $('#bf-foe').title = foeLine(foe);
+    $('#bf-foe').onclick = () => setStatus(foeLine(foe));
+    $('#bf-foe-line').textContent = `Enfrente, ${foeLine(foe)}`;
+  }
   $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? '—' : `${battle.hero.magic}/${maxMagic()}`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }
@@ -684,6 +691,7 @@ function renderBattle() {
     corrals: ['ASALTO · SEGUNDO CASTILLO', 'Los Corrales'],
     forge: ['ASEDIO · LA FORJA', 'La Forja'],
     council: ['ASEDIO · CUARTO CASTILLO', 'Fortaleza del Consejo'],
+    chief: ['ENCUENTRO · CAMPO ABIERTO', 'Jefa de los Corrales'],
     clanRoad1: ['ENCUENTRO · PASO DEL SUR', 'Cobradores del paso'],
     clanRoad2: ['ENCUENTRO · CAZADORES', 'Cazadores sin clan'],
     clanRoad3: ['ENCUENTRO · SUBIDA A LA FORJA', 'Centinelas de la Forja'],

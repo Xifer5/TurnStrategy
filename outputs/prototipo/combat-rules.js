@@ -12,6 +12,7 @@
     corrals: { cols: 15, rows: 11, obstacles: ['7,1', '7,9', '8,5'] },
     forge: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,6', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5'], gateHp: 4, turret: 14 },
     council: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,5', '10,7', '10,8', '10,9', '10,10'], gates: ['10,4', '10,6'], gateHp: 3, turret: 16 },
+    chief: { cols: 13, rows: 9, obstacles: ['6,2', '6,6'] },
     clanRoad1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
     clanRoad2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
@@ -104,14 +105,15 @@
   }
   function canShoot(battle, unit) { return unit.shots > 0 && !engaged(battle, unit); }
 
-  function attackOf(battle, unit) { return unit.attack + (unit.side === 'player' ? battle.hero.attack : 0); }
+  const orderOn = battle => { const order = battle.foe?.order; return Boolean(order && battle.round >= order.round && battle.round < order.round + order.rounds); };
+  function attackOf(battle, unit) { return unit.attack + (unit.side === 'player' ? battle.hero.attack : battle.foe?.attack || 0); }
   function defenseOf(battle, unit) {
-    const base = unit.defense + (unit.side === 'player' ? battle.hero.defense : 0);
+    const base = unit.defense + (unit.side === 'player' ? battle.hero.defense : (battle.foe?.defense || 0) + (orderOn(battle) ? battle.foe.order.defense : 0));
     return unit.defending ? base + Math.max(1, Math.round(base * 0.2)) : base;
   }
-  // Moral y suerte: cada punto da 1 posibilidad entre 24. Por ahora solo suman al bando de Mara.
+  // Moral y suerte: cada punto da 1 posibilidad entre 24. El enemigo solo tiene la moral de su jefe.
   // Las tropas del clan traen su propia moral, que puede ser negativa.
-  const moraleOf = (battle, unit) => unit.side === 'player' ? unit.morale ?? (battle.hero.morale || 0) : 0;
+  const moraleOf = (battle, unit) => unit.side === 'player' ? unit.morale ?? (battle.hero.morale || 0) : battle.foe?.morale || 0;
   const luckOf = (battle, unit) => unit.side === 'player' ? battle.hero.luck || 0 : 0;
   const chance = (points, rng) => points > 0 && rng() < points / 24;
   function modifier(battle, attacker, target, { ranged = false, steps = 0 } = {}) {
@@ -223,6 +225,7 @@
         for (const name of Object.keys(unit.effects || {})) if (--unit.effects[name] <= 0) delete unit.effects[name];
       }
       siegeRound(battle, events);
+      if (battle.foe?.order?.round === battle.round) note(battle, `${battle.foe.name} ordena «${battle.foe.order.name}»: su defensa sube ${battle.foe.order.defense} durante ${battle.foe.order.rounds} rondas.`);
       if (checkResult(battle)) return;
       queue = pending(living(battle));
     }
@@ -236,7 +239,7 @@
     return battle.result;
   }
 
-  function create({ scenario, army, enemies, hero, returnPosition }) {
+  function create({ scenario, army, enemies, hero, foe = null, returnPosition }) {
     const config = scenarios[scenario] || scenarios.quarryBandits;
     const rowFor = (index, total) => Math.min(config.rows - 1, Math.floor((index + 0.5) * config.rows / total));
     const build = (side, list, x) => list.map((troop, index) => ({
@@ -257,6 +260,11 @@
       returnPosition: { ...returnPosition }, log: [], phase: 'setup'
     };
     if (config.gates) battle.gates = Object.fromEntries(config.gates.map(k => [k, config.gateHp || GATE_HP]));
+    if (foe) {
+      battle.foe = { ...foe };
+      for (const unit of battle.units) if (unit.side === 'enemy' && foe.fast?.includes(unit.kind)) unit.speed += foe.haste;
+      for (const k in battle.gates || {}) battle.gates[k] += foe.gateHp || 0;
+    }
     checkResult(battle);
     return battle;
   }
@@ -475,7 +483,7 @@
 
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
-    meleeSpots, engaged, canShoot, canTarget, canDeploy, deploy, begin, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
+    meleeSpots, engaged, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
     create, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
   };
   root.CombatRules = api;

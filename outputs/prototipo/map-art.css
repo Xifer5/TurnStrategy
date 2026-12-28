@@ -220,3 +220,9 @@
   .map-roster .roster-column:first-child .roster-slots:has(.lieutenant-slot) { display: flex; flex-wrap: wrap; }
   .exchange-side button { min-height: 44px; }
 }
+/* Héroe enemigo en combate. */
+#bf-foe { min-height: 32px; max-width: 220px; padding: 4px 10px; border: 2px solid #a5503e; border-radius: 8px; background: #3a1c16ee; color: #ffd9cf; font-size: 12px; font-weight: 700; line-height: 1.25; }
+#bf-foe[hidden], #bf-foe-line[hidden] { display: none; }
+#bf-foe-line { color: #ffc4b5; font-weight: 700; }
+@media (max-width: 600px) { #bf-foe { max-width: 130px; font-size: 11px; } }
+@media (max-width: 600px) { #bf-foe-line { display: none; } }

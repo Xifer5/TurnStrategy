@@ -83,7 +83,7 @@ function homeBase() {
 Object.assign(encounterFlags, { gate1: 'gateTaken', corrals: 'corralsTaken', forge: 'forgeTaken', clanRoad1: 'clanRoad1', clanRoad2: 'clanRoad2', clanRoad3: 'clanRoad3', clanRoad4: 'clanRoad4' });
 Object.assign(enemyGarrisons, {
   gate1: factionEncounter('orc', [['bonebreakers', 7], ['warArchers', 10], ['raiders', 16]]),
-  corrals: factionEncounter('orc', [['boarRiders', 8], ['raiders', 18], ['warArchers', 8]]),
+  corrals: factionEncounter('orc', [['boarRiders', 6], ['raiders', 15], ['warArchers', 7]]),
   forge: factionEncounter('orc', [['bonebreakers', 11], ['warArchers', 12], ['raiders', 10]]),
   clanRoad1: factionEncounter('orc', [['raiders', 12], ['warArchers', 4]]),
   clanRoad2: factionEncounter('orc', [['warArchers', 10], ['boarRiders', 2]]),
@@ -120,7 +120,7 @@ function startChapterTwo() {
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld(),
     clan: { morale: -1, cities: {}, recruitDay: null, incident: null, orders: {}, takenDays: [], moraleDue: [], lastIncidentDay: 0 }
   });
-  Object.assign(state.flags, { pendingEnding: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, clanRoad1: false, clanRoad2: false, clanRoad3: false, clanRoad4: false });
+  Object.assign(state.flags, { pendingEnding: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, chiefBeaten: false, clanRoad1: false, clanRoad2: false, clanRoad3: false, clanRoad4: false });
   // Cruza lo que se puede cargar; Cantoalba no envía nada más.
   state.resources = {
     gold: Math.min(1000, state.resources.gold), wood: Math.min(10, state.resources.wood),
@@ -181,6 +181,7 @@ function takeStronghold(id) {
   const clan = normalizeClan();
   foundClanCity(id);
   clan.takenDays.push(state.day);
+  syncChief();
   revealAround(10, 11);
   revealAround(12, 2);
   if (state.flags.corralsTaken && state.flags.forgeTaken) {

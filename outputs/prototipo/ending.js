@@ -35,7 +35,7 @@ Object.assign(SCENES, {
 });
 
 Object.assign(encounterFlags, { council: 'councilTaken' });
-enemyGarrisons.council = factionEncounter('orc', [['bonebreakers', 16], ['warArchers', 18], ['boarRiders', 8], ['raiders', 26]]);
+enemyGarrisons.council = factionEncounter('orc', [['bonebreakers', 15], ['warArchers', 17], ['boarRiders', 7], ['raiders', 24]]);
 rewards.council = { gold: 800, text: 'La Fortaleza del Consejo es tuya. Los jefes de los clanes piden reunirse.' };
 
 // La ceremonia: el título, la revelación y la noche de Mara.
