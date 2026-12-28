@@ -18,7 +18,10 @@ const mapPlaces = {
   trail: { atlas: 6, label: 'Rastro' },
   orcCamp: { atlas: 6, label: 'Campamento orco' },
   tower: { atlas: 8, label: 'Torre orca' },
-  frontier: { atlas: 7, label: 'Frontera' }
+  frontier: { atlas: 7, label: 'Frontera' },
+  chest: { atlas: 0, label: 'Cofre' },
+  pile: { atlas: 0, label: 'Recurso suelto' },
+  raid: { atlas: 0, label: 'Incursión' }
 };
 
 function mapPlaceArt(type) {
@@ -41,7 +44,7 @@ function hideEnemyPreview() {
 }
 function showEnemyPreview(tile, location, scenario) {
   const preview = document.querySelector('#enemy-preview');
-  const garrison = enemyGarrisons[scenario];
+  const garrison = garrisonFor(scenario);
   const title = document.createElement('strong');
   title.textContent = location.name;
   const summary = document.createElement('p');
@@ -106,11 +109,11 @@ function renderMap() {
     tile.setAttribute('aria-label', known ? `${terrainName(terrain)}, columna ${x + 1}, fila ${y + 1}` : 'Terreno cubierto por niebla');
     if (known) {
       const loc = tileLocation(x, y);
-      if (loc) {
+      if (loc && !(state.gathered.has(k) && ['chest', 'pile'].includes(loc.type))) {
         const status = mapPlaceStatus(loc, k);
         const label = `${loc.name} · ${mapPlaceLabel(loc, status)}`;
         const encounter = hostileEncounter(loc);
-        const roster = encounter ? enemyGarrisons[encounter].troops.map(troop => `${troop.name}: ${troop.count}`).join(', ') : '';
+        const roster = encounter ? garrisonFor(encounter).troops.map(troop => `${troop.name}: ${troop.count}`).join(', ') : '';
         if (!encounter) tile.title = label;
         tile.setAttribute('aria-label', [label, roster, `columna ${x + 1}, fila ${y + 1}`].filter(Boolean).join(', '));
         tile.classList.add('place-tile');
@@ -120,7 +123,7 @@ function renderMap() {
         }
         if (encounter) {
           tile.classList.add('hostile-tile');
-          const avatar = unitSprite(enemyGarrisons[encounter].avatar);
+          const avatar = unitSprite(garrisonFor(encounter).avatar);
           avatar.classList.add('enemy-map-avatar');
           tile.append(avatar);
           const inspect = () => showEnemyPreview(tile, loc, encounter);
@@ -287,6 +290,7 @@ function travelToSelection() {
     state.lastSafePosition = { x, y };
   }
   renderMap();
+  if (loc && collect(loc, key(x, y))) { renderMap(); saveGame(true); openLevelUp(); return; }
   if (loc?.type === 'castle') {
     openCastle();
     saveGame(true);
@@ -361,7 +365,7 @@ function renderLocation() {
   const encounter = hostileEncounter(loc);
   if (encounter) {
     enemyDetails.hidden = false;
-    const troops = enemyGarrisons[encounter].troops;
+    const troops = garrisonFor(encounter).troops;
     const total = troops.reduce((sum, troop) => sum + troop.count, 0);
     enemySummary.textContent = `Ver guarnición · ${total} enemigos en ${troops.length} grupos`;
     for (const troop of troops) {
@@ -396,6 +400,9 @@ function renderLocation() {
     const site = resourceSites[loc.type];
     if (state.ownedSites.has(k)) { action.textContent = `Controlado · +${site.daily} ${site.label}/día`; action.disabled = true; }
     else { action.textContent = `Reclamar · +${site.initial} ${site.label}`; action.onclick = () => claimSite(k); }
+  } else if (['chest', 'pile'].includes(loc.type) && !state.gathered.has(k)) {
+    action.textContent = loc.type === 'chest' ? 'Abrir el cofre' : 'Recoger';
+    action.onclick = () => { collect(loc, k); renderMap(); saveGame(true); };
   } else if (loc.type === 'artifact' && !state.gathered.has(k)) {
     action.textContent = 'Recoger el anillo';
     action.onclick = () => { giveItem('watcher_ring'); state.gathered.add(k); state.visited.add(k); notify('Encontraste el Anillo del Vigía. Equípalo en la ficha de Mara.'); renderMap(); saveGame(true); };
@@ -443,8 +450,9 @@ function gather(resource, amount, k) {
 function claimSite(k) {
   const loc = locations[k], site = resourceSites[loc?.type];
   if (!site || state.ownedSites.has(k) || key(state.hero.x, state.hero.y) !== k || !state.revealed.has(k)) return false;
-  state.ownedSites.add(k); state.visited.add(k); state.resources[loc.type] += site.initial;
-  renderMap(); saveGame(true); notify(`Controlado: +${site.daily} ${site.label}/día. Recibes ${site.initial}.`);
+  const retaken = state.world.lostSites.includes(k);
+  state.ownedSites.add(k); state.visited.add(k); if (!retaken) state.resources[loc.type] += site.initial;
+  renderMap(); saveGame(true); notify(`Controlado: +${site.daily} ${site.label}/día.${retaken ? '' : ` Recibes ${site.initial}.`}`);
   return true;
 }
 
@@ -541,6 +549,8 @@ function openCastle() {
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');
+  const learned = learnFromGuild();
+  if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }
 document.querySelectorAll('[data-castle]').forEach(button => {
   button.addEventListener('click', openCastle);
@@ -630,17 +640,3 @@ document.addEventListener('keydown', event => {
   if (button && !button.disabled) { event.preventDefault(); button.click(); }
 });
 
-document.querySelector('#end-day').addEventListener('click', () => {
-  if (state.battle && !state.battle.result) return;
-  if (!state.asleep && canStillMove() && !window.confirm(`A Mara le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
-  const production = siteProduction();
-  const previousWeek = Math.floor((state.day - 1) / 7) + 1;
-  state.day += 1; state.move = maxMove();
-  for (const [resource, amount] of Object.entries(production)) state.resources[resource] += amount;
-  const weekNumber = Math.floor((state.day - 1) / 7) + 1;
-  const newWeek = weekNumber > previousWeek;
-  if (newWeek) replenishRecruitStock();
-  state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
-  revealAround(state.hero.x, state.hero.y); renderMap(); saveGame(true);
-  notify(`Día ${state.day}: ingresos recibidos · ${maxMove()} movimientos.${newWeek ? ' Reservas renovadas.' : ''}`);
-});

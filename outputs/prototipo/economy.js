@@ -154,5 +154,6 @@ function siteProduction() {
     const type = locations[k]?.type;
     if (resourceSites[type]) production[type] += resourceSites[type].daily;
   }
+  production.gold += skillRank('estates') * 50;
   return production;
 }

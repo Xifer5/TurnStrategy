@@ -14,7 +14,11 @@
     spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', base: 15, step: 10, side: 'enemy' },
     heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', base: 15, step: 10, side: 'player' },
     haste: { name: 'Prisa', symbol: '➤', cost: 2, school: 'elemental', side: 'player', effect: true },
-    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', side: 'player', effect: true }
+    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', side: 'player', effect: true },
+    slow: { name: 'Lentitud', symbol: '⧖', cost: 3, school: 'arcane', side: 'enemy', effect: true },
+    bless: { name: 'Bendición', symbol: '✺', cost: 3, school: 'vital', side: 'player', effect: true },
+    curse: { name: 'Maldición', symbol: '☠', cost: 3, school: 'umbral', side: 'enemy', effect: true },
+    bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', base: 35, step: 15, side: 'enemy' }
   };
   const RANGE_LIMIT = 8;
   const HASTE = 3, SHIELD = 0.3, EFFECT_ROUNDS = 3, DEPLOY_COLUMNS = 2;
@@ -25,7 +29,10 @@
   const unitById = (battle, id) => battle.units.find(u => u.id === id);
   const unitAt = (battle, x, y) => living(battle).find(u => u.x === x && u.y === y);
   const enemiesOf = (battle, unit) => living(battle, unit.side === 'player' ? 'enemy' : 'player');
-  const speedOf = unit => unit.speed + (unit.effects?.haste ? HASTE : 0);
+  const speedOf = unit => Math.max(1, unit.speed + (unit.effects?.haste ? HASTE : 0) - (unit.effects?.slow ? HASTE : 0));
+  // Bendición hace siempre el daño máximo; Maldición, el mínimo.
+  const lowOf = unit => unit.effects?.bless ? unit.max : unit.min;
+  const highOf = unit => unit.effects?.curse ? unit.min : unit.max;
   const totalHp = unit => unit.count > 0 ? (unit.count - 1) * unit.hp + unit.top : 0;
 
   function distance(a, b) {
@@ -97,13 +104,16 @@
     if (!ranged && attacker.ranged) value *= 0.5;
     if (!ranged && has(attacker, 'charge')) value *= 1 + steps * 0.05;
     if (target.effects?.shield) value *= 1 - SHIELD;
+    if (attacker.side === 'player') value *= 1 + 0.1 * ((ranged ? battle.hero.archery : battle.hero.offense) || 0);
+    if (target.side === 'player') value *= 1 - 0.06 * (battle.hero.armorer || 0);
     return value;
   }
   const damageFrom = (perCreature, count, mod) => Math.max(1, Math.floor(perCreature * count * mod));
   function rollDamage(battle, attacker, target, options, rng) {
     const rolls = Math.min(attacker.count, 10);
     let sum = 0;
-    for (let i = 0; i < rolls; i++) sum += attacker.min + Math.floor(rng() * (attacker.max - attacker.min + 1));
+    const low = Math.min(lowOf(attacker), highOf(attacker)), high = Math.max(lowOf(attacker), highOf(attacker));
+    for (let i = 0; i < rolls; i++) sum += low + Math.floor(rng() * (high - low + 1));
     return damageFrom(sum / rolls, attacker.count, modifier(battle, attacker, target, options));
   }
   function killsFor(target, damage) {
@@ -114,8 +124,8 @@
   // Lo que se muestra antes de confirmar un ataque: rango de daño, bajas y respuesta.
   function estimate(battle, attacker, target, options = {}) {
     const mod = modifier(battle, attacker, target, options);
-    const min = damageFrom(attacker.min, attacker.count, mod);
-    const max = damageFrom(attacker.max, attacker.count, mod);
+    const min = damageFrom(Math.min(lowOf(attacker), highOf(attacker)), attacker.count, mod);
+    const max = damageFrom(Math.max(lowOf(attacker), highOf(attacker)), attacker.count, mod);
     const result = { min, max, killsMin: killsFor(target, min), killsMax: killsFor(target, max), retaliation: null };
     if (options.ranged || target.retaliated) return result;
     const answer = (damage, perCreature) => {
@@ -266,11 +276,11 @@
         target.effects = { ...target.effects, [action.spell]: EFFECT_ROUNDS };
         note(battle, `${spell.name} sobre ${target.name}.`);
         events.push({ type: 'spell', spell: action.spell, targetId: target.id, count: target.count });
-      } else if (action.spell === 'spark') {
+      } else if (spell.side === 'enemy') {
         const damage = Math.min(power, totalHp(target));
         const kills = damageUnit(target, damage);
-        note(battle, `${spell.name} quema a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
-        events.push({ type: 'spell', spell: 'spark', targetId: target.id, damage, kills, count: target.count });
+        note(battle, `${spell.name} alcanza a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+        events.push({ type: 'spell', spell: action.spell, targetId: target.id, damage, kills, count: target.count });
       } else {
         const { restored, revived } = healUnit(target, power);
         note(battle, `${spell.name} restaura ${restored} de vida a ${target.name}${revived ? ` y levanta ${revived}` : ''}.`);

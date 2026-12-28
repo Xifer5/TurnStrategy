@@ -146,7 +146,7 @@ function describe(plan) {
     const spell = Rules.spells[action.spell];
     if (spell.effect) return `${spell.name} a ${target.name}: ${spellSummary(action.spell)}`;
     const power = Rules.spellPower(action.spell, battleUi.battle.hero.schools[spell.school], battleUi.battle.hero.power);
-    return action.spell === 'spark'
+    return spell.side === 'enemy'
       ? `${spell.name} a ${target.name}: ${Math.min(power, Rules.totalHp(target))} de daño`
       : `${spell.name} a ${target.name}: recupera ${Math.min(power, Rules.healable(target))} de vida`;
   }
@@ -174,9 +174,9 @@ function reasons(unit) {
   return [
     mine && battle.hero.attack ? `Ataque: ${unit.attack} de la tropa + ${battle.hero.attack} de Mara.` : '',
     mine && battle.hero.defense ? `Defensa: ${unit.defense} de la tropa + ${battle.hero.defense} de Mara${unit.defending ? ', más la postura defensiva' : ''}.` : '',
-    morale ? `Moral ${signed(morale)}: Cantoalba reparada. Puede actuar dos veces en una ronda (${morale} de 24).`
+    morale ? `Moral ${signed(morale)}: ${[state.flags.bastionReady && 'Cantoalba reparada', skillRank('leadership') && 'Liderazgo'].filter(Boolean).join(' y ')}. Puede actuar dos veces en una ronda (${morale} de 24).`
       : `Moral 0: sin turnos extra.${mine ? ' Sube al reparar Cantoalba.' : ''}`,
-    luck ? `Suerte ${signed(luck)}: gratitud de la Aldea del Vado. Puede hacer el doble de daño (${luck} de 24).`
+    luck ? `Suerte ${signed(luck)}: ${[state.flags.villageHelped && 'gratitud de la Aldea del Vado', skillRank('luck') && 'Fortuna'].filter(Boolean).join(' y ')}. Puede hacer el doble de daño (${luck} de 24).`
       : `Suerte 0: sin golpes de suerte.${mine ? ' Sube al ayudar a la Aldea del Vado.' : ''}`
   ].filter(Boolean);
 }
@@ -439,6 +439,10 @@ function spellSummary(id, schools = battleUi.battle.hero.schools) {
   const heroPower = state.screen === 'battle' ? battleUi.battle.hero.power : effectiveHeroStat('power');
   const power = Rules.spellPower(id, schools[Rules.spells[id].school], heroPower);
   return {
+    slow: `-${Rules.HASTE} de velocidad al enemigo durante ${Rules.EFFECT_ROUNDS} rondas`,
+    bless: `daño máximo durante ${Rules.EFFECT_ROUNDS} rondas`,
+    curse: `el enemigo hace el daño mínimo durante ${Rules.EFFECT_ROUNDS} rondas`,
+    bolt: `${power} de daño a un enemigo`,
     spark: `${power} de daño a un enemigo`,
     heal: `recupera ${power} de vida y levanta caídos`,
     haste: `+${Rules.HASTE} de velocidad durante ${Rules.EFFECT_ROUNDS} rondas`,
@@ -467,7 +471,7 @@ function renderBook() {
     tab.addEventListener('click', () => { bookTab = id; renderBook(); $('#spell-tabs [aria-selected="true"]').focus(); });
     return tab;
   }));
-  const cards = Object.entries(Rules.spells).filter(([, spell]) => bookTab === 'all' || spell.school === bookTab).map(([id, spell]) => {
+  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => state.spells.includes(id) && (bookTab === 'all' || spell.school === bookTab)).map(([id, spell]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'bf-spell';
@@ -475,10 +479,17 @@ function renderBook() {
     const poor = magic < spell.cost;
     card.disabled = Boolean(battle && (battle.spellUsed || poor));
     const school = SCHOOLS.find(entry => entry[0] === spell.school)[1];
-    const better = spell.effect || schools[spell.school] >= 3 ? '' : ` · con más maestría: ${Rules.spellPower(id, schools[spell.school] + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}`;
-    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${spellSummary(id, schools)}</span><small>${school} · ${spell.cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
+    const adventure = !battle && adventureSpells[id];
+    const better = adventure || spell.effect || schools[spell.school] >= 3 ? '' : ` · con más maestría: ${Rules.spellPower(id, schools[spell.school] + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}`;
+    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${school} · ${spell.cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
     card.addEventListener('click', () => {
-      if (!battle) { $('#spell-note').textContent = `${spell.name} solo se puede lanzar en combate.`; return; }
+      if (!battle) {
+        if (!adventureSpells[id]) { $('#spell-note').textContent = `${spell.name} solo se puede lanzar en combate.`; return; }
+        const result = castAdventure(id);
+        renderBook();
+        $('#spell-note').textContent = result;
+        return;
+      }
       $('#spellbook').close();
       battleUi.spell = id;
       updateScreen();
@@ -492,7 +503,7 @@ function renderBook() {
     cards.push(empty);
   }
   $('#spell-list').replaceChildren(...cards);
-  $('#spell-note').textContent = !battle ? 'Estos hechizos se lanzan en combate. La magia se recupera en parte cada día.'
+  $('#spell-note').textContent = !battle ? 'Visión y Marcha se lanzan aquí; el resto, en combate. El gremio de magia enseña más.'
     : battle.spellUsed ? 'Mara ya lanzó su hechizo esta ronda.' : 'Elige un hechizo y después su objetivo. Uno por ronda, sin gastar el turno.';
 }
 $('#spellbook').addEventListener('keydown', event => {
@@ -572,7 +583,7 @@ async function play(events, battle) {
       }
       floatText(target, `−${event.damage}${event.kills ? ` · caen ${event.kills}` : ''}`, 'damage');
       flash(target);
-    } else if (event.spell === 'spark') { floatText(target, `✧ −${event.damage}`, 'spark'); flash(target); }
+    } else if (event.damage != null) { floatText(target, `${Rules.spells[event.spell].symbol} −${event.damage}`, 'spark'); flash(target); }
     else if (event.spell === 'heal') floatText(target, `✚ +${event.restored}`, 'heal');
     else floatText(target, `${Rules.spells[event.spell].symbol} ${Rules.spells[event.spell].name}`, 'spark');
     target.querySelector('.bf-count').textContent = event.count;

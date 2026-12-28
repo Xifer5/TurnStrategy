@@ -54,7 +54,7 @@ function renderHeroSheet() {
   }));
 
   const rank = value => ['Sin aprender', 'Iniciado', 'Adepto', 'Maestro'][value] || 'Sin aprender';
-  const morale = state.flags.bastionReady ? 1 : 0, luck = state.flags.villageHelped ? 1 : 0;
+  const morale = heroMorale(), luck = heroLuck();
   const traits = [
     ['🌿', 'Especialidad', 'Voz del bosque', 'Habla con los animales, como le enseñó su maestro druida.'],
     ['★', 'Experiencia', `${stats.xp} / ${stats.nextXp}`, `Faltan ${stats.nextXp - stats.xp} puntos para el nivel ${stats.level + 1}.`],
@@ -62,8 +62,9 @@ function renderHeroSheet() {
     ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
     ['🔥', 'Elemental', rank(state.magicSchools.elemental), 'Mejora Chispa arcana.'],
     ['✚', 'Vital', rank(state.magicSchools.vital), 'Mejora Remiendo.'],
-    ['⚑', 'Moral', morale ? `+${morale}` : '0', morale ? 'Cantoalba reparada: tus tropas pueden actuar dos veces.' : 'Repara Cantoalba para subirla.'],
-    ['♣', 'Suerte', luck ? `+${luck}` : '0', luck ? 'Gratitud de la Aldea del Vado: golpes dobles.' : 'Ayuda a la Aldea del Vado para subirla.']
+    ['⚑', 'Moral', morale ? `+${morale}` : '0', morale ? 'Tus tropas pueden actuar dos veces.' : 'Repara Cantoalba o aprende Liderazgo.'],
+    ...Object.entries(state.skills).map(([id, value]) => [SKILLS[id].icon, SKILLS[id].name, RANK_NAMES[value - 1], SKILLS[id].text]),
+    ['♣', 'Suerte', luck ? `+${luck}` : '0', luck ? 'Golpes de doble daño.' : 'Ayuda a la Aldea del Vado o aprende Fortuna.']
   ];
   document.querySelector('#hs-traits').replaceChildren(...traits.map(([icon, name, value, text]) => {
     const row = document.createElement('div');

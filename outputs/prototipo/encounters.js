@@ -25,7 +25,12 @@ const enemyGarrisons = {
   towerOne: factionEncounter('orc', [['bonebreakers', 12], ['warArchers', 15], ['raiders', 21]]),
   towerTwo: factionEncounter('orc', [['bonebreakers', 19], ['warArchers', 22], ['boarRiders', 8], ['raiders', 29]])
 };
+enemyGarrisons.lomasGuard = { avatar: 'raiders', troops: [bandit(10), banditArcher(6)] };
+enemyGarrisons.dawnGuard = { avatar: 'sentinel', troops: [{ ...enemyGarrisons.crystals.troops[0], count: 4 }, bandit(8)] };
 const rewards = {
+  lomasGuard: { gold: 150, text: 'La cantera de las Lomas queda libre. Ganas 150 de oro.' },
+  dawnGuard: { gold: 180, text: 'La mina del Amanecer queda libre. Ganas 180 de oro.' },
+  raid: { gold: 250, text: 'La incursión se deshace. Recuperas 250 de oro en botín.' },
   quarryBandits: { item: 'road_boots', gold: 100, text: 'Los saqueadores abandonan la cantera. Ganas 100 de oro; la aldea querrá saberlo.' },
   goldBandits: { gold: 200, text: 'La mina queda libre. Ganas 200 de oro y ya puedes reclamarla.' },
   crystals: { item: 'blue_stone', gold: 80, essence: 1, text: 'Los custodios se apagan. Ganas 80 de oro y 1 de esencia.' },
@@ -37,13 +42,14 @@ const rewards = {
 function startBattle(scenario, returnPosition = state.lastSafePosition) {
   const army = humanFactionData.units.filter(unit => (state.army[unit.id] || 0) > 0)
     .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id] }));
-  const garrison = enemyGarrisons[scenario];
+  const garrison = garrisonFor(scenario);
   state.battle = CombatRules.create({
     scenario, army, enemies: garrison.troops,
     hero: {
       attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'),
       magic: state.heroMagic, power: effectiveHeroStat('power'), schools: { ...state.magicSchools },
-      morale: state.flags.bastionReady ? 1 : 0, luck: state.flags.villageHelped ? 1 : 0
+      morale: heroMorale(), luck: heroLuck(),
+      offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
     },
     returnPosition: returnPosition || { x: 2, y: 4 }
   });
@@ -60,23 +66,6 @@ function gainExperience(amount) {
     stats.pendingChoice = true;
   }
 }
-function openLevelUp() {
-  if (state.heroStats.pendingChoice) {
-    document.querySelector('#level-up-modal').hidden = false;
-    document.querySelector('[data-upgrade="elemental"]').disabled = state.magicSchools.elemental >= 3;
-  }
-}
-document.querySelectorAll('.level-options button').forEach(button => button.addEventListener('click', () => {
-  if (!state.heroStats.pendingChoice) return;
-  if (button.dataset.upgrade === 'attack') state.heroStats.attack += 1;
-  if (button.dataset.upgrade === 'defense') state.heroStats.defense += 1;
-  if (button.dataset.upgrade === 'power') state.heroStats.power += 1;
-  if (button.dataset.upgrade === 'knowledge') state.heroStats.knowledge += 1;
-  if (button.dataset.upgrade === 'elemental') state.magicSchools.elemental = Math.min(3, state.magicSchools.elemental + 1);
-  state.heroStats.pendingChoice = false;
-  document.querySelector('#level-up-modal').hidden = true;
-  renderMap(); saveGame(true); notify(`Mejora aplicada: +1 ${{ attack: 'Ataque', defense: 'Defensa', power: 'Potencia', knowledge: 'Sabiduría', elemental: 'Maestría elemental' }[button.dataset.upgrade]}.`);
-}));
 function endBattle(result) {
   const b = state.battle;
   if (!b || b.settled) return;
@@ -89,7 +78,8 @@ function endBattle(result) {
   };
   if (result === 'victory') {
     const reward = rewards[b.scenario];
-    state.flags[encounterFlags[b.scenario]] = true;
+    if (b.scenario === 'raid') state.world.raid = null;
+    else state.flags[encounterFlags[b.scenario]] = true;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;

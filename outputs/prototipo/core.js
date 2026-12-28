@@ -11,9 +11,10 @@ function chapterFlags() {
   return {
     bastionReady: false, armyReady: false, villageAsked: false, villageHelped: false, trailFound: false,
     banditsDefeated: false, goldGuardDefeated: false, crystalGuardDefeated: false, orcScoutsDefeated: false,
-    towerOneTaken: false, towerTwoTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
+    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
   };
 }
+function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
 function createInitialState() {
   const startingHero = maraProfile.starting;
   return {
@@ -24,7 +25,7 @@ function createInitialState() {
     army: { spearmen: 8, archers: 4, pikes: 0, royalArchers: 0, swordsmen: 0, knights: 0, trebuchets: 0, griffins: 0 }, recruitStock: { spearmen: 12, archers: 0, swordsmen: 8, knights: 0, trebuchets: 0, griffins: 0 }, buildings: new Set(['townHall', 'barracks', 'fort']), inventory: ['apprentice_robe'],
     equipment: { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null },
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(),
-    flags: chapterFlags(),
+    flags: chapterFlags(), world: initialWorld(), skills: {}, spells: ['spark', 'heal', 'haste', 'shield'],
     magicSchools: { ...startingHero.magicSchools }, battle: null
   };
 }
@@ -54,7 +55,21 @@ const locations = {
   '18,5': { name: 'Torre de la salida', type: 'tower', guard: 'towerTwo', description: 'Domina la boca oriental del paso. Si cae, el camino queda abierto.' },
   '19,5': { name: 'Tierras orcas', type: 'frontier', description: 'Un territorio que Mara no conoce y que ningún otro ejército quiere pisar.' }
 };
+// Cofres, montones y guardias menores.
+Object.assign(locations, {
+  '3,2': { name: 'Cofre del leñador', type: 'chest', gold: 300, description: 'Un cofre escondido entre las raíces.' },
+  '7,9': { name: 'Cofre del camino', type: 'chest', gold: 400, description: 'Cayó de una carreta que nunca volvió.' },
+  '11,2': { name: 'Cofre de la frontera', type: 'chest', gold: 500, description: 'Sellado con una marca antigua.' },
+  '15,9': { name: 'Cofre enterrado', type: 'chest', gold: 600, description: 'Alguien lo enterró con prisa.' },
+  '3,5': { name: 'Leña apilada', type: 'pile', resource: 'wood', amount: 4, description: 'Troncos secos junto al camino.' },
+  '9,6': { name: 'Bloques abandonados', type: 'pile', resource: 'stone', amount: 4, description: 'Piedra ya cortada.' },
+  '11,7': { name: 'Bolsa perdida', type: 'pile', resource: 'gold', amount: 150, description: 'Monedas desparramadas.' },
+  '15,3': { name: 'Esquirlas de esencia', type: 'pile', resource: 'essence', amount: 2, description: 'Brillan entre la hierba.' }
+});
+Object.assign(locations['14,8'], { guard: 'lomasGuard' });
+Object.assign(locations['13,10'], { guard: 'dawnGuard' });
 const encounterFlags = {
+  lomasGuard: 'lomasCleared', dawnGuard: 'dawnCleared',
   quarryBandits: 'banditsDefeated', goldBandits: 'goldGuardDefeated', crystals: 'crystalGuardDefeated',
   orcScouts: 'orcScoutsDefeated', towerOne: 'towerOneTaken', towerTwo: 'towerTwoTaken'
 };
@@ -143,18 +158,22 @@ function pathTo(tx, ty, budget = state.move) {
   return null;
 }
 function tileLocation(x, y) {
-  return locations[key(x, y)];
+  const raid = state.world.raid;
+  return raid && raid.x === x && raid.y === y ? raidLocation() : locations[key(x, y)];
 }
 function hostileEncounter(location) {
-  return location?.guard && !state.flags[encounterFlags[location.guard]] ? location.guard : null;
+  return location?.guard && (location.guard === 'raid' || !state.flags[encounterFlags[location.guard]]) ? location.guard : null;
 }
 
+function skillRank(id) { return state.skills?.[id] || 0; }
 function equipmentBonus(stat) {
   return Object.values(state.equipment || {}).reduce((sum, itemId) => sum + (itemCatalog[itemId]?.bonuses?.[stat] || 0), 0);
 }
 function effectiveHeroStat(stat) { return (state.heroStats[stat] ?? 1) + equipmentBonus(stat); }
-function maxMagic() { return state.heroMaxMagic + 3 * (effectiveHeroStat('knowledge') - 1); }
-function maxMove() { return MAX_MOVE + equipmentBonus('move'); }
+function maxMagic() { return state.heroMaxMagic + 3 * (effectiveHeroStat('knowledge') - 1) + 3 * skillRank('scholar'); }
+function maxMove() { return MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics'); }
+function heroMorale() { return (state.flags.bastionReady ? 1 : 0) + skillRank('leadership'); }
+function heroLuck() { return (state.flags.villageHelped ? 1 : 0) + skillRank('luck'); }
 
 const unitSpriteOrder = [
   'hero', 'spearmen', 'archers', 'pikes',

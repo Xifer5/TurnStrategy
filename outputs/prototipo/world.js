@@ -1,0 +1,183 @@
+// El mundo entre un día y otro: guarniciones que crecen, incursiones orcas,
+// cofres, montones de recursos y el resumen del amanecer.
+const WEEKLY_GROWTH = 0.07, GROWTH_CAP = 0.35;
+const RAID_EVERY = 14, RAID_FIRST_DAY = 15, RAID_SPEED = 4, RAID_START = { x: 15, y: 5 };
+const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 'esencia' };
+
+// Guarnición actual: la base más el crecimiento acumulado mientras siga en pie.
+function garrisonFor(scenario) {
+  if (scenario === 'raid') {
+    const troops = state.world.raid?.troops || [];
+    return { avatar: troops[0]?.kind || 'raiders', troops };
+  }
+  const base = enemyGarrisons[scenario];
+  return { avatar: base.avatar, troops: base.troops.map(troop => ({ ...troop, count: Math.round(troop.count * (1 + state.world.growth)) })) };
+}
+
+function raidTroops(number) {
+  // Cada incursión llega un poco más fuerte.
+  const scale = 1 + Math.min(1, number * 0.25);
+  return factionEncounter('orc', [['raiders', Math.round(9 * scale)], ['warArchers', Math.round(5 * scale)], ['boarRiders', Math.round(2 * scale)]]).troops;
+}
+function raidTarget(from) {
+  const sites = [...state.ownedSites].map(id => { const [x, y] = id.split(',').map(Number); return { id, x, y }; });
+  sites.sort((a, b) => Math.abs(a.x - from.x) + Math.abs(a.y - from.y) - Math.abs(b.x - from.x) - Math.abs(b.y - from.y));
+  return sites[0] || { id: '2,4', x: 2, y: 4 };
+}
+// Camino de la incursión: cruza niebla, pero no agua ni montaña.
+function raidPath(from, to) {
+  const queue = [{ ...from, path: [] }], seen = new Set([key(from.x, from.y)]);
+  while (queue.length) {
+    const current = queue.shift();
+    if (current.x === to.x && current.y === to.y) return current.path;
+    for (const [dx, dy] of [[-1,0],[0,-1],[0,1],[1,0]]) {
+      const x = current.x + dx, y = current.y + dy, id = key(x, y);
+      if (x < 0 || y < 0 || x >= W || y >= H || seen.has(id) || ['water', 'mountain'].includes(terrainAt(x, y))) continue;
+      seen.add(id);
+      queue.push({ x, y, path: [...current.path, { x, y }] });
+    }
+  }
+  return [];
+}
+function raidLocation() {
+  return { name: 'Incursión orca', type: 'raid', guard: 'raid', description: 'Una partida orca avanza hacia tus tierras. Córtale el paso antes de que llegue.' };
+}
+
+// Sin Mara presente, la guarnición defiende sola con la muralla de su lado.
+function defendCastle() {
+  const army = humanFactionData.units.filter(unit => state.garrisons.cantoalba[unit.id] > 0)
+    .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.garrisons.cantoalba[unit.id] }));
+  if (!army.length) return false;
+  const wall = chainBonus();
+  const battle = CombatRules.create({ scenario: 'raid', army, enemies: state.world.raid.troops,
+    hero: { attack: 0, defense: wall, magic: 0, power: 1, schools: {} }, returnPosition: { x: 2, y: 4 } });
+  CombatRules.begin(battle);
+  for (let turn = 0; turn < 600 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle));
+  const survivors = {};
+  for (const unit of battle.units) if (unit.side === 'player' && unit.count) survivors[unit.kind] = unit.count;
+  state.garrisons.cantoalba = survivors;
+  return battle.result === 'victory';
+}
+function chainBonus() {
+  return ['fort', 'citadel', 'stoneCastle', 'royalKeep'].filter(id => state.buildings.has(id)).length * 2;
+}
+
+function moveRaid(events) {
+  const raid = state.world.raid;
+  if (!raid) return;
+  raid.target = raidTarget(raid);
+  const path = raidPath(raid, raid.target);
+  for (const step of path.slice(0, RAID_SPEED)) {
+    raid.x = step.x; raid.y = step.y;
+    if (step.x === state.hero.x && step.y === state.hero.y) { events.fight = true; break; }
+  }
+  state.revealed.add(key(raid.x, raid.y));
+  if (events.fight) { events.lines.push('¡La incursión orca alcanza a Mara!'); return; }
+  if (raid.x !== raid.target.x || raid.y !== raid.target.y) {
+    const days = Math.max(1, Math.ceil((path.length - RAID_SPEED) / RAID_SPEED));
+    events.lines.push(`Una incursión orca avanza hacia ${locations[raid.target.id].name}: llegará en ${days} ${days === 1 ? 'día' : 'días'}.`);
+    return;
+  }
+  const place = locations[raid.target.id].name;
+  if (raid.target.id === '2,4') {
+    if (defendCastle()) events.lines.push('La guarnición de Cantoalba rechazó la incursión.');
+    else {
+      const lost = Math.floor(state.resources.gold * 0.3);
+      state.resources.gold -= lost;
+      events.lines.push(`La incursión saquea Cantoalba: pierdes ${lost} de oro y la guarnición.`);
+    }
+  } else {
+    state.ownedSites.delete(raid.target.id);
+    state.world.lostSites.push(raid.target.id);
+    events.lines.push(`La incursión arrasa ${place}: deja de producir hasta que vuelvas a reclamarla.`);
+  }
+  state.world.raid = null;
+}
+function spawnRaid(events) {
+  if (state.world.raid || state.flags.towerOneTaken || state.day < RAID_FIRST_DAY || (state.day - RAID_FIRST_DAY) % RAID_EVERY) return;
+  const number = (state.day - RAID_FIRST_DAY) / RAID_EVERY;
+  state.world.raid = { ...RAID_START, troops: raidTroops(number) };
+  state.revealed.add(key(RAID_START.x, RAID_START.y));
+  events.lines.push('Los vigías avisan: una partida orca ha salido del paso.');
+}
+
+function endDay() {
+  if (state.battle && !state.battle.result) return;
+  if (!state.asleep && canStillMove() && !window.confirm(`A Mara le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
+  const production = siteProduction();
+  const sources = [`Cantoalba: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+    const site = resourceSites[locations[id]?.type];
+    return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
+  }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
+  const previousWeek = Math.floor((state.day - 1) / 7);
+  state.day += 1;
+  state.move = maxMove();
+  for (const [resource, amount] of Object.entries(production)) state.resources[resource] += amount;
+  const newWeek = Math.floor((state.day - 1) / 7) > previousWeek;
+  const events = { lines: [], fight: false };
+  if (newWeek) {
+    const before = { ...state.recruitStock };
+    replenishRecruitStock();
+    const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
+      .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
+    events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);
+    if (state.world.growth < GROWTH_CAP) {
+      state.world.growth = Math.min(GROWTH_CAP, state.world.growth + WEEKLY_GROWTH);
+      events.lines.push(`Las guarniciones orcas reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
+    }
+  }
+  state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
+  moveRaid(events);
+  spawnRaid(events);
+  revealAround(state.hero.x, state.hero.y);
+  renderMap(); saveGame(true);
+  if (newWeek && typeof autosaveWeek === 'function') autosaveWeek();
+  showDayReport(newWeek, [...sources, ...events.lines], events.fight);
+}
+function showDayReport(newWeek, lines, fight) {
+  const dialog = document.querySelector('#day-report');
+  document.querySelector('#day-report-title').textContent = newWeek ? `Semana ${Math.floor((state.day - 1) / 7) + 1}` : `Día ${state.day}`;
+  document.querySelector('#day-report-list').replaceChildren(...lines.map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  dialog.dataset.fight = String(fight);
+  if (typeof sfx === 'function') sfx(newWeek ? 'week' : 'day');
+  dialog.showModal();
+}
+document.querySelector('#day-report').addEventListener('close', event => {
+  if (event.target.dataset.fight === 'true' && state.world.raid) startBattle('raid', state.lastSafePosition);
+});
+document.querySelector('#end-day').addEventListener('click', endDay);
+
+// --- Cofres y montones: se recogen al pisarlos ---
+function collect(loc, id) {
+  if (state.gathered.has(id)) return false;
+  if (loc.type === 'pile') {
+    state.gathered.add(id);
+    state.resources[loc.resource] += loc.amount;
+    notify(`Recoges ${loc.amount} de ${RESOURCE_NAMES[loc.resource]}.`);
+    if (typeof sfx === 'function') sfx('coin');
+    return true;
+  }
+  if (loc.type === 'chest') { openChest(loc, id); return true; }
+  return false;
+}
+function openChest(loc, id) {
+  const dialog = document.querySelector('#chest-dialog');
+  dialog.dataset.id = id;
+  document.querySelector('#chest-gold').textContent = `${loc.gold} de oro`;
+  document.querySelector('#chest-xp').textContent = `${Math.round(loc.gold / 5)} de experiencia`;
+  dialog.showModal();
+}
+for (const button of document.querySelectorAll('[data-chest]')) button.addEventListener('click', () => {
+  const dialog = document.querySelector('#chest-dialog'), id = dialog.dataset.id, loc = locations[id];
+  if (state.gathered.has(id)) return dialog.close();
+  state.gathered.add(id);
+  if (button.dataset.chest === 'gold') state.resources.gold += loc.gold;
+  else gainExperience(Math.round(loc.gold / 5));
+  dialog.close();
+  if (typeof sfx === 'function') sfx('coin');
+  renderMap(); saveGame(true); openLevelUp();
+});

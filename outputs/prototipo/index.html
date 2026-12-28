@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="combat.css">
   <link rel="stylesheet" href="map-art.css">
   <link rel="stylesheet" href="hero.css">
+  <link rel="stylesheet" href="world.css">
 </head>
 <body>
   <div class="app-shell">
@@ -191,6 +192,22 @@
     <p id="hs-note" role="status" aria-live="polite"></p>
     <div class="hs-actions"><button type="button" id="hs-book">📖 Libro de hechizos</button><form method="dialog"><button>✓ Listo</button></form></div>
   </dialog>
+  <dialog id="day-report" class="sheet" aria-labelledby="day-report-title">
+    <h2 id="day-report-title"></h2><ul id="day-report-list"></ul>
+    <form method="dialog"><button class="sheet-main">Continuar</button></form>
+  </dialog>
+  <dialog id="chest-dialog" class="sheet" aria-labelledby="chest-title">
+    <h2 id="chest-title">Cofre</h2><p>Elige qué te llevas.</p>
+    <div class="sheet-choices"><button type="button" data-chest="gold"><b aria-hidden="true">◈</b><span id="chest-gold"></span></button><button type="button" data-chest="xp"><b aria-hidden="true">★</b><span id="chest-xp"></span></button></div>
+  </dialog>
+  <dialog id="guild-dialog" class="sheet" aria-labelledby="guild-title">
+    <h2 id="guild-title">Gremio de magia</h2><p id="guild-note"></p><ul id="guild-list"></ul>
+    <form method="dialog"><button class="sheet-main">Listo</button></form>
+  </dialog>
+  <dialog id="market-dialog" class="sheet" aria-labelledby="market-title">
+    <h2 id="market-title">Mercado</h2><p id="market-have"></p><div id="market-list"></div>
+    <form method="dialog"><button class="sheet-main">Listo</button></form>
+  </dialog>
   <div id="enemy-preview" class="enemy-preview" role="tooltip" hidden></div>
   <dialog id="castle-detail" aria-labelledby="castle-detail-title">
     <div class="castle-detail-head"><h2 id="castle-detail-title"></h2><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form></div>
@@ -204,8 +221,8 @@
   <div class="modal-backdrop" id="level-up-modal" hidden>
     <section class="level-modal" role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
       <span class="eyebrow">PROGRESIÓN DEL HÉROE</span><h2 id="level-modal-title">¡Nuevo nivel!</h2>
-      <p>Elige una mejora permanente para Mara.</p>
-      <div class="level-options"><button data-upgrade="attack"><strong>+1 Ataque</strong><small>Refuerza el daño de las tropas bajo tu mando.</small></button><button data-upgrade="defense"><strong>+1 Defensa</strong><small>Reduce el daño que recibe tu ejército.</small></button><button data-upgrade="power"><strong>+1 Potencia</strong><small>Chispa y Remiendo hacen 5 más.</small></button><button data-upgrade="knowledge"><strong>+1 Sabiduría</strong><small>3 puntos más de magia máxima.</small></button><button data-upgrade="elemental"><strong>+1 Maestría elemental</strong><small>Mejora el efecto de Chispa arcana.</small></button></div>
+      <p id="level-up-primary"></p>
+      <div class="level-options" id="level-up-options"></div>
     </section>
   </div>
   <div class="modal-backdrop" id="story-modal" hidden>
@@ -234,6 +251,8 @@
   <script src="economy.js"></script>
   <script src="encounters.js"></script>
   <script src="map-ui.js"></script>
+  <script src="world.js"></script>
+  <script src="guild.js"></script>
   <script src="story.js"></script>
   <script src="save.js"></script>
   <script src="combat-ui.js"></script>

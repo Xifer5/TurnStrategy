@@ -61,6 +61,9 @@ function loadGame() {
     if (!state.equipment) state.equipment = { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null };
     if (!state.magicSchools) state.magicSchools = { elemental: 1, vital: 1, umbral: 0, arcane: 0 };
     state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
+    state.world = { ...initialWorld(), ...saved.world };
+    state.skills = { ...saved.skills };
+    state.spells = saved.spells || ['spark', 'heal', 'haste', 'shield'];
     state.lastSafePosition = { ...(saved.lastSafePosition || (hostileEncounter(tileLocation(state.hero.x, state.hero.y)) ? { x: 2, y: 4 } : state.hero)) };
     if (state.battle && state.battle.version !== 2) {
       if (!state.battle.result) {

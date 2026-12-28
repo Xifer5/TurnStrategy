@@ -60,9 +60,10 @@ function construct(castleId, item) {
   q('#tv-window').close();
   renderResources();
   renderCastle();
+  const learned = learnFromGuild();
   saveGame(true);
   q(`#tv-plots [data-slot="${slot}"]`)?.classList.add('just-built');
-  setCastleStatus(`✓ ${item.name} ${item.upgradeOf ? 'mejorado' : 'construido'}. ${item.desc}`);
+  setCastleStatus(`✓ ${item.name} ${item.upgradeOf ? 'mejorado' : 'construido'}. ${item.desc}${learned.length ? ` Mara aprende: ${learned.join(', ')}.` : ''}`);
 }
 
 function recruit(kind) {
@@ -205,6 +206,8 @@ function renderWindow() {
 function plotAction(city, base) {
   if (!city.built.has(base.id)) return () => inspectBuilding(base);
   if (base.id === 'townHall') return () => openWindow('build');
+  if (base.id === 'market') return openMarket;
+  if (base.id === 'mageGuild') return openGuild;
   const chain = chainOf(city, base.id);
   if (base.id === 'fort') return () => inspectBuilding(chain.find(item => !city.built.has(item.id)) || chain[chain.length - 1]);
   const units = dwellingUnits(city, base.id);
@@ -218,6 +221,8 @@ function plotHint(city, base) {
   if (base.id === 'townHall') return `${castleIncome()} de oro al día`;
   if (base.id === 'fort') return `Tropas semanales ×${Math.max(...chainOf(city, 'fort').filter(item => city.built.has(item.id)).map(item => item.effects.growthMultiplier))}`;
   const units = dwellingUnits(city, base.id);
+  if (base.id === 'market') return 'Comerciar';
+  if (base.id === 'mageGuild') return 'Aprender hechizos';
   if (units.length) return units.map(unit => `${state.recruitStock[unit.id] || 0} ${unit.name.toLowerCase()}`).join(' · ');
   if (base.id === 'training') return 'Evolucionar tropas';
   return 'Ver';
