@@ -60,6 +60,7 @@ function construct(castleId, item) {
   q('#tv-window').close();
   renderResources();
   renderCastle();
+  if (typeof sfx === 'function') sfx('build');
   const learned = learnFromGuild();
   saveGame(true);
   q(`#tv-plots [data-slot="${slot}"]`)?.classList.add('just-built');

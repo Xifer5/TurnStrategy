@@ -1,7 +1,7 @@
 .map-place-art {
   display: block;
   aspect-ratio: 1;
-  background: url("art/map-places.png") no-repeat 0 0 / 300% 300%;
+  background: url("art/map-places.webp") no-repeat 0 0 / 300% 300%;
   pointer-events: none;
 }
 .map-grid .place-tile > .map-place-art {
@@ -159,7 +159,7 @@
 .map-roster .roster-slot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 0; padding: 2px; border-radius: 8px; }
 .map-roster .roster-slot[hidden] { display: none; }
 .map-roster .roster-slot .roster-portrait { width: 100%; max-width: 48px; }
-.map-roster .castle-portrait { background: url("art/map-places.png") 0 0 / 300% 300%, var(--secondary-container); }
+.map-roster .castle-portrait { background: url("art/map-places.webp") 0 0 / 300% 300%, var(--secondary-container); }
 .roster-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.2; }
 
 /* En móvil solo caben el minimapa y las casillas ocupadas. */
