@@ -64,3 +64,5 @@
   #hs-note { min-height: 1.3em; margin: 4px 0; }
   .hs-actions button { min-height: 38px; }
 }
+
+.item-art { width: 1.6em; height: 1.6em; vertical-align: middle; }

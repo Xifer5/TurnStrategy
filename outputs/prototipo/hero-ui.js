@@ -35,7 +35,7 @@ function itemButton(itemId, label) {
   const item = itemCatalog[itemId];
   const button = document.createElement('button');
   button.type = 'button';
-  button.innerHTML = `<b aria-hidden="true">${item.icon}</b>`;
+  button.innerHTML = `<b aria-hidden="true">${ITEM_ART[Object.keys(itemCatalog).find(id => itemCatalog[id] === item)] || item.icon}</b>`;
   button.setAttribute('aria-label', `${label}: ${item.name}. ${item.description}`);
   return button;
 }

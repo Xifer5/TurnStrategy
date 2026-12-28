@@ -186,6 +186,9 @@ function unitSprite(kind) {
   const sprite = document.createElement('span');
   sprite.className = 'unit-sprite';
   sprite.style.backgroundPosition = `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%`;
+  // Las tropas orcas tienen su propia lámina.
+  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf(kind);
+  if (orc >= 0) Object.assign(sprite.style, { backgroundImage: 'url("art/orcos.webp")', backgroundSize: '400% 100%', backgroundPosition: `${orc * 100 / 3}% 0` });
   sprite.setAttribute('aria-hidden', 'true');
   return sprite;
 }
