@@ -19,16 +19,68 @@ function openStoryIntro() {
 }
 function openStoryEnding() {
   if (!state.flags.pendingEnding) return;
+  // La expedición que cruza: lo que sobreviva es con lo que empezará el capítulo II.
+  state.expedition = { army: { ...state.army }, level: state.heroStats.level, day: state.day };
+  const survivors = humanFactionData.units.filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   showStory({
     eyebrow: 'CAPÍTULO I · CIERRE',
     title: 'El paso está abierto',
-    text: 'La segunda torre cae. Al otro lado hay tierras que Mara no conoce y un pueblo que no puede tratar como parte de su reino. Ningún otro ejército quiere entrar: no habrá refuerzos humanos. Una guarnición sostendrá Cantoalba y ella cruzará con quienes hayan sobrevivido, siguiendo el rastro del consejero.',
+    text: 'La segunda torre cae. Al otro lado hay tierras que Mara no conoce y un pueblo que no puede tratar como parte de su reino. Ningún otro ejército quiere entrar: no habrá refuerzos humanos. Una guarnición sostendrá Cantoalba y ella cruzará con quienes hayan sobrevivido, siguiendo el rastro del consejero. Cruzan con Mara: ' + survivors + '.',
     label: 'PRÓXIMO CAPÍTULO · EN PREPARACIÓN', next: 'La ley de los cuatro clanes', button: 'Volver al mapa'
   });
 }
 document.querySelector('#close-story').addEventListener('click', () => {
+  const intro = !state.flags.chapterComplete;
   state.flags.pendingEnding = false;
   document.querySelector('#story-modal').hidden = true;
+  if (intro) playScene('master');
   saveGame(true);
   openLevelUp();
 });
+
+// Escenas cortas del capítulo I. Cada una se ve una sola vez por campaña.
+const SCENES = {
+  master: { title: 'Antes de partir', lines: [
+    ['Maestro', 'No sé qué lo está consumiendo. Eso es lo primero que debes recordar cuando alguien te prometa una respuesta fácil.'],
+    ['Mara', '¿Y él podría reconocerlo?'],
+    ['Maestro', 'Ha conocido cosas que para nosotros solo existen en los márgenes de los libros. Preguntarle no sería una cura. Sería un comienzo.']] },
+  arrival: { title: 'La llegada a Cantoalba', lines: [
+    ['Capitana Elen', 'La puerta no cierra, la mitad de las salas no sirve y en el almacén hay más polvo que grano.'],
+    ['Mara', '¿Qué se puede arreglar?'],
+    ['Capitana Elen', 'Casi todo, si hay madera, piedra y oro. Empiece por donde duerman y entrenen los soldados. No hace falta levantarlo entero: hace falta que de aquí salga un ejército.']] },
+  village: { title: 'La Aldea del Vado', lines: [
+    ['Vecina del Vado', 'Con saqueadores en la cantera no sale un solo carro. Sin carros no hay suministro, ni para nosotros ni para su bastión.'],
+    ['Mara', 'Si despejo la cantera, ¿volverán a trabajar?'],
+    ['Vecina del Vado', 'Volveremos. Y no olvidaremos quién nos ayudó.']] },
+  trail: { title: 'El rastro', lines: [
+    ['Mara', 'Ceniza de hoguera, varias marcas de bota ligera… y una nota con la letra del consejero.'],
+    ['Capitana Elen', '¿Dice dónde están los cautivos?'],
+    ['Mara', 'No. Solo que siguió hacia el paso. Con eso tendrá que bastar.']] },
+  towerOne: { title: 'La torre de la entrada', lines: [
+    ['Capitana Elen', 'Muralla, puerta y arqueros arriba. La catapulta irá abriendo la puerta, pero cada ronda nos costará gente.'],
+    ['Mara', 'Entonces no nos quedamos mirando la muralla.']] },
+  towerTwo: { title: 'La torre de la salida', lines: [
+    ['Capitana Elen', 'Esta es más fuerte que la primera. Si no está segura de sus tropas, volver a Cantoalba no es huir.'],
+    ['Mara', 'Si cae, cruzamos. Quiero saber con cuántos cuento antes de dar la orden.']] }
+};
+const sceneQueue = [];
+function playScene(id) {
+  if (!SCENES[id] || state.flags[`scene_${id}`]) return;
+  state.flags[`scene_${id}`] = true;
+  sceneQueue.push(SCENES[id]);
+  showNextScene();
+}
+function showNextScene() {
+  const dialog = document.querySelector('#scene-dialog');
+  if (dialog.open || !sceneQueue.length) return;
+  const scene = sceneQueue.shift();
+  document.querySelector('#scene-title').textContent = scene.title;
+  document.querySelector('#scene-lines').replaceChildren(...scene.lines.map(([who, text]) => {
+    const line = document.createElement('p'), name = document.createElement('b');
+    name.textContent = who;
+    line.append(name, document.createTextNode(text));
+    return line;
+  }));
+  dialog.showModal();
+}
+document.querySelector('#scene-dialog').addEventListener('close', () => { saveGame(true); showNextScene(); });

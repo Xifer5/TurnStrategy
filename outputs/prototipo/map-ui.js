@@ -442,11 +442,11 @@ function renderLocation() {
     };
   } else if (loc.type === 'village' && !state.flags.villageAsked && !state.flags.villageHelped) {
     action.textContent = 'Escuchar a la aldea';
-    action.onclick = () => { state.flags.villageAsked = true; revealAround(9, 1); notify('«Sin la cantera no comemos». Marcaron en tu mapa dónde acampan los saqueadores.'); renderMap(); saveGame(true); };
+    action.onclick = () => { playScene('village'); state.flags.villageAsked = true; revealAround(9, 1); notify('«Sin la cantera no comemos». Marcaron en tu mapa dónde acampan los saqueadores.'); renderMap(); saveGame(true); };
   } else if (loc.type === 'trail' && !state.flags.trailFound) {
     action.textContent = 'Preguntar al cuervo';
     action.onclick = () => {
-      state.flags.trailFound = true; gainExperience(60);
+      playScene('trail'); state.flags.trailFound = true; gainExperience(60);
       const gift = giveItem('elven_brooch');
       desc.textContent = '';
       notify('El cuervo vio a un viajero de orejas en punta seguir hacia el este, rumbo a las torres. La marca del tronco es suya.' + gift);
@@ -569,6 +569,7 @@ function openCastle() {
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');
+  playScene('arrival');
   const learned = learnFromGuild();
   if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }

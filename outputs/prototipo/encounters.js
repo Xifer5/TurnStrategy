@@ -54,6 +54,7 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
     returnPosition: returnPosition || { x: 2, y: 4 }
   });
   showScreen('battle');
+  playScene(scenario);
   saveGame(true);
 }
 // Pronóstico: juega el combate muchas veces con las mismas reglas y resume cómo suele acabar.
