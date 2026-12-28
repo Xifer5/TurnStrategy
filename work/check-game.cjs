@@ -134,4 +134,11 @@ test('se recorren las pantallas y ventanas sin errores', ({ run }) => {
     startBattle('orcScouts', { x: 2, y: 4 }); beginBattle();`);
 });
 
+test('la crónica cuenta solo lo ya vivido y no adelanta la maldición', ({ run }) => {
+  assert.strictEqual(run('CHRONICLE_STEPS.filter(step => step.done(state.flags)).length'), 1);
+  run("state.flags.trailFound = true; openChronicle();");
+  assert.strictEqual(run('CHRONICLE_STEPS.filter(step => step.done(state.flags)).length'), 2);
+  assert(!/maldi|reliquia/i.test(run('JSON.stringify([CHRONICLE_WORLD, CHRONICLE_MARA, CHRONICLE_STEPS.map(s => [s.title, s.text])])')));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

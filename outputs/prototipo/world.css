@@ -41,3 +41,18 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
   .day-chip > div > small:first-child { display: none; }
   .save-controls button { min-width: 0; padding-inline: 8px; }
 }
+/* Crónica */
+#chronicle-dialog { width: min(640px, 94vw); }
+.chronicle-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+dialog.sheet .chronicle-tabs button[aria-pressed="true"] { background: #e5c885; color: #261d0e; font-weight: 700; }
+#chronicle-body { max-height: 56vh; overflow: auto; padding-right: 6px; line-height: 1.55; }
+#chronicle-body h3 { margin: 14px 0 4px; color: #f0d99c; font-size: 16px; }
+#chronicle-body p { margin: 4px 0 8px; }
+#chronicle-body ol { padding-left: 20px; }
+#chronicle-body summary { cursor: pointer; color: #e5c885; min-height: 32px; }
+#chronicle-body details { margin-bottom: 8px; padding-left: 8px; border-left: 3px solid #8a7444; }
+@media (max-width: 599px) { #open-chronicle span { display: none; } }
+@media (max-width: 599px) {
+  .day-chip .week-label { display: none; }
+  .day-chip { padding-right: 4px; }
+}
