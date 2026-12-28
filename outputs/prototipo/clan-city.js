@@ -102,7 +102,7 @@ function openStronghold() {
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');
-  const learned = learnFromGuild();
+  const learned = isLieutenant() ? [] : learnFromGuild();
   if (learned.length) notify(`Mara aprende del chamán: ${learned.join(', ')}.`);
   saveGame(true);
 }

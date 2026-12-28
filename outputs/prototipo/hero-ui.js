@@ -123,6 +123,7 @@ function renderHeroSheet() {
 }
 
 function openHeroSheet() {
+  if (isLieutenant()) { switchHero(); return; }
   renderHeroSheet();
   heroNote('Pulsa un objeto de la mochila para equiparlo. Pasa el cursor sobre cualquier dato para saber qué hace.');
   if (!heroSheet.open) heroSheet.showModal();

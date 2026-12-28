@@ -111,7 +111,7 @@ function recruit(kind) {
         target = destination;
         q('#castle-detail-action').textContent = `Reclutar ${count} · ${costText(scaledCost(unit.cost, count))}`;
         return destination === 'hero' ? 'Se unen al ejército de Mara.' : 'Se quedan en la guarnición.';
-      }, [...(city.present() && hasRoom(state.army, kind) ? [['hero', 'Ejército de Mara']] : []), ['castle', 'Guarnición del castillo']], max);
+      }, [...(city.present() && hasRoom(state.army, kind) ? [['hero', `Ejército de ${leaderName()}`]] : []), ['castle', 'Guarnición del castillo']], max);
     },
     confirm: () => {
       if (!built) { inspectBuilding(dwelling); return; }
@@ -157,8 +157,8 @@ function evolveBlocked(entry) {
   const count = state.army[entry.from] || 0;
   const city = cityData();
   if (!city.built.has(city.training)) return `Falta ${buildingName(city, city.training)}.`;
-  if (!city.present()) return `Mara debe estar en ${city.name}.`;
-  if (!count) return `Mara no lleva ${entry.fromName.toLowerCase()}.`;
+  if (!city.present()) return `${leaderName()} debe estar en ${city.name}.`;
+  if (!count) return `${leaderName()} no lleva ${entry.fromName.toLowerCase()}.`;
   return canAfford({ gold: count * city.evolutionCost(entry) }) ? '' : 'Oro insuficiente.';
 }
 
@@ -330,7 +330,7 @@ function clickSlot(side, kind, event) {
   hideCastleCard();
   if (selected && selected.side !== side) { moveSelected(castleUi.split || event.shiftKey); return; }
   if (!kind || (selected && selected.kind === kind)) castleUi.selected = null;
-  else if (!cityData().present()) setCastleStatus('Mara está fuera: tráela al castillo para mover tropas.');
+  else if (!cityData().present()) setCastleStatus(`${leaderName()} está fuera: hace falta un héroe en el castillo para mover tropas.`);
   else castleUi.selected = { side, kind };
   renderArmies();
 }
@@ -374,8 +374,9 @@ function renderArmies() {
       return item;
     }));
   }
+  renderHireButton();
   q('#tv-hero-row').classList.toggle('away', !present);
-  q('#tv-hero-label').textContent = present ? 'Mara' : 'Mara (fuera)';
+  q('#tv-hero-label').textContent = present ? leaderName() : `${leaderName()} (fuera)`;
   q('#tv-split').setAttribute('aria-pressed', String(castleUi.split));
   if (selected) setCastleStatus(`${unitInfo(selected.kind).name}: pulsa la otra fila para ${castleUi.split ? 'elegir cuántos mover' : 'moverlos todos'}.`);
 }

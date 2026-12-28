@@ -18,7 +18,7 @@ function createInitialState() {
   const startingHero = maraProfile.starting;
   return {
     screen: 'map', chapter: 1, day: 1, move: MAX_MOVE, asleep: false, destination: null, campaignStarted: false,
-    lastBuildDay: {}, garrisons: { cantoalba: {} },
+    leader: 'mara', bench: null, lastBuildDay: {}, garrisons: { cantoalba: {} },
     resources: { gold: 700, wood: 8, stone: 6, essence: 1 },
     hero: { ...startingHero.position }, lastSafePosition: { ...startingHero.position }, heroHP: startingHero.hp, heroMaxHP: startingHero.hp, heroMagic: startingHero.magic, heroMaxMagic: startingHero.magic, heroStats: { power: 1, knowledge: 1, ...startingHero.stats, pendingChoice: false }, selected: { ...startingHero.position },
     army: { spearmen: 8, archers: 4, pikes: 0, royalArchers: 0, swordsmen: 0, knights: 0, trebuchets: 0, griffins: 0 }, recruitStock: { spearmen: 12, archers: 0, swordsmen: 8, knights: 0, trebuchets: 0, griffins: 0 }, buildings: new Set(['townHall', 'barracks', 'fort']), inventory: ['apprentice_robe'],
@@ -170,7 +170,8 @@ function equipmentBonus(stat) {
 }
 function effectiveHeroStat(stat) { return (state.heroStats[stat] ?? 1) + equipmentBonus(stat); }
 function maxMagic() { return state.heroMaxMagic + 3 * (effectiveHeroStat('knowledge') - 1) + 3 * skillRank('scholar'); }
-function maxMove() { return MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics'); }
+const isLieutenant = () => state.leader === 'lieutenant';
+function maxMove() { return isLieutenant() ? MAX_MOVE : MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics'); }
 function heroMorale() { return (state.flags.bastionReady ? 1 : 0) + skillRank('leadership'); }
 function heroLuck() { return (state.flags.villageHelped ? 1 : 0) + skillRank('luck'); }
 

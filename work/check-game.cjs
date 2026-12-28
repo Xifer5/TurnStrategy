@@ -203,4 +203,20 @@ test('el Consejo cierra el capítulo II con título, revelación y monólogo', (
   assert(run("state.flags.chapterTwoComplete && SCENES.monologue.lines.at(-1)[1].startsWith('Después') && locations['23,4'].description.startsWith('Por aquí')"));
 });
 
+test('el lugarteniente se contrata, alterna, intercambia tropas y cae sin arrastrar a Mara', ({ run }) => {
+  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.resources.gold = 2000;");
+  assert(run("hireLieutenant() && state.resources.gold === 500 && !hireLieutenant()"));
+  assert(run("passTroops('spearmen', true, 5) && state.bench.army.spearmen === 5"));
+  const spearmen = run("state.army.spearmen"), xp = run("state.heroStats.xp"), mana = run("state.heroMagic");
+  run("switchHero()");
+  assert(run("isLieutenant() && state.army.clanRaiders === 8 && maraArmy().spearmen") === spearmen);
+  run("startBattle('corrals')");
+  assert(run("!state.battle || state.battle.result === 'victory'"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("isLieutenant() && state.bench.army.spearmen") === spearmen);
+  run("startBattle('clanRoad1'); endBattle('defeat');");
+  assert(run("!isLieutenant() && !state.bench && state.army.spearmen") === spearmen);
+  assert(run("state.heroStats.xp") === xp && run("state.heroMagic") === mana);
+});
+
 console.log(`${passed} pruebas del juego correctas`);

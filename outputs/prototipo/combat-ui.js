@@ -59,7 +59,8 @@ function buildBoard() {
   board.style.setProperty('--hex-w', `${100 / width}%`);
   board.style.setProperty('--hex-h', `${1.1547 / height * 100}%`);
   $('.bf-stage').dataset.scenario = battle.scenario;
-  $('#bf-hero-art').replaceChildren(unitSprite('hero'));
+  $('#bf-hero-art').replaceChildren(leaderSprite(isLieutenant()));
+  $('#bf-hero-button strong').textContent = leaderName();
   $('#battle-log').hidden = true;
   $('#battle-log-toggle').setAttribute('aria-expanded', 'false');
   battleUi.cells.clear();
@@ -179,8 +180,8 @@ function reasons(unit) {
   const battle = battleUi.battle, mine = unit.side === 'player';
   const morale = Rules.moraleOf(battle, unit), luck = Rules.luckOf(battle, unit);
   return [
-    mine && battle.hero.attack ? `Ataque: ${unit.attack} de la tropa + ${battle.hero.attack} de Mara.` : '',
-    mine && battle.hero.defense ? `Defensa: ${unit.defense} de la tropa + ${battle.hero.defense} de Mara${unit.defending ? ', más la postura defensiva' : ''}.` : '',
+    mine && battle.hero.attack ? `Ataque: ${unit.attack} de la tropa + ${battle.hero.attack} de ${leaderName()}.` : '',
+    mine && battle.hero.defense ? `Defensa: ${unit.defense} de la tropa + ${battle.hero.defense} de ${leaderName()}${unit.defending ? ', más la postura defensiva' : ''}.` : '',
     mine && unit.morale != null ? `Moral ${unit.morale}: tropa del clan.${unit.morale < 0 ? ' Aún no te obedece: puede perder su turno (1 de 12).' : unit.morale > 0 ? ` Puede actuar dos veces en una ronda (${unit.morale} de 24).` : ' Obedece.'}`
       : morale ? `Moral ${signed(morale)}: ${[state.flags.bastionReady && 'Cantoalba reparada', skillRank('leadership') && 'Liderazgo'].filter(Boolean).join(' y ')}. Puede actuar dos veces en una ronda (${morale} de 24).`
       : `Moral 0: sin turnos extra.${mine ? ' Sube al reparar Cantoalba.' : ''}`,
@@ -418,7 +419,7 @@ function updateScreen() {
   $('#battle-wait').disabled = !mine || active.waited;
   $('#battle-defend').disabled = !mine;
   $('#battle-book').disabled = !mine;
-  $('#bf-hero-button').disabled = !mine;
+  $('#bf-hero-button').disabled = !mine || isLieutenant();
   $('#battle-auto').disabled = Boolean(battle.result) || setup;
   $('#battle-auto').setAttribute('aria-pressed', String(battle.auto));
   $('#retreat-battle').disabled = Boolean(battle.result) || (!setup && !mine && !battle.auto);
@@ -435,7 +436,7 @@ function paintGate(cell, k) {
 function renderHero() {
   const battle = battleUi.battle;
   $('#round-number').textContent = battle.round;
-  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', `${battle.hero.magic}/${maxMagic()}`]]
+  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? '—' : `${battle.hero.magic}/${maxMagic()}`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }
 function renderLog() {
@@ -466,6 +467,7 @@ function spellSummary(id, schools = battleUi.battle.hero.schools) {
 }
 // El mismo libro sirve en el mapa (para consultar) y en combate (para lanzar).
 function openSpellbook() {
+  if (isLieutenant()) { notify(`${LIEUTENANT.name} no usa magia. El libro es de Mara.`); return; }
   const fighting = state.screen === 'battle';
   if (fighting && !playerTurn()) return;
   if (fighting) clearPreview();
@@ -631,7 +633,7 @@ async function order(action) {
   while (next && battleUi.battle === battle && !battle.result && state.screen === 'battle') {
     const events = Rules.act(battle, next);
     if (!events) break;
-    state.heroMagic = battle.hero.magic;
+    if (!isLieutenant()) state.heroMagic = battle.hero.magic;
     if (battle.result) endBattle(battle.result);
     else saveGame(true);
     updateScreenWhileBusy();

@@ -165,8 +165,14 @@ function renderMap() {
       if (loc?.type === 'castle' || loc?.type === 'stronghold') tile.classList.add('castle-tile');
       if (x === state.hero.x && y === state.hero.y) {
         tile.classList.add('hero-tile');
-        tile.append(unitSprite('hero'));
-        tile.setAttribute('aria-label', `Mara, ${tile.getAttribute('aria-label')}`);
+        tile.append(leaderSprite(isLieutenant()));
+        tile.setAttribute('aria-label', `${leaderName()}, ${tile.getAttribute('aria-label')}`);
+      } else if (benchAt(k)) {
+        const other = leaderSprite(!isLieutenant());
+        other.classList.add('bench-hero');
+        tile.classList.add('hero-tile');
+        tile.append(other);
+        tile.setAttribute('aria-label', `${benchName()}, ${tile.getAttribute('aria-label')}`);
       }
       const path = pathTo(x, y);
       if (path && path.cost > 0) tile.classList.add('reachable');
@@ -194,6 +200,7 @@ function renderMap() {
   renderMinimap();
   markRoute(pathTo(state.selected.x, state.selected.y, Infinity));
   renderOrders();
+  renderHeroRoster();
   updateRouteStatus(state.selected.x, state.selected.y);
 }
 function renderMinimap() {
@@ -288,7 +295,7 @@ function travelToSelection() {
   const full = pathTo(state.selected.x, state.selected.y, Infinity);
   const steps = (full?.path || []).filter(step => step.cost <= state.move);
   if (!steps.length) {
-    notify(full?.path.length ? 'Mara no tiene movimiento suficiente hoy. Termina el día para continuar.' : 'No hay una ruta disponible para ese destino.');
+    notify(full?.path.length ? `${leaderName()} no tiene movimiento suficiente hoy. Termina el día para continuar.` : 'No hay una ruta disponible para ese destino.');
     renderMap();
     return;
   }
@@ -322,7 +329,7 @@ function travelToSelection() {
     startBattle(encounter, previousPosition);
     return;
   }
-  notify(!arrived ? 'Mara avanza hacia su destino. Pulsa Mover cuando recupere movimiento.' : loc ? `Llegaste a ${loc.name}. Revisa la acción disponible en el panel.` : `Movimiento completado. Coste: ${cost}.`);
+  notify(!arrived ? `${leaderName()} avanza hacia su destino. Pulsa Mover cuando recupere movimiento.` : loc ? `Llegaste a ${loc.name}. Revisa la acción disponible en el panel.` : `Movimiento completado. Coste: ${cost}.`);
   saveGame(true);
 }
 
@@ -359,7 +366,7 @@ function renderLocation() {
   if (!loc) {
     name.textContent = terrainName(terrainAt(state.selected.x, state.selected.y));
     if (atHero) {
-      desc.textContent = 'Mara está aquí. Selecciona otra casilla para revisar la ruta y cuánto movimiento costará.';
+      desc.textContent = `${leaderName()} está aquí. Selecciona otra casilla para revisar la ruta y cuánto movimiento costará.`;
       action.textContent = `Estás aquí · ${state.move} movimientos restantes`;
       action.disabled = true;
       action.onclick = null;

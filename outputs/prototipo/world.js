@@ -103,7 +103,8 @@ function spawnRaid(events) {
 
 function endDay() {
   if (state.battle && !state.battle.result) return;
-  if (!state.asleep && canStillMove() && !window.confirm(`A Mara le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
+  if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
+  if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
   const sources = [`${state.chapter === 2 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
@@ -112,6 +113,7 @@ function endDay() {
   const previousWeek = Math.floor((state.day - 1) / 7);
   state.day += 1;
   state.move = maxMove();
+  if (state.bench) state.bench.move = isLieutenant() ? MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics') : MAX_MOVE;
   for (const [resource, amount] of Object.entries(production)) state.resources[resource] += amount;
   const newWeek = Math.floor((state.day - 1) / 7) > previousWeek;
   const events = { lines: [], fight: false };

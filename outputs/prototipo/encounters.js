@@ -40,11 +40,17 @@ const rewards = {
 };
 
 function startBattle(scenario, returnPosition = state.lastSafePosition) {
+  const blocked = battleBlocked(scenario);
+  if (blocked) {
+    state.hero = { ...(returnPosition || homeBase()) };
+    renderMap(); saveGame(true); notify(blocked);
+    return;
+  }
   const army = battleArmy();
   const garrison = garrisonFor(scenario);
   state.battle = CombatRules.create({
     scenario, army, enemies: garrison.troops,
-    hero: {
+    hero: isLieutenant() ? lieutenantCombat() : {
       attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'),
       magic: state.heroMagic, power: effectiveHeroStat('power'), schools: { ...state.magicSchools },
       morale: heroMorale(), luck: heroLuck(),
@@ -61,7 +67,7 @@ let forecastCache = { key: '', value: null };
 function forecast(scenario) {
   const army = battleArmy();
   const garrison = garrisonFor(scenario);
-  const hero = { attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
+  const hero = isLieutenant() ? lieutenantCombat() : { attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
     offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') };
   const key = JSON.stringify([scenario, army.map(u => [u.kind, u.count, u.morale]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
@@ -85,6 +91,7 @@ function forecast(scenario) {
   return forecastCache.value;
 }
 function gainExperience(amount) {
+  if (isLieutenant()) return;
   const stats = state.heroStats;
   stats.xp += amount;
   if (stats.xp >= stats.nextXp) {
@@ -123,7 +130,7 @@ function endBattle(result) {
   } else {
     const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
-    else {
+    else if (!isLieutenant()) {
       // Perder cuesta el ejército entero; una escolta mínima evita quedar sin salida.
       for (const kind of Object.keys(state.army)) state.army[kind] = 0;
       // Sin castillo en el capítulo II no hay dónde reclutar: se reagrupa la expedición mínima.
@@ -131,11 +138,13 @@ function endBattle(result) {
       else state.army.spearmen = 3;
       state.move = 0;
     }
-    state.hero = { ...home };
+    const fallen = result !== 'retreat' && isLieutenant();
+    if (!fallen) state.hero = { ...home };
     state.selected = { ...home };
-    state.lastSafePosition = { ...home };
-    b.summary = result === 'retreat'
-      ? `Mara se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
+    if (!fallen) state.lastSafePosition = { ...home };
+    if (fallen) loseLieutenant();
+    b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
+      ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'
         : state.flags.gateTaken ? 'Mara regresa a la Puerta de Adentro con 3 lanceros. El enemigo sigue en su puesto.'
           : 'Los rezagados vuelven a reunirse junto al paso. El enemigo sigue en su puesto.';

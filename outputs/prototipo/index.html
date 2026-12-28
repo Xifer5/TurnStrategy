@@ -55,7 +55,7 @@
                 <div class="roster-slots">
                   <button type="button" class="hero-selector roster-slot" title="Ficha de Mara (H)">
                     <span class="roster-portrait" aria-hidden="true"></span><span class="roster-info"><span class="roster-name">Mara</span><span class="move-bar" aria-hidden="true"><i id="movement-bar"></i></span><span class="move-count">➤ <span id="movement-left">12</span>/<span id="movement-max">12</span></span></span>
-                  </button>
+                  </button><div id="lieutenant-roster"></div>
                 </div>
               </div>
               <div class="roster-column">
@@ -106,6 +106,7 @@
           <div class="tv-actions">
             <button type="button" id="tv-build" title="Construir (B)"><b aria-hidden="true">🔨</b><span>Construir</span></button>
             <button type="button" id="tv-recruit" title="Reclutar tropas (R)"><b aria-hidden="true">⚔</b><span>Reclutar</span></button>
+            <button type="button" id="tv-lieutenant" hidden><b aria-hidden="true">🪓</b><span>Lugarteniente</span></button>
           </div>
           <div class="tv-armies">
             <div class="tv-row"><strong>Guarnición</strong><ol id="tv-garrison" aria-label="Guarnición del castillo"></ol></div>
@@ -124,6 +125,11 @@
           <div id="tv-window-body"></div>
         </dialog>
       </section>
+
+      <dialog id="exchange-dialog" aria-labelledby="exchange-title">
+        <div class="tv-window-head"><h2 id="exchange-title"></h2><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form></div>
+        <div id="exchange-list"></div>
+      </dialog>
 
       <section class="screen" id="battle-screen">
         <div class="bf-stage">
@@ -293,6 +299,7 @@
   <script src="chapter2.js"></script>
   <script src="clan-city.js"></script>
   <script src="ending.js"></script>
+  <script src="lieutenant.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

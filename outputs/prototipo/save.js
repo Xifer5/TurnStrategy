@@ -78,6 +78,8 @@ function loadGame(storageKey = SAVE_KEY) {
     state.chapter = saved.chapter || 1;
     state.clan = saved.clan || null;
     state.expedition = saved.expedition || null;
+    state.leader = saved.leader || 'mara';
+    state.bench = saved.bench || null;
     state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
     state.resources = { gold: 0, wood: 0, stone: 0, essence: 0, ...saved.resources };
     centerMapAt(state.hero.x, state.hero.y);

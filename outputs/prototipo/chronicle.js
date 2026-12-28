@@ -60,7 +60,7 @@ function chronicleScene(id) {
 }
 function chronicleRoad() {
   const flags = state.flags;
-  const army = armyUnits().filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
+  const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
     `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')

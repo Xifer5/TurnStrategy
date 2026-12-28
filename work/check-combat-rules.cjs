@@ -172,7 +172,7 @@ console.log(`${checks} pruebas correctas`);
 
 // Los scripts comparten ámbito global: un nombre repetido pisa al otro sin avisar.
 const seen = {};
-for (const file of ['faction-data.js', 'combat-rules.js', 'core.js', 'economy.js', 'encounters.js', 'map-ui.js', 'story.js', 'save.js', 'world.js', 'guild.js', 'audio.js', 'chronicle.js', 'chapter2.js', 'clan-city.js', 'ending.js', 'combat-ui.js', 'castle-ui.js', 'item-art.js', 'hero-ui.js']) {
+for (const file of ['faction-data.js', 'combat-rules.js', 'core.js', 'economy.js', 'encounters.js', 'map-ui.js', 'story.js', 'save.js', 'world.js', 'guild.js', 'audio.js', 'chronicle.js', 'chapter2.js', 'clan-city.js', 'ending.js', 'lieutenant.js', 'combat-ui.js', 'castle-ui.js', 'item-art.js', 'hero-ui.js']) {
   if (file === 'combat-rules.js') continue;
   const source = fs.readFileSync(path.join(prototype, file), 'utf8');
   for (const [, name] of source.matchAll(/^(?:async )?(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/gm)) (seen[name] ??= []).push(file);

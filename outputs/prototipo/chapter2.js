@@ -16,7 +16,7 @@ const armyUnits = () => [...humanFactionData.units, ...clanUnits];
 function battleArmy() {
   return armyUnits().filter(unit => (state.army[unit.id] || 0) > 0).map(unit => ({
     ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id],
-    ...(unit.clan ? { morale: state.clan?.morale ?? -1 } : {})
+    ...(unit.clan ? { morale: isLieutenant() ? Math.max(0, state.clan?.morale ?? 0) : state.clan?.morale ?? -1 } : {})
   }));
 }
 
@@ -115,7 +115,7 @@ function startChapterTwo() {
   setChapterMap(2);
   const entry = { x: 1, y: 7 };
   Object.assign(state, {
-    chapter: 2, screen: 'map', hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
+    chapter: 2, screen: 'map', leader: 'mara', bench: null, hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null,
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld(),
     clan: { morale: -1, cities: {}, recruitDay: null, incident: null, orders: {}, takenDays: [], moraleDue: [], lastIncidentDay: 0 }
@@ -215,7 +215,11 @@ function renderCastleRoster() {
     name.textContent = castle.short;
     Object.assign(art.style, { backgroundImage: `url("${castle.art}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
     button.append(art, name);
-    button.onclick = () => strongholdHere() === castle ? openStronghold() : focusMissionTarget(castle.at);
+    button.onclick = () => {
+      if (strongholdHere() === castle) openStronghold();
+      else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
+      else focusMissionTarget(castle.at);
+    };
     return button;
   }));
 }
