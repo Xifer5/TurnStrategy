@@ -59,7 +59,7 @@ function buildBoard() {
   board.style.setProperty('--hex-w', `${100 / width}%`);
   board.style.setProperty('--hex-h', `${1.1547 / height * 100}%`);
   $('.bf-stage').dataset.scenario = battle.scenario;
-  $('#bf-hero-art').replaceChildren(leaderSprite(isLieutenant()));
+  $('#bf-hero-art').replaceChildren(portraitImg(leaderName()));
   $('#bf-hero-button strong').textContent = leaderName();
   $('#battle-log').hidden = true;
   $('#battle-log-toggle').setAttribute('aria-expanded', 'false');
@@ -438,7 +438,7 @@ function renderHero() {
   $('#round-number').textContent = battle.round;
   $('#bf-foe').hidden = $('#bf-foe-line').hidden = !foe;
   if (foe) {
-    $('#bf-foe').textContent = CombatRules.orderOn(battle) ? `⚔ ${foe.name} · ${foe.order.name}` : `⚔ ${foe.name}`;
+    $('#bf-foe').replaceChildren(portraitImg(foe.name), document.createTextNode(CombatRules.orderOn(battle) ? `${foe.name} · ${foe.order.name}` : foe.name));
     $('#bf-foe').title = foeLine(foe);
     $('#bf-foe').onclick = () => setStatus(foeLine(foe));
     $('#bf-foe-line').textContent = `Enfrente, ${foeLine(foe)}`;

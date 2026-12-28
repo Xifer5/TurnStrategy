@@ -31,7 +31,7 @@ Object.assign(SCENES, {
     ['Mara', '¿Lo dejasteis llevárselos?'],
     ['Portavoz del Consejo', 'Vino a buscar a los suyos y no pudo imponerse a la horda. Están en otro enclave, dentro de nuestras tierras. Te daremos el camino.']
   ] },
-  monologue: { title: 'Esa noche', get lines() { return monologueLines(); } }
+  monologue: { title: 'Esa noche', portrait: 'Mara', get lines() { return monologueLines(); } }
 });
 
 Object.assign(encounterFlags, { council: 'councilTaken' });

@@ -112,6 +112,11 @@ function renderChronicle() {
   const body = document.querySelector('#chronicle-body');
   body.replaceChildren(...(chronicleTab === 'world' ? chronicleSections(CHRONICLE_WORLD)
     : chronicleTab === 'mara' ? chronicleSections(CHRONICLE_MARA) : chronicleRoad()));
+  if (chronicleTab === 'mara') {
+    const face = portraitImg('Mara');
+    face.classList.add('chronicle-portrait');
+    body.prepend(face);
+  }
   body.scrollTop = 0;
   for (const button of document.querySelectorAll('[data-chronicle]')) button.setAttribute('aria-pressed', String(button.dataset.chronicle === chronicleTab));
 }

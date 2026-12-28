@@ -76,12 +76,13 @@ function showNextScene() {
   if (dialog.open || !sceneQueue.length) return;
   const scene = sceneQueue.shift();
   document.querySelector('#scene-title').textContent = scene.title;
-  document.querySelector('#scene-lines').replaceChildren(...scene.lines.map(([who, text]) => {
-    const line = document.createElement('p'), name = document.createElement('b');
-    name.textContent = who;
-    line.append(name, document.createTextNode(text));
-    return line;
-  }));
+  document.querySelector('#scene-lines').replaceChildren(...dialogueLines(scene.lines));
+  const lines = document.querySelector('#scene-lines');
+  if (scene.portrait) {
+    const face = portraitImg(scene.portrait);
+    face.classList.add('chronicle-portrait');
+    lines.prepend(face);
+  }
   dialog.showModal();
 }
 document.querySelector('#scene-dialog').addEventListener('close', () => { saveGame(true); showNextScene(); });

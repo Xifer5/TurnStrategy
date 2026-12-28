@@ -1,0 +1,24 @@
+// Retratos de quienes hablan o mandan.
+const PORTRAITS = {
+  Mara: 'mara', Gorak: 'gorak', 'Jefa de los Corrales': 'jefa', 'Maestro forjador': 'forjador', 'Portavoz del Consejo': 'portavoz'
+};
+function portraitImg(name) {
+  const img = document.createElement('img');
+  img.src = `art/retratos/${PORTRAITS[name]}.webp`;
+  img.alt = '';
+  img.className = 'portrait';
+  return img;
+}
+// Líneas de diálogo: el retrato acompaña la primera frase seguida de cada personaje.
+function dialogueLines(lines) {
+  return lines.map(([who, text], index) => {
+    const line = document.createElement('p'), name = document.createElement('b');
+    name.textContent = who;
+    line.append(name, document.createTextNode(text));
+    if (PORTRAITS[who] && lines[index - 1]?.[0] !== who) {
+      line.className = 'with-portrait';
+      line.prepend(portraitImg(who));
+    }
+    return line;
+  });
+}

@@ -76,7 +76,7 @@ function renderHeroRoster() {
   slot.className = `roster-slot lieutenant-slot${isLieutenant() ? ' active' : ''}`;
   slot.title = `Mover a ${LIEUTENANT.name}`;
   art.className = 'roster-portrait';
-  art.append(leaderSprite(true));
+  art.append(portraitImg(LIEUTENANT.name));
   info.className = 'roster-info';
   info.innerHTML = `<span class="roster-name">${LIEUTENANT.name}</span><span class="move-count">➤ ${left}/${MAX_MOVE}</span>`;
   slot.append(art, info);

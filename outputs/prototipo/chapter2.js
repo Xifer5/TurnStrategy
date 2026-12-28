@@ -271,12 +271,7 @@ function maybeIncident() {
   openIncident = number;
   const incident = INCIDENTS[number - 1];
   document.querySelector('#incident-title').textContent = incident.title;
-  document.querySelector('#incident-lines').replaceChildren(...incident.lines.map(([who, text]) => {
-    const line = document.createElement('p'), name = document.createElement('b');
-    name.textContent = who ? `${who}: ` : '';
-    line.append(name, document.createTextNode(text));
-    return line;
-  }));
+  document.querySelector('#incident-lines').replaceChildren(...dialogueLines(incident.lines));
   document.querySelector('#incident-choices').replaceChildren(...incident.choices.map(choice => {
     const button = document.createElement('button');
     button.type = 'button';
