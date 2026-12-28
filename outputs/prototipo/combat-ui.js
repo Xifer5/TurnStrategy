@@ -27,6 +27,7 @@ function cursorFor(plan) {
   const { action } = plan;
   if (action.type === 'shoot') return bow(plan.far);
   if (action.type === 'spell') return glyph('✦', '#e9c2ff');
+  if (action.type === 'breach') return glyph('⚒', '#ffcf7a');
   if (action.type === 'move') return glyph(activeUnit().abilities.includes('flying') ? '🕊' : '👣', '#c9ffd9');
   const from = battleUi.cells.get(Rules.key(plan.spot.x, plan.spot.y)).getBoundingClientRect();
   const to = battleUi.cells.get(Rules.key(plan.target.x, plan.target.y)).getBoundingClientRect();
@@ -113,6 +114,11 @@ function intent(x, y, aim) {
     return target && spell && Rules.canTarget(battle, battleUi.spell, target) ? { action: { type: 'spell', spell: battleUi.spell, targetId: target.id }, target } : null;
   }
   if (!target) {
+    if (battle.gates?.[Rules.key(x, y)] > 0) {
+      if (active.kind === 'trebuchets' && Rules.canShoot(battle, active)) return { action: { type: 'breach', x, y } };
+      const spot = [...Rules.reachable(battle, active).values()].filter(c => Rules.distance(c, { x, y }) === 1).sort((a, b) => a.steps - b.steps)[0];
+      return spot ? { action: { type: 'breach', x, y, from: { x: spot.x, y: spot.y } }, spot } : null;
+    }
     const cell = Rules.reachable(battle, active).get(Rules.key(x, y));
     return cell?.steps ? { action: { type: 'move', x, y }, cell } : null;
   }
@@ -142,6 +148,7 @@ function describe(plan) {
   if (!plan) return '';
   const { action, target, preview } = plan;
   if (action.type === 'move') return 'Mover aquí';
+  if (action.type === 'breach') return action.from ? 'Golpear la puerta' : 'Bombardear la puerta';
   if (action.type === 'spell') {
     const spell = Rules.spells[action.spell];
     if (spell.effect) return `${spell.name} a ${target.name}: ${spellSummary(action.spell)}`;
@@ -382,13 +389,14 @@ function updateScreen() {
     const plan = mine && unit ? intent(x, y) : null;
     cell.className = 'bf-hex';
     cell.classList.toggle('obstacle', wall);
+    paintGate(cell, k);
     cell.classList.toggle('reachable', Boolean(reach.get(k)?.steps));
     cell.classList.toggle('deploy', setup && Rules.canDeploy(battle, x, y));
     cell.classList.toggle('picked', setup && Boolean(unit) && unit.id === battleUi.picked);
-    cell.classList.toggle('target', Boolean(plan && plan.action.type !== 'spell'));
+    cell.classList.toggle('target', Boolean(plan && plan.action.type !== 'spell' && unit));
     cell.classList.toggle('spell-target', plan?.action.type === 'spell');
     cell.classList.toggle('active', Boolean(active && unit?.id === active.id));
-    const label = unit ? `${unit.side === 'enemy' ? 'Enemigo' : 'Aliado'}: ${unit.name}, ${unit.count}` : wall ? 'Obstáculo' : 'Casilla libre';
+    const label = unit ? `${unit.side === 'enemy' ? 'Enemigo' : 'Aliado'}: ${unit.name}, ${unit.count}` : wall ? 'Obstáculo' : battle.gates?.[k] > 0 ? 'Puerta cerrada' : 'Casilla libre';
     cell.setAttribute('aria-label', `${label}${plan ? `. ${describe(plan)}` : ''}, columna ${x + 1}, fila ${y + 1}`);
     cell.tabIndex = (active ? unit?.id === active.id : k === '0,0') ? 0 : -1;
   }
@@ -416,6 +424,12 @@ function updateScreen() {
   renderLog();
   renderTurnOrder();
   renderResult();
+}
+function paintGate(cell, k) {
+  const hp = battleUi.battle.gates?.[k];
+  cell.classList.toggle('gate', hp > 0);
+  cell.classList.toggle('damaged', hp === 1);
+  cell.classList.toggle('rubble', hp === 0);
 }
 function renderHero() {
   const battle = battleUi.battle;
@@ -560,8 +574,22 @@ async function play(events, battle) {
       }
       continue;
     }
+    if (event.type === 'gate') {
+      const cell = battleUi.cells.get(event.cell);
+      paintGate(cell, event.cell);
+      floatText(cell, event.hp ? '✹ puerta' : '✹ ¡brecha!', 'damage');
+      flash(cell);
+      if (typeof sfx === 'function') sfx('wall');
+      await pause(320);
+      continue;
+    }
     const target = battleUi.units.get(event.targetId);
-    if (event.type === 'strike') {
+    if (event.type === 'tower') {
+      floatText(target, `🏹 −${event.damage}${event.kills ? ` · caen ${event.kills}` : ''}`, 'damage');
+      flash(target);
+      if (typeof sfx === 'function') sfx('shoot');
+    } else if (event.type === 'strike') {
+      if (typeof sfx === 'function') sfx(event.ranged ? 'shoot' : 'hit');
       const attacker = battleUi.units.get(event.attackerId);
       if (!reducedMotion()) {
         const here = { left: attacker.style.left, top: attacker.style.top };
@@ -625,6 +653,7 @@ function updateScreenWhileBusy() {
   for (const cell of battleUi.cells.values()) cell.classList.remove('reachable', 'target', 'spell-target', 'active', 'deploy', 'picked');
   for (const [id, element] of battleUi.units) element.classList.toggle('active', id === battle.activeId);
   $('#bf-setup').hidden = true;
+  for (const [k, cell] of battleUi.cells) paintGate(cell, k);
   renderHero();
   renderLog();
   setStatus(battle.log[0] || '');
@@ -655,6 +684,16 @@ function renderBattle() {
   if (!battleUi.busy && !battle.result && activeUnit()?.side === 'enemy') order(Rules.aiAction(battle));
 }
 
+$('#battle-split').addEventListener('click', () => {
+  const battle = battleUi.battle;
+  if (!inSetup()) return;
+  if (!battleUi.picked) return notify('Pulsa primero el grupo que quieres dividir.');
+  if (!Rules.split(battle, battleUi.picked)) return notify('Ese grupo no se puede dividir.');
+  battleUi.picked = null;
+  buildBoard();
+  updateScreen();
+  saveGame(true);
+});
 function beginBattle() {
   if (!inSetup()) return;
   battleUi.picked = null;

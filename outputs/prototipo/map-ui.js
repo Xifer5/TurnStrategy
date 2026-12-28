@@ -59,7 +59,10 @@ function showEnemyPreview(tile, location, scenario) {
     row.append(unitSprite(troop.kind), name, count);
     list.append(row);
   }
-  preview.replaceChildren(title, summary, list);
+  const result = forecast(scenario), outlook = document.createElement('p');
+  outlook.className = `outlook ${result.level}`;
+  outlook.textContent = result.text;
+  preview.replaceChildren(title, summary, list, outlook);
   preview.hidden = false;
   const cell = tile.getBoundingClientRect();
   const { width, height } = preview.getBoundingClientRect();
@@ -315,6 +318,10 @@ function renderLocation() {
   const enemyDetails = document.querySelector('#location-enemy-details');
   const enemyRoster = document.querySelector('#location-enemy-roster');
   const enemySummary = document.querySelector('#location-enemy-summary');
+  const outlookLine = document.querySelector('#location-outlook');
+  const guard = loc && state.revealed.has(k) && state.army ? hostileEncounter(loc) : null;
+  outlookLine.hidden = !guard;
+  if (guard) { const result = forecast(guard); outlookLine.textContent = result.text; outlookLine.className = `outlook ${result.level}`; }
   action.title = '';
   action.onclick = null;
   const atHero = state.selected.x === state.hero.x && state.selected.y === state.hero.y;
@@ -462,14 +469,16 @@ function builtWorks() {
 function renderObjectives() {
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
-  if (totalArmy() >= ARMY_GOAL) state.flags.armyReady = true;
+  // El ejército está listo cuando puede con la primera torre, no por número de soldados.
+  const strength = state.flags.towerOneTaken ? null : forecast('towerOne');
+  if (state.flags.towerOneTaken || strength.level === 'good') state.flags.armyReady = true;
   const flags = state.flags;
   document.querySelector('.chapter-tag').textContent = '01';
   document.querySelector('#mission-name').textContent = 'Un bastión en ruinas';
   document.querySelector('#mission-copy').textContent = 'El consejero elfo partió a territorio orco y es la mejor pista para el rey. Reconstruye Cantoalba, forma un ejército y abre el paso.';
   const goals = [
     { done: flags.bastionReady, text: `Repara Cantoalba: levanta 2 obras${flags.bastionReady ? '' : ` (${builtWorks()}/2)`}`, next: 'Entra en Cantoalba y levanta dos obras.', target: '2,4' },
-    { done: flags.armyReady, text: `Forma un ejército de ${ARMY_GOAL} soldados${flags.armyReady ? '' : ` (${totalArmy()}/${ARMY_GOAL})`}`, next: 'Recluta en Cantoalba y pasa las tropas a Mara.', target: '2,4' },
+    { done: flags.armyReady, text: `Prepara un ejército capaz de tomar la primera torre${flags.armyReady ? '' : ` (ahora: ${strength.level === 'even' ? 'parejo' : 'muy débil'})`}`, next: 'Recluta en Cantoalba, pasa las tropas a Mara y mejora los cuarteles.', target: '2,4' },
     { done: flags.towerOneTaken, text: 'Toma la torre de la entrada', next: 'Ve al este y asalta la primera torre del paso.', target: '16,5' },
     { done: flags.towerTwoTaken, text: 'Toma la torre de la salida', next: 'Asalta la segunda torre para abrir el paso.', target: '18,5' }
   ];

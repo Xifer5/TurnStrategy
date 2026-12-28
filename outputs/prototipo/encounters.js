@@ -22,8 +22,8 @@ const enemyGarrisons = {
     ]
   },
   orcScouts: factionEncounter('orc', [['raiders', 8], ['warArchers', 6], ['bonebreakers', 4], ['boarRiders', 3]]),
-  towerOne: factionEncounter('orc', [['bonebreakers', 12], ['warArchers', 15], ['raiders', 21]]),
-  towerTwo: factionEncounter('orc', [['bonebreakers', 19], ['warArchers', 22], ['boarRiders', 8], ['raiders', 29]])
+  towerOne: factionEncounter('orc', [['bonebreakers', 10], ['warArchers', 12], ['raiders', 18]]),
+  towerTwo: factionEncounter('orc', [['bonebreakers', 15], ['warArchers', 17], ['boarRiders', 6], ['raiders', 23]])
 };
 enemyGarrisons.lomasGuard = { avatar: 'raiders', troops: [bandit(10), banditArcher(6)] };
 enemyGarrisons.dawnGuard = { avatar: 'sentinel', troops: [{ ...enemyGarrisons.crystals.troops[0], count: 4 }, bandit(8)] };
@@ -56,6 +56,35 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
   showScreen('battle');
   saveGame(true);
 }
+// Pronóstico: juega el combate muchas veces con las mismas reglas y resume cómo suele acabar.
+let forecastCache = { key: '', value: null };
+function forecast(scenario) {
+  const army = humanFactionData.units.filter(unit => (state.army[unit.id] || 0) > 0)
+    .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id] }));
+  const garrison = garrisonFor(scenario);
+  const hero = { attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
+    offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') };
+  const key = JSON.stringify([scenario, army.map(u => [u.kind, u.count]), garrison.troops.map(t => t.count), hero]);
+  if (forecastCache.key === key) return forecastCache.value;
+  const size = troops => troops.reduce((sum, unit) => sum + unit.count, 0);
+  let seed = 7;
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let wins = 0, lost = 0;
+  const games = 16;
+  for (let i = 0; i < games && army.length; i++) {
+    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, returnPosition: { x: 0, y: 0 } });
+    CombatRules.begin(battle);
+    for (let turn = 0; turn < 900 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle), rng);
+    if (battle.result !== 'victory') continue;
+    wins++;
+    lost += 1 - size(battle.units.filter(u => u.side === 'player')) / size(army);
+  }
+  const rate = wins / games, loss = wins ? Math.round(lost / wins * 100) : 100;
+  const [label, level] = rate < 0.3 ? ['Muy arriesgado', 'bad'] : rate < 0.85 || loss > 55 ? ['Parejo', 'even'] : ['Favorable', 'good'];
+  const text = level === 'bad' ? `${label}: con este ejército lo normal es perder.` : `${label}: perderías cerca del ${loss}% de tus tropas.`;
+  forecastCache = { key, value: { rate, loss, level, text } };
+  return forecastCache.value;
+}
 function gainExperience(amount) {
   const stats = state.heroStats;
   stats.xp += amount;
@@ -74,7 +103,10 @@ function endBattle(result) {
   b.auto = false;
   b.activeId = null;
   const survivors = () => {
-    for (const unit of b.units) if (unit.side === 'player') state.army[unit.kind] = unit.count;
+    // Los grupos divididos vuelven a juntarse por tipo de tropa.
+    const total = {};
+    for (const unit of b.units) if (unit.side === 'player') total[unit.kind] = (total[unit.kind] || 0) + unit.count;
+    Object.assign(state.army, total);
   };
   if (result === 'victory') {
     const reward = rewards[b.scenario];

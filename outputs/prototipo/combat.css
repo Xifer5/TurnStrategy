@@ -168,3 +168,11 @@
   .bf-float, .bf-unit.hit .unit-sprite { animation: none; }
   .bf-unit { transition: none; }
 }
+
+/* Asedio: puerta entera, dañada y derribada. */
+.bf-stage .bf-hex.gate { background: #c89a55; --fill: #6a4720; }
+.bf-hex.gate::before { content: "▥"; color: #2a1a08; font-size: 22px; }
+.bf-hex.gate.damaged { --fill: #5a2f1c; }
+.bf-hex.gate.damaged::before { content: "▨"; }
+.bf-hex.rubble::before { content: "⁂"; color: #b7a488; }
+#battle-split { min-height: 40px; margin-right: 8px; }

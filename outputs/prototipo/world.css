@@ -16,3 +16,9 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .map-place-raid { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M12 44V4' stroke='%23432' stroke-width='4'/%3E%3Cpath d='M13 6h28l-7 9 7 9H13z' fill='%23a52d1f' stroke='%232a0a06' stroke-width='2'/%3E%3Ccircle cx='24' cy='15' r='5' fill='%23f1e6c8'/%3E%3C/svg%3E") !important; }
 .market-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin: 8px 0; text-transform: capitalize; }
 #guild-list { padding-left: 4px; list-style: none; }
+
+.outlook { margin: 6px 0; padding: 6px 8px; border-left: 4px solid currentColor; border-radius: 4px; background: #0003; font-weight: 700; }
+.outlook.bad { color: #ff9a85; }
+.outlook.even { color: #f0d27a; }
+.outlook.good { color: #a8dc8c; }
+.enemy-preview .outlook { max-width: 220px; }

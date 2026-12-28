@@ -7,9 +7,13 @@
     orcScouts: { cols: 11, rows: 9, obstacles: ['4,1', '5,4', '5,5', '7,7'] },
     crystals: { cols: 13, rows: 9, obstacles: ['4,2', '5,2', '6,4', '8,6', '7,6', '8,1'] },
     // Torres: muralla vertical con una puerta; la segunda la tiene más estrecha.
-    towerOne: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'] },
-    towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'] }
+    towerOne: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 8 },
+    towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };
+  // Asedio: la puerta frena a los atacantes hasta romperla; mientras siga entera, los disparos valen la mitad.
+  const WALL_COLUMN = 10, GATE_HP = 2;
+  const gateStanding = (battle, x, y) => (battle.gates?.[`${x},${y}`] || 0) > 0;
+  const breached = battle => !battle.gates || Object.values(battle.gates).some(hp => !hp);
   const spells = {
     spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', base: 15, step: 10, side: 'enemy' },
     heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', base: 15, step: 10, side: 'player' },
@@ -49,6 +53,8 @@
   }
   function blocked(battle, x, y, mover) {
     if (battle.obstacles.includes(key(x, y))) return true;
+    // Los defensores cruzan su propia puerta.
+    if (mover.side === 'player' && gateStanding(battle, x, y)) return true;
     const other = unitAt(battle, x, y);
     return Boolean(other && other !== mover);
   }
@@ -60,7 +66,7 @@
     if (has(unit, 'flying')) {
       for (let y = 0; y < battle.rows; y++) for (let x = 0; x < battle.cols; x++) {
         const steps = distance(unit, { x, y });
-        if (steps && steps <= speedOf(unit) && !blocked(battle, x, y, unit)) {
+        if (steps && steps <= speedOf(unit) && !blocked(battle, x, y, unit) && !gateStanding(battle, x, y)) {
           found.set(key(x, y), { x, y, steps, path: [{ x: unit.x, y: unit.y }, { x, y }] });
         }
       }
@@ -78,6 +84,8 @@
         queue.push(cell);
       }
     }
+    // Nadie termina su movimiento dentro de una puerta cerrada.
+    for (const k of found.keys()) if ((battle.gates?.[k] || 0) > 0 && k !== key(unit.x, unit.y)) found.delete(k);
     return found;
   }
   function meleeSpots(battle, unit, target, cells = reachable(battle, unit)) {
@@ -102,6 +110,7 @@
     let value = edge >= 0 ? 1 + Math.min(3, edge * 0.05) : 1 - Math.min(0.7, -edge * 0.025);
     if (ranged && distance(attacker, target) > RANGE_LIMIT && !has(attacker, 'noRangePenalty')) value *= 0.5;
     if (!ranged && attacker.ranged) value *= 0.5;
+    if (ranged && attacker.side === 'player' && !breached(battle) && attacker.x < WALL_COLUMN && target.x > WALL_COLUMN) value *= 0.5;
     if (!ranged && has(attacker, 'charge')) value *= 1 + steps * 0.05;
     if (target.effects?.shield) value *= 1 - SHIELD;
     if (attacker.side === 'player') value *= 1 + 0.1 * ((ranged ? battle.hero.archery : battle.hero.offense) || 0);
@@ -178,7 +187,24 @@
     }
     return list.slice(0, limit);
   }
-  function startNextTurn(battle) {
+  function hitGate(battle, k, amount, source, events) {
+    battle.gates[k] = Math.max(0, battle.gates[k] - amount);
+    note(battle, `${source} golpea la puerta${battle.gates[k] ? '.' : ': ¡brecha abierta!'}`);
+    events.push({ type: 'gate', cell: k, hp: battle.gates[k] });
+  }
+  // Al empezar cada ronda dispara la catapulta de Mara y responde la torre.
+  function siegeRound(battle, events) {
+    if (!battle.gates) return;
+    const gate = scenarios[battle.scenario].gates.find(k => battle.gates[k] > 0);
+    if (gate) hitGate(battle, gate, 1, 'La catapulta', events);
+    const target = living(battle, 'player').sort((a, b) => totalHp(b) - totalHp(a))[0];
+    if (!target) return;
+    const damage = Math.min(scenarios[battle.scenario].turret, totalHp(target));
+    const kills = damageUnit(target, damage);
+    note(battle, `La torre dispara a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+    events.push({ type: 'tower', targetId: target.id, damage, kills, count: target.count });
+  }
+  function startNextTurn(battle, events = []) {
     let queue = pending(living(battle).filter(u => !u.acted));
     if (!queue.length) {
       battle.round += 1;
@@ -187,6 +213,8 @@
         unit.acted = false; unit.waited = false; unit.retaliated = false; unit.inspired = false;
         for (const name of Object.keys(unit.effects || {})) if (--unit.effects[name] <= 0) delete unit.effects[name];
       }
+      siegeRound(battle, events);
+      if (checkResult(battle)) return;
       queue = pending(living(battle));
     }
     battle.activeId = queue[0]?.id || null;
@@ -219,8 +247,22 @@
       hero: { ...hero }, round: 1, activeId: null, spellUsed: false, result: null, auto: false,
       returnPosition: { ...returnPosition }, log: [], phase: 'setup'
     };
+    if (config.gates) battle.gates = Object.fromEntries(config.gates.map(k => [k, GATE_HP]));
     checkResult(battle);
     return battle;
+  }
+  // Parte un grupo en dos durante la fase previa; al acabar el combate vuelven a juntarse.
+  function split(battle, id) {
+    const unit = unitById(battle, id);
+    if (battle.phase !== 'setup' || unit?.side !== 'player' || unit.count < 2 || living(battle, 'player').length >= 8) return false;
+    let spot = null;
+    for (let x = 0; x < DEPLOY_COLUMNS && !spot; x++) for (let y = 0; y < battle.rows && !spot; y++) if (canDeploy(battle, x, y) && !unitAt(battle, x, y)) spot = { x, y };
+    if (!spot) return false;
+    const half = Math.floor(unit.count / 2), order = battle.units.filter(u => u.side === 'player').length;
+    battle.units.push({ ...unit, ...spot, id: `player-${order}-${unit.kind}`, order, count: half, startCount: half, abilities: [...unit.abilities], effects: {} });
+    unit.count -= half;
+    unit.startCount = unit.count;
+    return true;
   }
 
   // Fase previa: el jugador coloca sus tropas en las primeras columnas antes de empezar.
@@ -307,8 +349,20 @@
       if (unit.waited) return null;
       unit.waited = true;
       note(battle, `${unit.name} espera.`);
-      startNextTurn(battle);
+      startNextTurn(battle, events);
       return events;
+    } else if (action.type === 'breach') {
+      const k = key(action.x, action.y), gate = { x: action.x, y: action.y };
+      if (unit.side !== 'player' || !(battle.gates?.[k] > 0)) return null;
+      if (unit.kind === 'trebuchets' && canShoot(battle, unit)) {
+        unit.shots -= 1;
+        hitGate(battle, k, GATE_HP, unit.name, events);
+      } else {
+        const cell = action.from && reachable(battle, unit).get(key(action.from.x, action.from.y));
+        if (!cell || distance(cell, gate) !== 1) return null;
+        moveTo(cell);
+        hitGate(battle, k, 1, unit.name, events);
+      }
     } else if (action.type === 'defend') {
       unit.defending = true;
       note(battle, `${unit.name} se defiende.`);
@@ -335,7 +389,7 @@
       if (action.type !== 'defend' && unit.count && !unit.inspired && chance(moraleOf(battle, unit), rng)) {
         unit.inspired = true; unit.acted = false; unit.waited = false;
         note(battle, `Moral alta: ${unit.name} actúa otra vez.`);
-      } else startNextTurn(battle);
+      } else startNextTurn(battle, events);
     }
     return events;
   }
@@ -348,6 +402,8 @@
     const unit = unitById(battle, battle.activeId);
     const foes = enemiesOf(battle, unit);
     const average = e => (e.min + e.max) / 2;
+    const standing = unit.side === 'player' ? Object.keys(battle.gates || {}).filter(k => battle.gates[k] > 0).map(k => k.split(',').map(Number)) : [];
+    if (unit.kind === 'trebuchets' && canShoot(battle, unit) && standing.length && !breached(battle)) return { type: 'breach', x: standing[0][0], y: standing[0][1] };
     if (canShoot(battle, unit)) {
       const target = foes.map(foe => ({ foe, score: worth(foe, average(estimate(battle, unit, foe, { ranged: true }))) }))
         .sort((a, b) => b.score - a.score)[0].foe;
@@ -380,6 +436,11 @@
         queue.push(next);
       }
     }
+    // Ante una puerta cerrada, derribarla.
+    if (!breached(battle)) for (const [x, y] of standing) {
+      const spot = [...cells.values()].filter(cell => distance(cell, { x, y }) === 1).sort((a, b) => a.steps - b.steps)[0];
+      if (spot) return { type: 'breach', x, y, from: { x: spot.x, y: spot.y } };
+    }
     const scoreOf = cell => away.get(key(cell.x, cell.y)) ?? Infinity;
     const goal = [...cells.values()].sort((a, b) => scoreOf(a) - scoreOf(b) || a.steps - b.steps)[0];
     return goal?.steps && scoreOf(goal) < scoreOf(unit) ? { type: 'move', x: goal.x, y: goal.y } : { type: 'defend' };
@@ -388,7 +449,7 @@
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
     meleeSpots, engaged, canShoot, canTarget, canDeploy, deploy, begin, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
-    create, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
+    create, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
   };
   root.CombatRules = api;
   if (typeof module !== 'undefined') module.exports = api;

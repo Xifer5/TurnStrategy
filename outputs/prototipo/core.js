@@ -3,7 +3,6 @@
 const W = 20;
 const H = 12;
 const MAX_MOVE = 12;
-const ARMY_GOAL = 30;
 const SAVE_KEY = 'cantoalba-save-v2';
 const contentData = window.STRATEGY_CONTENT;
 const maraProfile = contentData.heroProfiles.mara;
