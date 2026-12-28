@@ -9,7 +9,7 @@ const Rules = require(path.join(prototype, 'combat-rules.js'));
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(prototype, 'faction-data.js'), 'utf8'), context);
 const content = context.window.STRATEGY_CONTENT;
-const game = fs.readFileSync(path.join(prototype, 'game.js'), 'utf8');
+const game = fs.readFileSync(path.join(prototype, 'encounters.js'), 'utf8');
 const human = id => content.factions.human.units.find(unit => unit.id === id);
 const troop = (id, count) => ({ ...human(id).battle, kind: id, name: human(id).name, count });
 const start = game.indexOf('function factionEncounter(');
@@ -172,7 +172,7 @@ console.log(`${checks} pruebas correctas`);
 
 // Los scripts comparten ámbito global: un nombre repetido pisa al otro sin avisar.
 const seen = {};
-for (const file of ['faction-data.js', 'combat-rules.js', 'game.js', 'combat-ui.js', 'castle-ui.js', 'hero-ui.js']) {
+for (const file of ['faction-data.js', 'combat-rules.js', 'core.js', 'economy.js', 'encounters.js', 'map-ui.js', 'story.js', 'save.js', 'combat-ui.js', 'castle-ui.js', 'hero-ui.js']) {
   if (file === 'combat-rules.js') continue;
   const source = fs.readFileSync(path.join(prototype, file), 'utf8');
   for (const [, name] of source.matchAll(/^(?:async )?(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/gm)) (seen[name] ??= []).push(file);

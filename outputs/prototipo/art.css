@@ -39,34 +39,15 @@
   pointer-events: none;
 }
 .hero-tile .unit-sprite { position: absolute; inset: 0; z-index: 2; }
-.portrait {
-  background: url("art/units.webp") no-repeat 0 0 / 400% 400%, #293b31;
-  color: transparent;
-}
-.recruit-portrait {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  background: radial-gradient(#4b5944, #253329);
-  border: 1px solid #546146;
-}
 
-.castle-page-head {
-  min-height: clamp(170px, 24vw, 290px);
-  padding: clamp(18px, 3vw, 36px);
-  border: 1px solid #647052;
-  margin-top: 18px;
-  align-items: end;
-  background: linear-gradient(0deg, #101813f2, #10181315 80%), url("art/cantoalba.webp") center 52% / cover;
-  text-shadow: 0 2px 7px #000;
-}
-.castle-page-head .secondary-action { text-shadow: none; }
+
+
+
+
 .opening-modal {
   max-height: 92vh;
   overflow: auto;
   background: linear-gradient(0deg, #19231c 46%, #121a17b8 85%), url("art/cantoalba.webp") center top / 100% auto no-repeat, #19231c;
 }
 
-@media (max-width: 760px) {
-  .castle-page-head { align-items: start; justify-content: end; }
-}
+

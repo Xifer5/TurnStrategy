@@ -1,0 +1,111 @@
+// Guardado, carga y pantalla inicial.
+
+function refreshSaveStatus() {
+  const el = document.querySelector('#save-status'), load = document.querySelector('#load-game');
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    load.disabled = !raw;
+    if (!raw) { el.textContent = 'Sin guardado'; return; }
+    const data = JSON.parse(raw);
+    el.textContent = data.savedAt ? `Guardado ${new Date(data.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : 'Guardado disponible';
+  } catch { el.textContent = 'Guardado no disponible'; load.disabled = true; }
+}
+function saveGame(quiet = false) {
+  const payload = {
+    version: 4, savedAt: new Date().toISOString(),
+    state: { ...state, revealed: [...state.revealed], visited: [...state.visited], gathered: [...state.gathered], ownedSites: [...state.ownedSites], buildings: [...state.buildings] }
+  };
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    refreshSaveStatus();
+    if (!quiet) notify('Partida guardada en este navegador.');
+    return true;
+  } catch {
+    if (!quiet) notify('No se pudo guardar. Revisa el almacenamiento del navegador.');
+    return false;
+  }
+}
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) { notify('Todavía no hay una partida guardada.'); return; }
+    const payload = JSON.parse(raw);
+    if (![1, 2, 3, 4].includes(payload.version) || !payload.state) { notify('Ese guardado no coincide con esta versión del prototipo.'); return; }
+    const saved = payload.state;
+    Object.assign(state, saved, {
+      revealed: new Set(saved.revealed || []), visited: new Set(saved.visited || []), gathered: new Set(saved.gathered || []), ownedSites: new Set(saved.ownedSites || []), buildings: new Set([...(saved.buildings || []), 'fort'])
+    });
+    state.campaignStarted = true;
+    state.resources = { gold: 0, wood: 0, stone: 0, essence: 0, ...saved.resources };
+    centerMapAt(state.hero.x, state.hero.y);
+    lastCityWork = null;
+    state.lastBuildDay = { ...saved.lastBuildDay };
+    state.garrisons = { cantoalba: { ...saved.garrisons?.cantoalba } };
+    if (state.revealed.size === 0) {
+      revealAround(state.hero.x, state.hero.y);
+      state.visited.add(key(state.hero.x, state.hero.y));
+    }
+    state.chapter = saved.chapter || 1;
+    state.asleep = Boolean(saved.asleep);
+    state.destination = saved.destination || null;
+    state.army = { spearmen:0, archers:0, pikes:0, royalArchers:0, swordsmen:0, knights:0, trebuchets:0, griffins:0, ...(saved.army || {}) };
+    state.recruitStock = { ...(saved.recruitStock || {}) };
+    for (const unit of recruitData) {
+      if (state.recruitStock[unit.id] == null) state.recruitStock[unit.id] = state.buildings.has(unit.building) ? weeklyGrowth(unit) : 0;
+    }
+    if (!state.heroStats) state.heroStats = { level: 1, xp: 0, nextXp: 100, attack: 2, defense: 2, stamina: 5, maxStamina: 5, pendingChoice: false };
+    if (!state.heroMaxHP) state.heroMaxHP = 18;
+    if (!state.heroMaxMagic) state.heroMaxMagic = 6;
+    if (!state.inventory) state.inventory = [];
+    state.heroStats = { power: 1, knowledge: 1, ...state.heroStats };
+    if (!state.equipment) state.equipment = { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null };
+    if (!state.magicSchools) state.magicSchools = { elemental: 1, vital: 1, umbral: 0, arcane: 0 };
+    state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
+    state.lastSafePosition = { ...(saved.lastSafePosition || (hostileEncounter(tileLocation(state.hero.x, state.hero.y)) ? { x: 2, y: 4 } : state.hero)) };
+    if (state.battle && state.battle.version !== 2) {
+      if (!state.battle.result) {
+        state.hero = { ...state.lastSafePosition };
+        state.selected = { ...state.lastSafePosition };
+      }
+      state.battle = null;
+    }
+    document.querySelectorAll('.modal-backdrop').forEach(modal => { modal.hidden = true; });
+    if (state.screen === 'battle' && !state.battle) state.screen = 'map';
+    renderMap(); showScreen(state.screen || 'map');
+    if (state.flags.pendingEnding) openStoryEnding(); else openLevelUp();
+    refreshSaveStatus(); notify('Partida cargada.');
+  } catch {
+    notify('No se pudo cargar la partida guardada.');
+  }
+}
+function showOpeningScreen() {
+  let hasSave = false;
+  try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* storage may be unavailable */ }
+  const continueButton = document.querySelector('#continue-campaign');
+  continueButton.hidden = !hasSave;
+  document.querySelector('#start-new-campaign').textContent = hasSave ? 'Nueva campaña' : 'Comenzar campaña';
+  document.querySelector('#opening-save-hint').textContent = hasSave
+    ? 'Hay una partida guardada en este navegador. Puedes continuarla o empezar otra.'
+    : 'Reconstruye Cantoalba, forma un ejército y abre el paso hacia territorio orco.';
+  document.querySelector('#opening-modal').hidden = false;
+}
+document.querySelector('#start-new-campaign').addEventListener('click', () => {
+  let hasSave = false;
+  try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
+  if (hasSave && !window.confirm('Empezar una campaña nueva reemplazará la partida guardada de este navegador. ¿Continuar?')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch { /* save is optional */ }
+  Object.assign(state, createInitialState()); state.campaignStarted = true;
+  lastCityWork = null;
+  mapCamera.mode = 'near'; centerMapAt(state.hero.x, state.hero.y);
+  revealAround(state.hero.x, state.hero.y);
+  state.visited.add(key(state.hero.x, state.hero.y));
+  document.querySelector('#opening-modal').hidden = true;
+  renderMap(); showScreen('map'); saveGame(true); openStoryIntro();
+});
+document.querySelector('#continue-campaign').addEventListener('click', () => {
+  document.querySelector('#opening-modal').hidden = true;
+  loadGame();
+});
+
+document.querySelector('#save-game').addEventListener('click', () => saveGame(false));
+document.querySelector('#load-game').addEventListener('click', loadGame);

@@ -11,16 +11,9 @@ function make(tag, className, html) {
   return element;
 }
 function cityData() {
-  const id = state.activeCastle;
-  const ceniza = id === 'ceniza';
-  return {
-    id, ceniza,
-    catalog: ceniza ? cenizaBuildingData : buildingData,
-    built: ceniza ? new Set(state.cenizaBuildings) : state.buildings,
-    builtToday: state.lastBuildDay[id] === state.day
-  };
+  return { id: 'cantoalba', catalog: buildingData, built: state.buildings, builtToday: state.lastBuildDay.cantoalba === state.day };
 }
-const dwellingUnits = (city, buildingId) => city.ceniza ? [] : recruitData.filter(unit => unit.building === buildingId);
+const dwellingUnits = (city, buildingId) => recruitData.filter(unit => unit.building === buildingId);
 const unitInfo = kind => humanFactionData.units.find(unit => unit.id === kind);
 const buildingName = (city, id) => city.catalog.find(item => item.id === id)?.name || id;
 // Niveles de una parcela, del primero al último.
@@ -60,8 +53,7 @@ function construct(castleId, item) {
   for (const [resource, amount] of Object.entries(item.cost)) state.resources[resource] -= amount;
   const growthBefore = Object.fromEntries(recruitData.map(unit => [unit.id, weeklyGrowth(unit)]));
   city.built.add(item.id);
-  if (!city.ceniza) addRecruitStockForBuilding(item.id, growthBefore);
-  if (city.ceniza) state.cenizaBuildings = [...city.built];
+  addRecruitStockForBuilding(item.id, growthBefore);
   state.lastBuildDay[castleId] = state.day;
   const slot = slotOf(city.catalog, item);
   lastCityWork = { castleId, day: state.day, slot, name: item.name };
@@ -84,7 +76,7 @@ function recruit(kind) {
     : stock < 1 ? 'No quedan reclutas. La reserva se repone al empezar la semana.'
       : max < 1 ? 'No te alcanzan los recursos para una unidad.' : '';
   const stats = unitInfo(kind).battle;
-  let quantity = max, target = heroAtCastle(city.id) ? 'hero' : 'castle';
+  let quantity = max, target = heroAtCastle() ? 'hero' : 'castle';
   showCastleDetail({
     title: `Reclutar ${unit.name.toLowerCase()}`, art: unitSprite(kind), description: unitInfo(kind).role,
     facts: [
@@ -101,15 +93,15 @@ function recruit(kind) {
         target = destination;
         q('#castle-detail-action').textContent = `Reclutar ${count} · ${costText(scaledCost(unit.cost, count))}`;
         return destination === 'hero' ? 'Se unen al ejército de Mara.' : 'Se quedan en la guarnición.';
-      }, [...(heroAtCastle(city.id) ? [['hero', 'Ejército de Mara']] : []), ['castle', 'Guarnición del castillo']], max);
+      }, [...(heroAtCastle() ? [['hero', 'Ejército de Mara']] : []), ['castle', 'Guarnición del castillo']], max);
     },
     confirm: () => {
       if (!built) { inspectBuilding(dwelling); return; }
       const cost = scaledCost(unit.cost, quantity);
-      if (state.activeCastle !== city.id || !Number.isInteger(quantity) || quantity < 1 || (state.recruitStock[kind] || 0) < quantity
-        || !canAfford(cost) || (target === 'hero' && !heroAtCastle(city.id))) return;
+      if (!Number.isInteger(quantity) || quantity < 1 || (state.recruitStock[kind] || 0) < quantity
+        || !canAfford(cost) || (target === 'hero' && !heroAtCastle())) return;
       for (const [resource, value] of Object.entries(cost)) state.resources[resource] -= value;
-      const army = target === 'hero' ? state.army : state.garrisons[city.id];
+      const army = target === 'hero' ? state.army : state.garrisons.cantoalba;
       army[kind] = (army[kind] || 0) + quantity;
       state.recruitStock[kind] -= quantity;
       renderResources();
@@ -144,7 +136,7 @@ function evolve(entry) {
 function evolveBlocked(entry) {
   const count = state.army[entry.from] || 0;
   if (!state.buildings.has('training')) return 'Falta el Patio de armas.';
-  if (!heroAtCastle('cantoalba')) return 'Mara debe estar en Cantoalba.';
+  if (!heroAtCastle()) return 'Mara debe estar en Cantoalba.';
   if (!count) return `Mara no lleva ${entry.fromName.toLowerCase()}.`;
   return canAfford({ gold: count * evolutionUnitCost(entry) }) ? '' : 'Oro insuficiente.';
 }
@@ -218,16 +210,16 @@ function plotAction(city, base) {
   const units = dwellingUnits(city, base.id);
   if (units.length === 1) return () => recruit(units[0].id);
   if (units.length) return () => openWindow('recruit', base.id);
-  if (!city.ceniza && base.id === 'training') return () => openWindow('evolve');
+  if (base.id === 'training') return () => openWindow('evolve');
   return () => inspectBuilding(chain.find(item => !city.built.has(item.id)) || chain[chain.length - 1]);
 }
 function plotHint(city, base) {
   if (!city.built.has(base.id)) return stateText[buildState(city, base)];
-  if (base.id === 'townHall') return `${castleIncome(city.id)} de oro al día`;
+  if (base.id === 'townHall') return `${castleIncome()} de oro al día`;
   if (base.id === 'fort') return `Tropas semanales ×${Math.max(...chainOf(city, 'fort').filter(item => city.built.has(item.id)).map(item => item.effects.growthMultiplier))}`;
   const units = dwellingUnits(city, base.id);
   if (units.length) return units.map(unit => `${state.recruitStock[unit.id] || 0} ${unit.name.toLowerCase()}`).join(' · ');
-  if (!city.ceniza && base.id === 'training') return 'Evolucionar tropas';
+  if (base.id === 'training') return 'Evolucionar tropas';
   return 'Ver';
 }
 function renderPlots() {
@@ -273,13 +265,13 @@ function hideCastleCard() { q('#tv-card').hidden = true; }
 function setCastleStatus(text) { q('#tv-status').textContent = text; }
 
 // --- Guarnición y ejército de Mara ---
-const armyOf = side => side === 'hero' ? state.army : state.garrisons[state.activeCastle];
+const armyOf = side => side === 'hero' ? state.army : state.garrisons.cantoalba;
 const otherSide = side => side === 'hero' ? 'castle' : 'hero';
 // Mara debe conservar al menos una tropa.
 const movable = (side, kind) => Math.max(0, side === 'hero' ? Math.min(armyOf(side)[kind] || 0, totalArmy() - 1) : armyOf(side)[kind] || 0);
 
 function transfer(side, kind, count) {
-  if (!heroAtCastle(state.activeCastle) || !Number.isInteger(count) || count < 1 || count > movable(side, kind)) return;
+  if (!heroAtCastle() || !Number.isInteger(count) || count < 1 || count > movable(side, kind)) return;
   const from = armyOf(side), to = armyOf(otherSide(side));
   from[kind] -= count;
   to[kind] = (to[kind] || 0) + count;
@@ -312,7 +304,7 @@ function clickSlot(side, kind, event) {
   hideCastleCard();
   if (selected && selected.side !== side) { moveSelected(castleUi.split || event.shiftKey); return; }
   if (!kind || (selected && selected.kind === kind)) castleUi.selected = null;
-  else if (!heroAtCastle(state.activeCastle)) setCastleStatus('Mara está fuera: tráela al castillo para mover tropas.');
+  else if (!heroAtCastle()) setCastleStatus('Mara está fuera: tráela al castillo para mover tropas.');
   else castleUi.selected = { side, kind };
   renderArmies();
 }
@@ -326,7 +318,7 @@ function unitSheet(side, kind) {
   });
 }
 function renderArmies() {
-  const present = heroAtCastle(state.activeCastle);
+  const present = heroAtCastle();
   const selected = castleUi.selected;
   for (const side of ['castle', 'hero']) {
     const troops = humanFactionData.units.filter(unit => armyOf(side)[unit.id] > 0);
@@ -364,10 +356,8 @@ function renderArmies() {
 
 function renderCastle() {
   const city = cityData();
-  q('#castle-screen').dataset.castle = city.id;
-  q('#castle-income').textContent = `${castleIncome(city.id)} de oro al día`;
+  q('#castle-income').textContent = `${castleIncome()} de oro al día`;
   q('#castle-build-status').textContent = city.builtToday ? 'Obra de hoy hecha' : '1 obra disponible hoy';
-  q('#tv-recruit').hidden = city.ceniza;
   if (castleUi.selected && !armyOf(castleUi.selected.side)[castleUi.selected.kind]) castleUi.selected = null;
   hideCastleCard();
   renderPlots();
@@ -385,5 +375,5 @@ document.addEventListener('keydown', event => {
   const pressed = event.key.toLowerCase();
   if (pressed === 'escape' && castleUi.selected) { castleUi.selected = null; renderCastle(); }
   else if (pressed === 'b') openWindow('build');
-  else if (pressed === 'r' && !cityData().ceniza) openWindow('recruit');
+  else if (pressed === 'r') openWindow('recruit');
 });
