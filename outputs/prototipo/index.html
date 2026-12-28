@@ -31,7 +31,7 @@
           <div class="map-column">
             <div class="map-toolbar">
               <div><span class="eyebrow" id="map-region-label">CAPÍTULO I</span><h2 id="map-region-title">Tierras de Cantoalba</h2></div>
-              <div class="movement"><span class="movement-glyph" aria-hidden="true">➤</span><div><small>MOVIMIENTO RESTANTE</small><strong><span id="movement-left">12</span> / <span id="movement-max">12</span></strong><span id="map-route-status" class="route-status" role="status" aria-live="polite">Selecciona un destino para ver su ruta.</span></div></div>
+              <p id="map-route-status" class="route-status" role="status" aria-live="polite">Selecciona un destino para ver su ruta.</p>
             </div>
             <nav class="map-camera-controls" aria-label="Vista del mapa"><button type="button" id="map-view-toggle" aria-pressed="false">Ver todo</button><button type="button" data-map-pan="left" aria-label="Ver oeste">←</button><button type="button" data-map-pan="up" aria-label="Ver norte">↑</button><button type="button" data-map-pan="down" aria-label="Ver sur">↓</button><button type="button" data-map-pan="right" aria-label="Ver este">→</button><button type="button" id="map-center-hero" aria-label="Centrar mapa en Mara">◎ Mara</button></nav>
             <div class="map-frame">
@@ -45,7 +45,7 @@
           <aside class="side-panel" aria-label="Información del mapa">
             <section class="map-overview" aria-label="Minimapa">
               <button type="button" id="minimap" class="minimap" aria-label="Minimapa de 20 por 12. Pulsa para desplazar la vista; Enter para localizar a Mara" title="Minimapa: pulsa una zona para desplazar la vista">
-                <span id="minimap-grid" aria-hidden="true"></span>
+                <span id="minimap-grid" class="mini-grid" aria-hidden="true"></span>
               </button>
               <p id="exploration-progress"></p>
             </section>
@@ -54,7 +54,7 @@
                 <h3>Héroes</h3>
                 <div class="roster-slots">
                   <button type="button" class="hero-selector roster-slot" title="Ficha de Mara (H)">
-                    <span class="roster-portrait" aria-hidden="true"></span><span class="roster-name">Mara</span>
+                    <span class="roster-portrait" aria-hidden="true"></span><span class="roster-info"><span class="roster-name">Mara</span><span class="move-bar" aria-hidden="true"><i id="movement-bar"></i></span><span class="move-count">➤ <span id="movement-left">12</span>/<span id="movement-max">12</span></span></span>
                   </button>
                 </div>
               </div>
@@ -208,6 +208,15 @@
   <dialog id="market-dialog" class="sheet" aria-labelledby="market-title">
     <h2 id="market-title">Mercado</h2><p id="market-have"></p><div id="market-list"></div>
     <form method="dialog"><button class="sheet-main">Listo</button></form>
+  </dialog>
+  <dialog id="slots-dialog" class="sheet" aria-labelledby="slots-title">
+    <h2 id="slots-title">Guardar partida</h2><div id="slots-list"></div>
+    <form method="dialog"><button class="sheet-main">Cerrar</button></form>
+  </dialog>
+  <dialog id="map-dialog" class="sheet" aria-labelledby="map-dialog-title">
+    <h2 id="map-dialog-title">Mapa de Cantoalba</h2><p>Toca una zona para ir allí.</p>
+    <button type="button" id="big-minimap" aria-label="Mapa completo"><span class="mini-grid" id="big-minimap-grid" aria-hidden="true"></span></button>
+    <form method="dialog"><button class="sheet-main">Cerrar</button></form>
   </dialog>
   <div id="enemy-preview" class="enemy-preview" role="tooltip" hidden></div>
   <dialog id="castle-detail" aria-labelledby="castle-detail-title">

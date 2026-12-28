@@ -21,7 +21,7 @@
 .tv-plot:not([data-status="built"]) .building-art { filter: grayscale(1) brightness(.45); }
 .tv-plot[data-status="ready"] { border: 2px solid #8fd08a; }
 .tv-plot[data-status="ready"] .tv-label span { color: #b4f5c2; }
-.tv-upgrade { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 4px; background: #2f5a2c; border: 1px solid #cfe6b4; font-size: 11px; font-weight: 700; }
+.tv-upgrade { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 4px; background: #2f5a2c; border: 1px solid #cfe6b4; font-size: 12px; font-weight: 700; }
 .tv-plot.just-built { animation: tv-built .9s ease-out; }
 @keyframes tv-built { from { scale: .92; filter: brightness(2.2); } }
 
@@ -29,7 +29,7 @@
 
 .tv-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: stretch; padding: 4px; border: 2px solid #8a7444; border-radius: 8px; background: #1b2119; }
 .tv-actions { display: grid; grid-auto-rows: 1fr; gap: 4px; }
-.tv-actions button { display: grid; justify-items: center; align-content: center; min-width: 72px; min-height: 48px; padding: 2px 6px; border: 1px solid #8a7444; border-radius: 6px; background: linear-gradient(#3a4330, #232a1e); font-size: 11px; }
+.tv-actions button { display: grid; justify-items: center; align-content: center; min-width: 72px; min-height: 48px; padding: 2px 6px; border: 1px solid #8a7444; border-radius: 6px; background: linear-gradient(#3a4330, #232a1e); font-size: 12px; }
 .tv-actions button b { font-size: 18px; font-weight: 400; line-height: 1.2; }
 .tv-actions button:hover { border-color: #ffe098; }
 .tv-actions button[aria-pressed="true"] { background: #6a5520; border-color: #ffe098; }
@@ -51,7 +51,7 @@
 #tv-card[hidden] { display: none; }
 #tv-card h3 { margin: 0; font-size: 15px; }
 #tv-card p { margin: 4px 0 0; font-size: 12px; }
-#tv-card small { display: block; margin-top: 4px; font-size: 11px; color: var(--on-surface-variant); }
+#tv-card small { display: block; margin-top: 4px; font-size: 12px; color: var(--on-surface-variant); }
 
 #tv-window { width: min(860px, 94vw); max-height: 88dvh; margin: auto; padding: 16px; border: 2px solid #8a7444; border-radius: 12px; background: #1d2721; color: var(--on-surface); color-scheme: dark; }
 #tv-window::backdrop { background: #060a08aa; }

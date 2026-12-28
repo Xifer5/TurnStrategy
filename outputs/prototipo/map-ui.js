@@ -72,7 +72,17 @@ function showEnemyPreview(tile, location, scenario) {
   preview.style.top = `${Math.max(margin, Math.min(cell.top, window.innerHeight - height - margin))}px`;
 }
 
-function nearMapSize() { return innerWidth < 600 ? { width: 8, height: 5 } : { width: 12, height: 8 }; }
+// La vista cercana muestra tantas casillas como quepan: así el mapa usa todo el alto disponible.
+function nearMapSize() {
+  const frame = document.querySelector('.map-frame');
+  const { clientWidth: w, clientHeight: h } = frame;
+  if (!w || !h) return nearSize;
+  const tile = innerWidth < 600 ? 44 : Math.max(56, Math.min(84, w / 12));
+  const width = Math.max(7, Math.min(W, Math.round(w / tile)));
+  nearSize = { width, height: Math.max(5, Math.min(H, Math.floor(h / (w / width) + 0.35))) };
+  return nearSize;
+}
+let nearSize = { width: 12, height: 8 };
 function mapViewport() {
   const size = nearMapSize();
   mapCamera.x = Math.max(0, Math.min(W - size.width, mapCamera.x));
@@ -173,6 +183,7 @@ function renderMap() {
   renderObjectives();
   renderArmyCount();
   document.querySelector('#movement-max').textContent = maxMove();
+  document.querySelector('#movement-bar').style.width = `${Math.min(100, state.move / maxMove() * 100)}%`;
   renderMinimap();
   markRoute(pathTo(state.selected.x, state.selected.y, Infinity));
   renderOrders();
@@ -571,12 +582,32 @@ function locateHero() {
   renderMap();
 }
 document.querySelector('#minimap').addEventListener('click', event => {
+  // En pantallas pequeñas el minimapa se abre en grande para poder apuntar.
+  if (innerWidth < 600) {
+    document.querySelector('#big-minimap-grid').innerHTML = document.querySelector('#minimap-grid').innerHTML;
+    const big = document.querySelector('#big-minimap-grid');
+    big.style.setProperty('--world-columns', W); big.style.setProperty('--world-rows', H);
+    document.querySelector('#map-dialog').showModal();
+    return;
+  }
   if (!event.detail) { locateHero(); return; }
   const rect = document.querySelector('#minimap-grid').getBoundingClientRect();
   const x = Math.max(0, Math.min(W - 1, Math.floor((event.clientX - rect.left) * W / rect.width)));
   const y = Math.max(0, Math.min(H - 1, Math.floor((event.clientY - rect.top) * H / rect.height)));
   mapCamera.mode = 'near'; centerMapAt(x, y); renderMap();
 });
+document.querySelector('#big-minimap').addEventListener('click', event => {
+  const rect = document.querySelector('#big-minimap-grid').getBoundingClientRect();
+  const x = event.detail ? Math.floor((event.clientX - rect.left) * W / rect.width) : state.hero.x;
+  const y = event.detail ? Math.floor((event.clientY - rect.top) * H / rect.height) : state.hero.y;
+  document.querySelector('#map-dialog').close();
+  mapCamera.mode = 'near'; centerMapAt(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y))); renderMap();
+});
+new ResizeObserver(() => {
+  if (state.screen !== 'map') return;
+  const before = `${nearSize.width}x${nearSize.height}`, size = nearMapSize();
+  if (mapCamera.mode === 'near' && `${size.width}x${size.height}` !== before) { centerMapAt(state.hero.x, state.hero.y); renderMap(); }
+}).observe(document.querySelector('.map-frame'));
 document.querySelector('#map-view-toggle').addEventListener('click', () => {
   mapCamera.mode = mapCamera.mode === 'all' ? 'near' : 'all';
   if (mapCamera.mode === 'near') centerMapAt(state.hero.x, state.hero.y);

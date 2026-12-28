@@ -4,19 +4,57 @@ function refreshSaveStatus() {
   const el = document.querySelector('#save-status'), load = document.querySelector('#load-game');
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    load.disabled = !raw;
+    load.disabled = !SLOTS.some(([, , storageKey]) => localStorage.getItem(storageKey));
     if (!raw) { el.textContent = 'Sin guardado'; return; }
     const data = JSON.parse(raw);
     el.textContent = data.savedAt ? `Guardado ${new Date(data.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : 'Guardado disponible';
   } catch { el.textContent = 'Guardado no disponible'; load.disabled = true; }
 }
-function saveGame(quiet = false) {
+// La partida en curso se guarda sola; además hay una copia semanal y tres ranuras manuales.
+const SLOTS = [['auto', 'Autoguardado', SAVE_KEY], ['week', 'Inicio de semana', `${SAVE_KEY}-week`],
+  ...[1, 2, 3].map(n => [`slot${n}`, `Ranura ${n}`, `${SAVE_KEY}-slot${n}`])];
+function autosaveWeek() { saveGame(true, `${SAVE_KEY}-week`); }
+function slotSummary(storageKey) {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (!data) return null;
+    const army = Object.values(data.state.army || {}).reduce((sum, n) => sum + n, 0);
+    return `Día ${data.state.day} · ${army} soldados · ${new Date(data.savedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`;
+  } catch { return null; }
+}
+function openSlots(mode) {
+  const dialog = document.querySelector('#slots-dialog');
+  document.querySelector('#slots-title').textContent = mode === 'save' ? 'Guardar partida' : 'Cargar partida';
+  const slots = mode === 'save' ? SLOTS.slice(2) : SLOTS;
+  document.querySelector('#slots-list').replaceChildren(...slots.map(([id, name, storageKey]) => {
+    const summary = slotSummary(storageKey), row = document.createElement('div');
+    row.className = 'slot-row';
+    const label = document.createElement('div');
+    label.innerHTML = `<b></b><small></small>`;
+    label.firstChild.textContent = name;
+    label.lastChild.textContent = summary || 'Vacía';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.slot = id;
+    button.textContent = mode === 'save' ? (summary ? 'Reemplazar' : 'Guardar') : 'Cargar';
+    button.disabled = mode === 'load' && !summary;
+    button.addEventListener('click', () => {
+      dialog.close();
+      if (mode === 'load') { loadGame(storageKey); saveGame(true); }
+      else if (saveGame(true, storageKey)) notify(`Guardado en ${name}.`);
+    });
+    row.append(label, button);
+    return row;
+  }));
+  dialog.showModal();
+}
+function saveGame(quiet = false, storageKey = SAVE_KEY) {
   const payload = {
     version: 4, savedAt: new Date().toISOString(),
     state: { ...state, revealed: [...state.revealed], visited: [...state.visited], gathered: [...state.gathered], ownedSites: [...state.ownedSites], buildings: [...state.buildings] }
   };
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    localStorage.setItem(storageKey, JSON.stringify(payload));
     refreshSaveStatus();
     if (!quiet) notify('Partida guardada en este navegador.');
     return true;
@@ -25,9 +63,9 @@ function saveGame(quiet = false) {
     return false;
   }
 }
-function loadGame() {
+function loadGame(storageKey = SAVE_KEY) {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (!raw) { notify('Todavía no hay una partida guardada.'); return; }
     const payload = JSON.parse(raw);
     if (![1, 2, 3, 4].includes(payload.version) || !payload.state) { notify('Ese guardado no coincide con esta versión del prototipo.'); return; }
@@ -95,7 +133,7 @@ function showOpeningScreen() {
 document.querySelector('#start-new-campaign').addEventListener('click', () => {
   let hasSave = false;
   try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
-  if (hasSave && !window.confirm('Empezar una campaña nueva reemplazará la partida guardada de este navegador. ¿Continuar?')) return;
+  if (hasSave && !window.confirm('Empezar una campaña nueva reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return;
   try { localStorage.removeItem(SAVE_KEY); } catch { /* save is optional */ }
   Object.assign(state, createInitialState()); state.campaignStarted = true;
   lastCityWork = null;
@@ -110,5 +148,5 @@ document.querySelector('#continue-campaign').addEventListener('click', () => {
   loadGame();
 });
 
-document.querySelector('#save-game').addEventListener('click', () => saveGame(false));
-document.querySelector('#load-game').addEventListener('click', loadGame);
+document.querySelector('#save-game').addEventListener('click', () => openSlots('save'));
+document.querySelector('#load-game').addEventListener('click', () => openSlots('load'));

@@ -35,7 +35,7 @@ body { overflow: hidden; color: var(--on-surface); font-size: 14px; line-height:
 .resource-bar { height: auto; min-height: 42px; gap: 16px; border-top: 1px solid var(--outline); }
 .resource, .resource strong { font-size: 14px; }
 .resource-note { color: var(--on-surface-variant); }
-.day-chip .week-label { display: block; margin-top: 2px; color: var(--on-surface-variant); font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+.day-chip .week-label { display: block; margin-top: 2px; color: var(--on-surface-variant); font-size: 12px; letter-spacing: 0; white-space: nowrap; }
 .save-controls small { display: none; }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .panel-switch button, .save-controls button, .end-day, .primary-action, .battle-result button, .close-modal,
@@ -163,26 +163,26 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   background: #101914;
 }
 .minimap:hover { border-color: var(--primary); }
-#minimap-grid {
+.mini-grid {
   display: grid;
   grid-template: repeat(8, 1fr) / repeat(12, 1fr);
   aspect-ratio: 12 / 8;
   overflow: hidden;
   border-radius: 4px;
 }
-#minimap-grid > span { position: relative; background: #101914; }
-#minimap-grid [data-terrain="plains"] { background: #647e50; }
-#minimap-grid [data-terrain="forest"] { background: #344e36; }
-#minimap-grid [data-terrain="hill"] { background: #786e59; }
-#minimap-grid [data-terrain="marsh"] { background: #546755; }
-#minimap-grid [data-terrain="water"] { background: #3b7583; }
-#minimap-grid [data-terrain="road"] { background: #a88b59; }
-#minimap-grid [data-marker]::after { content: ""; position: absolute; inset: 20%; background: #e7d8aa; }
-#minimap-grid [data-marker="ally"]::after { background: #a9db9f; }
-#minimap-grid [data-marker="hostile"]::after { background: #e6947b; transform: rotate(45deg); }
-#minimap-grid [data-marker="hero"]::after { border-radius: 50%; inset: 10%; background: #ffe08b; box-shadow: 0 0 0 1px #2d2513; }
-#minimap-grid .mini-selected { outline: 1px solid #fff4cf; outline-offset: -1px; }
-#minimap-grid .mini-route { box-shadow: inset 0 0 0 2px #ffe08b; }
+.mini-grid > span { position: relative; background: #101914; }
+.mini-grid [data-terrain="plains"] { background: #647e50; }
+.mini-grid [data-terrain="forest"] { background: #344e36; }
+.mini-grid [data-terrain="hill"] { background: #786e59; }
+.mini-grid [data-terrain="marsh"] { background: #546755; }
+.mini-grid [data-terrain="water"] { background: #3b7583; }
+.mini-grid [data-terrain="road"] { background: #a88b59; }
+.mini-grid [data-marker]::after { content: ""; position: absolute; inset: 20%; background: #e7d8aa; }
+.mini-grid [data-marker="ally"]::after { background: #a9db9f; }
+.mini-grid [data-marker="hostile"]::after { background: #e6947b; transform: rotate(45deg); }
+.mini-grid [data-marker="hero"]::after { border-radius: 50%; inset: 10%; background: #ffe08b; box-shadow: 0 0 0 1px #2d2513; }
+.mini-grid .mini-selected { outline: 1px solid #fff4cf; outline-offset: -1px; }
+.mini-grid .mini-route { box-shadow: inset 0 0 0 2px #ffe08b; }
 .map-roster, .owned-castles { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
 .map-roster { grid-area: roster; }
 .owned-castles { flex: 1; }
@@ -276,7 +276,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   .map-toolbar > div:first-child .eyebrow { display: none; }
   .movement { max-width: 166px; gap: 5px; padding: 5px 7px; }
   .movement strong { font-size: 12px; }
-  .route-status { max-width: 118px; font-size: 11px; }
+  .route-status { max-width: 118px; font-size: 12px; }
   .panel-card { padding: 8px; }
   .panel-card h3 { margin-block: 3px; }
   .location-card { display: flex; flex-direction: column; }

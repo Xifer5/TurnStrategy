@@ -15,7 +15,7 @@
 .terrain-mountain { --terrain-x: 100%; }
 .map-grid .tile.terrain-mountain { filter: grayscale(.75) brightness(.62); cursor: default; }
 #map-grid .tile.terrain-mountain > .tile-symbol { visibility: visible; font-size: 26px; color: #e8e4d8; }
-#minimap-grid > [data-terrain="mountain"] { background: #6d6a63; }
+.mini-grid > [data-terrain="mountain"] { background: #6d6a63; }
 .terrain-marsh { --terrain-y: 100%; }
 .terrain-water { --terrain-x: 50%; --terrain-y: 100%; }
 .terrain-road { --terrain-x: 100%; --terrain-y: 100%; }

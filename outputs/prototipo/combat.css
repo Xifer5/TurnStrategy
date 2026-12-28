@@ -94,15 +94,15 @@
 #bf-card.enemy { border-color: #ee8f76; }
 #bf-card h3, #unit-sheet-body h3 { margin: 0; font-size: 15px; }
 #bf-card dl, #unit-sheet-body dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 6px; margin: 4px 0 0; }
-#bf-card dt, #unit-sheet-body dt { font-size: 11px; color: var(--on-surface-variant); }
+#bf-card dt, #unit-sheet-body dt { font-size: 12px; color: var(--on-surface-variant); }
 #bf-card dd, #unit-sheet-body dd { margin: 0; font-weight: 700; font-size: 13px; }
 #bf-card p { margin: 4px 0 0; font-size: 12px; color: #e5c885; }
-#bf-card small { display: block; font-size: 11px; color: var(--on-surface-variant); }
+#bf-card small { display: block; font-size: 12px; color: var(--on-surface-variant); }
 #bf-tooltip { z-index: 34; translate: -50% 0; width: max-content; max-width: min(360px, 92%); padding: 6px 10px; font-size: 13px; }
 
 .bf-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: stretch; padding: 4px; border: 2px solid #8a7444; border-radius: 8px; background: #1b2119; }
 .bf-actions { display: flex; gap: 4px; }
-.bf-actions button { display: grid; justify-items: center; align-content: center; min-width: 66px; min-height: 56px; padding: 2px 6px; border: 1px solid #8a7444; border-radius: 6px; background: linear-gradient(#3a4330, #232a1e); font-size: 11px; }
+.bf-actions button { display: grid; justify-items: center; align-content: center; min-width: 66px; min-height: 56px; padding: 2px 6px; border: 1px solid #8a7444; border-radius: 6px; background: linear-gradient(#3a4330, #232a1e); font-size: 12px; }
 .bf-actions button b { font-size: 20px; font-weight: 400; line-height: 1.2; }
 .bf-actions button:hover:not(:disabled) { border-color: #ffe098; }
 .bf-actions button:disabled { opacity: .4; cursor: default; }
@@ -113,7 +113,7 @@
 .bf-token.enemy { border-color: #b0654f; background: #5a2a1e; }
 .bf-token.current { border: 3px solid #ffe098; }
 .bf-token span:last-child { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; background: #000a; font-size: 12px; font-weight: 700; }
-.bf-round-mark { display: grid; place-items: center; padding: 0 8px; font-size: 11px; color: #e5c885; white-space: nowrap; }
+.bf-round-mark { display: grid; place-items: center; padding: 0 8px; font-size: 12px; color: #e5c885; white-space: nowrap; }
 #bf-status { margin: 0; min-height: 30px; padding: 5px 10px; border: 1px solid #8a7444; border-radius: 6px; background: #14190f; text-align: center; font-size: 13px; }
 
 #spellbook, #unit-sheet { margin: auto; border: 2px solid #8a7444; border-radius: 12px; background: #1d2721; color: var(--on-surface); padding: 16px; }
@@ -160,8 +160,8 @@
   .bf-token { flex-basis: 38px; }
   .bf-actions { justify-content: space-between; }
   .bf-actions button { flex: 1; min-width: 0; min-height: 48px; }
-  .bf-actions button span { font-size: 10px; }
-  .bf-count { font-size: 9px; min-width: 16px; padding: 0 2px; }
+  .bf-actions button span { font-size: 12px; }
+  .bf-count { font-size: 12px; min-width: 16px; padding: 0 2px; }
   #spell-list { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -22,3 +22,16 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .outlook.even { color: #f0d27a; }
 .outlook.good { color: #a8dc8c; }
 .enemy-preview .outlook { max-width: 220px; }
+
+/* Mapa: estado de ruta, barra de movimiento de Mara y mapa grande. */
+.map-toolbar .route-status { max-width: 46%; margin: 0; text-align: right; font-size: 13px; }
+.roster-info { display: grid; gap: 2px; text-align: left; }
+.move-bar { display: block; width: 62px; height: 7px; border-radius: 4px; background: #0008; overflow: hidden; }
+.move-bar i { display: block; height: 100%; background: #8fd07a; }
+.move-count { font-size: 12px; color: var(--on-surface-variant); }
+#big-minimap { display: block; width: 100%; padding: 4px; }
+#big-minimap-grid { display: grid; grid-template: repeat(var(--world-rows, 12), 1fr) / repeat(var(--world-columns, 20), 1fr); aspect-ratio: 20 / 12; }
+.slot-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 8px 0; }
+.slot-row small { display: block; color: var(--on-surface-variant); }
+.map-roster .roster-slot.hero-selector { min-width: 74px; }
+.map-roster .hero-selector .roster-info { justify-items: center; text-align: center; }
