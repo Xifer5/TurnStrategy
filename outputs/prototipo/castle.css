@@ -6,7 +6,7 @@
   border: 2px solid #8a7444; border-radius: 8px;
   background: linear-gradient(#10171233, #101712aa), url("art/cantoalba.webp") center 40% / cover;
 }
-#castle-screen[data-castle="clan"] .tv-stage { background-image: linear-gradient(#2a0f0a99, #180c08cc), url("art/bastion-ceniza.webp"); }
+#castle-screen[data-castle="clan"] .tv-stage { background-image: linear-gradient(#2a0f0a99, #180c08cc), url("art/orc/ciudad.webp"); }
 /* La ciudad orca tiene doce parcelas: seis por fila. */
 #castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(16.66% - 8px); }
 .tv-head { display: flex; justify-content: flex-end; gap: 8px; }

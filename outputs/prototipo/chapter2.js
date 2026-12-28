@@ -63,6 +63,7 @@ function chapterTwoMap() {
     '11,5': site('Centinelas de la Forja', 'orcCamp', 'Vigilan la subida a la montaña.', 'clanRoad3'),
     '15,7': site('Guardia del puente', 'orcCamp', 'Nadie cruza sin permiso del Consejo.', 'clanRoad4')
   };
+  for (const castle of STRONGHOLDS) places[castle.at].art = castle.art;
   return { w, h, locations: places, terrain };
 }
 function setChapterMap(chapter) {
@@ -153,9 +154,9 @@ function startChapterTwoDirect() {
 
 // --- Castillos de los clanes (la ciudad está en clan-city.js) ---
 const STRONGHOLDS = [
-  { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta' },
-  { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral' },
-  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja' }
+  { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta', art: 'art/orc/castillo-puerta.webp' },
+  { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral', art: 'art/orc/castillo-corrales.webp' },
+  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', art: 'art/orc/castillo-forja.webp' }
 ];
 const ARMY_LIMIT = 8;
 const takenStrongholds = () => STRONGHOLDS.filter(castle => state.flags[castle.flag]);
@@ -211,6 +212,7 @@ function renderCastleRoster() {
     art.className = 'roster-portrait castle-portrait';
     name.className = 'roster-name';
     name.textContent = castle.short;
+    Object.assign(art.style, { backgroundImage: `url("${castle.art}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
     button.append(art, name);
     button.onclick = () => strongholdHere() === castle ? openStronghold() : focusMissionTarget(castle.at);
     return button;

@@ -27,11 +27,12 @@ const mapPlaces = {
   raid: { atlas: 0, label: 'Incursión' }
 };
 
-function mapPlaceArt(type) {
+function mapPlaceArt(type, image) {
   const art = document.createElement('span');
   const { atlas } = mapPlaces[type];
   art.className = `map-place-art map-place-${type}`;
   art.style.backgroundPosition = `${atlas % 3 * 50}% ${Math.floor(atlas / 3) * 50}%`;
+  if (image) Object.assign(art.style, { backgroundImage: `url("${image}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
   art.setAttribute('aria-hidden', 'true');
   return art;
 }
@@ -134,7 +135,7 @@ function renderMap() {
         if (!encounter) tile.title = label;
         tile.setAttribute('aria-label', [label, roster, `columna ${x + 1}, fila ${y + 1}`].filter(Boolean).join(', '));
         tile.classList.add('place-tile');
-        tile.append(mapPlaceArt(loc.type));
+        tile.append(mapPlaceArt(loc.type, loc.art));
         if (resourceSites[loc.type]) {
           const resourceMark = document.createElement('span'); resourceMark.className = `resource-map-mark resource-${loc.type}`; resourceMark.textContent = ({gold:'◆',wood:'♧',stone:'▰',essence:'✧'})[loc.type]; resourceMark.setAttribute('aria-hidden','true'); tile.append(resourceMark);
         }
@@ -345,7 +346,7 @@ function renderLocation() {
   const route = atHero ? null : pathTo(state.selected.x, state.selected.y);
   const knownPlace = Boolean(loc && state.revealed.has(k));
   art.hidden = !knownPlace;
-  art.replaceChildren(...(knownPlace ? [mapPlaceArt(loc.type)] : []));
+  art.replaceChildren(...(knownPlace ? [mapPlaceArt(loc.type, loc.art)] : []));
   type.textContent = knownPlace ? mapPlaceLabel(loc, mapPlaceStatus(loc, k)) : 'Terreno';
   type.classList.toggle('hostile', knownPlace && mapPlaceStatus(loc, k) === 'hostile');
   enemyDetails.hidden = true;
