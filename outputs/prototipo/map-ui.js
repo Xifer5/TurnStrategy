@@ -8,6 +8,8 @@ const mapCamera = { x: 0, y: 0, mode: 'near' };
 
 const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
+  stronghold: { atlas: 8, label: 'Castillo de clan' },
+  closed: { atlas: 7, label: 'Aún cerrado' },
   stone: { atlas: 1, label: 'Cantera' },
   wood: { atlas: 2, label: 'Aserradero' },
   gold: { atlas: 1, label: 'Mina de oro' },
@@ -34,7 +36,7 @@ function mapPlaceArt(type) {
 }
 function mapPlaceStatus(loc, id) {
   if (hostileEncounter(loc)) return 'hostile';
-  return loc.type === 'castle' || loc.type === 'tower' || state.ownedSites.has(id) ? 'owned' : '';
+  return ['castle', 'tower', 'stronghold'].includes(loc.type) || state.ownedSites.has(id) ? 'owned' : '';
 }
 function mapPlaceLabel(loc, status) {
   return [mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : ''].filter(Boolean).join(' · ');
@@ -96,8 +98,8 @@ function centerMapAt(x, y) {
 }
 function renderMap() {
   hideEnemyPreview();
-  document.querySelector('#map-region-label').textContent = 'CAPÍTULO I';
-  document.querySelector('#map-region-title').textContent = 'Tierras de Cantoalba';
+  document.querySelector('#map-region-label').textContent = state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
+  document.querySelector('#map-region-title').textContent = state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
   mapGrid.innerHTML = '';
   tileRefs.clear();
   const view = mapViewport();
@@ -156,7 +158,7 @@ function renderMap() {
       } else if (terrainSymbols[terrain]) tile.innerHTML = `<span class="tile-symbol">${terrainSymbols[terrain]}</span>`;
       if (state.visited.has(k)) tile.classList.add('visited');
       if (state.ownedSites.has(k)) tile.classList.add('controlled');
-      if (x === 2 && y === 4) tile.classList.add('castle-tile');
+      if (loc?.type === 'castle' || loc?.type === 'stronghold') tile.classList.add('castle-tile');
       if (x === state.hero.x && y === state.hero.y) {
         tile.classList.add('hero-tile');
         tile.append(unitSprite('hero'));
@@ -178,6 +180,10 @@ function renderMap() {
   const weekNumber = Math.floor((state.day - 1) / 7) + 1;
   const dayOfWeek = (state.day - 1) % 7 + 1;
   document.querySelector('#week-label').textContent = `SEMANA ${weekNumber} · DÍA ${dayOfWeek}`;
+  // En el capítulo II Cantoalba queda atrás: la lista muestra el castillo del clan, si ya es tuyo.
+  const castle = document.querySelector('[data-castle]');
+  castle.hidden = state.chapter === 2 && !state.flags.gateTaken;
+  castle.querySelector('.roster-name').textContent = state.chapter === 2 ? 'Puerta' : 'Cantoalba';
   renderResources();
   renderLocation();
   renderObjectives();
@@ -267,6 +273,7 @@ function selectTile(x, y) {
   if (x === state.hero.x && y === state.hero.y) {
     const loc = tileLocation(x, y);
     if (loc?.type === 'castle') openCastle();
+    if (loc?.type === 'stronghold') openStronghold();
   }
   saveGame(true);
 }
@@ -414,6 +421,10 @@ function renderLocation() {
     action.textContent = 'Entrar al castillo →'; action.onclick = () => openCastle();
   } else if (encounter) {
     action.textContent = 'Combatir'; action.onclick = () => startBattle(encounter);
+  } else if (loc.type === 'stronghold') {
+    action.textContent = 'Entrar al castillo →'; action.onclick = openStronghold;
+  } else if (loc.type === 'frontier' && state.flags.chapterComplete) {
+    action.textContent = 'Cruzar al capítulo II →'; action.onclick = confirmCrossing;
   } else if (resourceSites[loc.type]) {
     const site = resourceSites[loc.type];
     if (state.ownedSites.has(k)) { action.textContent = `Controlado · +${site.daily} ${site.label}/día`; action.disabled = true; }
@@ -455,6 +466,7 @@ function renderLocation() {
   } else {
     action.textContent = {
       study: 'Santuario estudiado', artifact: 'Atalaya explorada', orcCamp: 'Avanzada derrotada', tower: 'Torre tomada',
+      closed: 'Todavía no disponible',
       village: state.flags.villageHelped ? 'La cantera vuelve a trabajar' : 'La aldea espera noticias de la cantera',
       trail: 'Rastro confirmado: sigue al este', frontier: state.flags.chapterComplete ? 'El paso está abierto' : 'Toma las dos torres'
     }[loc.type] || 'Ya explorado';
@@ -478,6 +490,7 @@ function builtWorks() {
   return [...state.buildings].filter(id => !['townHall', 'barracks', 'fort'].includes(id)).length;
 }
 function renderObjectives() {
+  if (state.chapter === 2) { renderChapterTwoObjectives(); return; }
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
   // El ejército está listo cuando puede con la primera torre, no por número de soldados.
@@ -511,8 +524,9 @@ function renderObjectives() {
     ? 'Capítulo completado. El paso hacia territorio orco está abierto.' : pending?.next || '';
   const locate = document.querySelector('#mission-locate');
   const canLocate = Boolean(nextTarget && state.revealed.has(nextTarget));
-  locate.hidden = !canLocate;
-  locate.onclick = canLocate ? () => focusMissionTarget(nextTarget) : null;
+  locate.hidden = !canLocate && !flags.chapterComplete;
+  locate.textContent = flags.chapterComplete ? 'Cruzar al capítulo II →' : 'Mostrar destino en el mapa';
+  locate.onclick = flags.chapterComplete ? confirmCrossing : canLocate ? () => focusMissionTarget(nextTarget) : null;
   const optional = [
     [flags.villageHelped, 'Ayuda a la Aldea del Vado a reabrir su cantera.'],
     [flags.trailFound, 'Encuentra un rastro del consejero.']
@@ -555,13 +569,14 @@ function showScreen(screen) {
   document.querySelector('#end-day').hidden = screen !== 'map';
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.querySelector(`#${screen}-screen`).classList.add('active');
-  document.querySelector('#screen-title').textContent = screen === 'map' ? 'Un bastión en ruinas' : screen === 'castle' ? 'Bastión de Cantoalba' : 'Combate';
+  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? 'Bastión de Cantoalba' : 'Combate';
   if (screen === 'castle') renderCastle();
   if (screen === 'battle' && state.battle) renderBattle();
 }
 
 let lastCityWork = null;
 function castleIncome() {
+  if (state.chapter === 2) return state.flags.gateTaken ? STRONGHOLD_INCOME : 0;
   return Math.max(...contentData.factions.human.buildings.filter(item => state.buildings.has(item.id)).map(item => item.effects?.income || 0), 0);
 }
 function openCastle() {
@@ -574,7 +589,11 @@ function openCastle() {
   if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }
 document.querySelectorAll('[data-castle]').forEach(button => {
-  button.addEventListener('click', openCastle);
+  button.addEventListener('click', () => {
+    if (state.chapter !== 2) return openCastle();
+    if (atStronghold()) return openStronghold();
+    focusMissionTarget('6,7');
+  });
 });
 
 function locateHero() {

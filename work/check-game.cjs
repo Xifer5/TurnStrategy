@@ -141,4 +141,24 @@ test('la crónica cuenta solo lo ya vivido y no adelanta la maldición', ({ run 
   assert(!/maldi|reliquia/i.test(run('JSON.stringify([CHRONICLE_WORLD, CHRONICLE_MARA, CHRONICLE_STEPS.map(s => [s.title, s.text])])')));
 });
 
+test('el capítulo II llega con la expedición, sus reclutas y la moral del clan', ({ run }) => {
+  run("state.army.spearmen = 2; state.army.archers = 0; state.army.swordsmen = 0; state.resources.gold = 5000; state.flags.chapterComplete = true; startChapterTwo();");
+  assert.strictEqual(run("[W, H, state.chapter, state.resources.gold, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '24,14,2,1000,24,16,8');
+  assert.strictEqual(run("hostileEncounter(locations['6,7'])"), 'gate1');
+  assert(run("pathTo(6, 7, Infinity) !== null && pathTo(17, 7, Infinity) === null"));
+  run("state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory');");
+  assert(run("state.flags.gateTaken && atStronghold() && castleIncome() === 600 && state.clan.stock.clanRaiders === 20"));
+  run("state.army.clanRaiders = 10; state.clan.recruitDay = state.day; startBattle('clanRoad1');");
+  assert.strictEqual(run("CombatRules.moraleOf(state.battle, state.battle.units.find(u => u.kind === 'clanRaiders'))"), -1);
+  run("endBattle('retreat'); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert.strictEqual(run("[W, state.chapter, state.army.clanRaiders > 0, state.clan.morale].join()"), '24,2,true,-1');
+  run("state.day += 1; maybeIncident(); resolveIncident('stay');");
+  assert.strictEqual(run("[state.clan.incident, state.clan.morale].join()"), 'stay,0');
+});
+
+test('perder antes del primer castillo no deja la partida sin salida', ({ run }) => {
+  run("startChapterTwo(); startBattle('gate1'); endBattle('defeat');");
+  assert.strictEqual(run("[state.hero.x, state.hero.y, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '1,7,24,16,8');
+});
+
 console.log(`${passed} pruebas del juego correctas`);

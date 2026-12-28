@@ -60,10 +60,11 @@ function chronicleScene(id) {
 }
 function chronicleRoad() {
   const flags = state.flags;
-  const army = humanFactionData.units.filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
+  const army = armyUnits().filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${!flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'entrar en territorio orco (capítulo II, en preparación).'}`]]]);
+    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'los Corrales y la Forja (próxima entrega).')
+      : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
   const list = document.createElement('ol');
@@ -76,7 +77,26 @@ function chronicleRoad() {
     if (step.scene && flags[`scene_${step.scene}`]) item.append(chronicleScene(step.scene));
     return item;
   }));
-  return [...nodes, heading, list];
+  return [...nodes, heading, list, ...(state.chapter === 2 ? chronicleChapterTwo() : [])];
+}
+function chronicleChapterTwo() {
+  const heading = document.createElement('h3');
+  heading.textContent = 'Capítulo II · La ley de los cuatro clanes';
+  const list = document.createElement('ol');
+  const steps = [
+    [true, 'La expedición cruza', 'Sin refuerzos humanos, con quienes sobrevivieron.', 'clanArrival'],
+    [state.flags.gateTaken, 'Cae la Puerta de Adentro', 'El primer castillo de los clanes. Dentro dicen haber visto pasar carros cerrados.', 'gate1'],
+    [state.clan?.incident, 'La primera orden', state.clan?.incident === 'stay' ? 'Mara se quedó hasta el final, y lo que sintió la asusta.' : 'Mara apartó la mirada, pero sabe lo que sintió.']
+  ];
+  list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
+    const item = document.createElement('li'), title = document.createElement('b'), copy = document.createElement('p');
+    title.textContent = name;
+    copy.textContent = text;
+    item.append(title, copy);
+    if (scene && state.flags[`scene_${scene}`]) item.append(chronicleScene(scene));
+    return item;
+  }));
+  return [heading, list];
 }
 function renderChronicle() {
   const body = document.querySelector('#chronicle-body');

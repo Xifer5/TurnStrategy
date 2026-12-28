@@ -218,6 +218,20 @@
     <button type="button" id="big-minimap" aria-label="Mapa completo"><span class="mini-grid" id="big-minimap-grid" aria-hidden="true"></span></button>
     <form method="dialog"><button class="sheet-main">Cerrar</button></form>
   </dialog>
+  <dialog id="stronghold-dialog" class="sheet" aria-labelledby="stronghold-title">
+      <h2 id="stronghold-title">Puerta de Adentro</h2>
+      <p id="stronghold-note"></p>
+      <div id="stronghold-list"></div>
+      <div class="sheet-actions"><button type="button" id="stronghold-market">Mercado</button><form method="dialog"><button>Cerrar</button></form></div>
+  </dialog>
+  <dialog id="incident-dialog" class="sheet" aria-labelledby="incident-title">
+      <h2 id="incident-title">La primera orden</h2>
+      <p>Dos grupos del clan siguen a golpes por un saco de grano después de que Mara ordenara parar. El resto mira qué hará.</p>
+      <p><b>Saqueador: </b>Aquí manda quien se hace obedecer.</p>
+      <p><b>Mara: </b>El que ha levantado la mano después de mi orden. Al poste. Ahora.</p>
+      <p>El patio calla. Mara nota ese silencio, y que no le desagrada. Lo que siente es un gusto claro, y eso la asusta.</p>
+      <div class="sheet-actions"><button type="button" data-incident="look">Apartar la mirada</button><button type="button" data-incident="stay">Quedarse hasta el final</button></div>
+  </dialog>
   <dialog id="scene-dialog" class="sheet" aria-labelledby="scene-title">
     <h2 id="scene-title"></h2><div id="scene-lines"></div>
     <form method="dialog"><button class="sheet-main">Seguir</button></form>
@@ -265,7 +279,7 @@
       <p class="opening-subtitle">Un bastión en ruinas</p>
       <div class="opening-rule"></div>
       <p class="opening-copy">El rey está en estasis y la corte busca un antídoto. Mara, aprendiz de hechicera, recibe pocos hombres y el bastión más pobre del reino. Su única pista está al otro lado de dos torres orcas.</p>
-      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button></div>
+      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button><button id="start-chapter-two" class="opening-secondary">Empezar en el capítulo II (primer tramo)</button></div>
       <small id="opening-save-hint">Explora, fortalece el bastión y descubre qué está despertando bajo la montaña.</small>
     </section>
   </div>
@@ -285,6 +299,7 @@
   <script src="castle-ui.js"></script>
   <script src="item-art.js"></script>
   <script src="hero-ui.js"></script>
+  <script src="chapter2.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

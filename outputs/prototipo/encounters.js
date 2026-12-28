@@ -40,8 +40,7 @@ const rewards = {
 };
 
 function startBattle(scenario, returnPosition = state.lastSafePosition) {
-  const army = humanFactionData.units.filter(unit => (state.army[unit.id] || 0) > 0)
-    .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id] }));
+  const army = battleArmy();
   const garrison = garrisonFor(scenario);
   state.battle = CombatRules.create({
     scenario, army, enemies: garrison.troops,
@@ -51,7 +50,7 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
       morale: heroMorale(), luck: heroLuck(),
       offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
     },
-    returnPosition: returnPosition || { x: 2, y: 4 }
+    returnPosition: returnPosition || homeBase()
   });
   showScreen('battle');
   playScene(scenario);
@@ -60,12 +59,11 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
 // Pronóstico: juega el combate muchas veces con las mismas reglas y resume cómo suele acabar.
 let forecastCache = { key: '', value: null };
 function forecast(scenario) {
-  const army = humanFactionData.units.filter(unit => (state.army[unit.id] || 0) > 0)
-    .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id] }));
+  const army = battleArmy();
   const garrison = garrisonFor(scenario);
   const hero = { attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
     offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') };
-  const key = JSON.stringify([scenario, army.map(u => [u.kind, u.count]), garrison.troops.map(t => t.count), hero]);
+  const key = JSON.stringify([scenario, army.map(u => [u.kind, u.count, u.morale]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
   const size = troops => troops.reduce((sum, unit) => sum + unit.count, 0);
   let seed = 7;
@@ -117,16 +115,19 @@ function endBattle(result) {
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
     state.resources.essence += reward.essence || 0;
-    gainExperience(b.scenario.startsWith('tower') ? 200 : 120);
+    gainExperience(b.scenario.startsWith('tower') || b.scenario === 'gate1' ? 200 : 120);
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
+    if (b.scenario === 'gate1') takeStronghold();
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
-    const home = result === 'retreat' ? b.returnPosition : { x: 2, y: 4 };
+    const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
     else {
       // Perder cuesta el ejército entero; una escolta mínima evita quedar sin salida.
       for (const kind of Object.keys(state.army)) state.army[kind] = 0;
-      state.army.spearmen = 3;
+      // Sin castillo en el capítulo II no hay dónde reclutar: se reagrupa la expedición mínima.
+      if (state.chapter === 2 && !state.flags.gateTaken) regroupExpedition();
+      else state.army.spearmen = 3;
       state.move = 0;
     }
     state.hero = { ...home };
@@ -134,7 +135,9 @@ function endBattle(result) {
     state.lastSafePosition = { ...home };
     b.summary = result === 'retreat'
       ? `Mara se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
-      : 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.';
+      : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'
+        : state.flags.gateTaken ? 'Mara regresa a la Puerta de Adentro con 3 lanceros. El enemigo sigue en su puesto.'
+          : 'Los rezagados vuelven a reunirse junto al paso. El enemigo sigue en su puesto.';
   }
   renderResources();
   saveGame(true);

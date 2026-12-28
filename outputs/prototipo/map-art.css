@@ -103,7 +103,7 @@
 .map-camera-controls button[aria-pressed="true"] { background: var(--secondary-container); border-color: var(--primary); }
 .map-camera-controls button:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
 #map-grid { grid-template-columns: repeat(var(--map-columns,12),minmax(0,1fr)); grid-template-rows: repeat(var(--map-rows,8),minmax(0,1fr)); }
-.mini-grid { grid-template: repeat(var(--world-rows,12),minmax(0,1fr)) / repeat(var(--world-columns,20),minmax(0,1fr)); aspect-ratio: 20 / 12; }
+.mini-grid { grid-template: repeat(var(--world-rows,12),minmax(0,1fr)) / repeat(var(--world-columns,20),minmax(0,1fr)); aspect-ratio: var(--world-columns,20) / var(--world-rows,12); }
 .mini-grid .mini-in-view { box-shadow: inset 0 0 0 1px #e5c88540; }
 .map-place-gold { filter: sepia(.5) saturate(1.7); }
 .map-place-essence { filter: hue-rotate(210deg) saturate(1.4); }

@@ -26,7 +26,7 @@ function openStoryEnding() {
     eyebrow: 'CAPÍTULO I · CIERRE',
     title: 'El paso está abierto',
     text: 'La segunda torre cae. Al otro lado hay tierras que Mara no conoce y un pueblo que no puede tratar como parte de su reino. Ningún otro ejército quiere entrar: no habrá refuerzos humanos. Una guarnición sostendrá Cantoalba y ella cruzará con quienes hayan sobrevivido, siguiendo el rastro del consejero. Cruzan con Mara: ' + survivors + '.',
-    label: 'PRÓXIMO CAPÍTULO · EN PREPARACIÓN', next: 'La ley de los cuatro clanes', button: 'Volver al mapa'
+    label: 'PRÓXIMO CAPÍTULO · CRUZA DESDE EL PANEL DE MISIÓN', next: 'La ley de los cuatro clanes', button: 'Volver al mapa'
   });
 }
 document.querySelector('#close-story').addEventListener('click', () => {

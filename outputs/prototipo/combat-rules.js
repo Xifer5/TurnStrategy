@@ -8,6 +8,11 @@
     crystals: { cols: 13, rows: 9, obstacles: ['4,2', '5,2', '6,4', '8,6', '7,6', '8,1'] },
     // Torres: muralla vertical con una puerta; la segunda la tiene más estrecha.
     towerOne: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 8 },
+    gate1: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 6 },
+    clanRoad1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
+    clanRoad2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
+    clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
+    clanRoad4: { cols: 13, rows: 9, obstacles: ['6,0', '6,1', '6,7', '6,8'] },
     towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };
   // Asedio: la puerta frena a los atacantes hasta romperla; mientras siga entera, los disparos valen la mitad.
@@ -102,7 +107,8 @@
     return unit.defending ? base + Math.max(1, Math.round(base * 0.2)) : base;
   }
   // Moral y suerte: cada punto da 1 posibilidad entre 24. Por ahora solo suman al bando de Mara.
-  const moraleOf = (battle, unit) => unit.side === 'player' ? battle.hero.morale || 0 : 0;
+  // Las tropas del clan traen su propia moral, que puede ser negativa.
+  const moraleOf = (battle, unit) => unit.side === 'player' ? unit.morale ?? (battle.hero.morale || 0) : 0;
   const luckOf = (battle, unit) => unit.side === 'player' ? battle.hero.luck || 0 : 0;
   const chance = (points, rng) => points > 0 && rng() < points / 24;
   function modifier(battle, attacker, target, { ranged = false, steps = 0 } = {}) {
@@ -210,7 +216,7 @@
       battle.round += 1;
       battle.spellUsed = false;
       for (const unit of battle.units) {
-        unit.acted = false; unit.waited = false; unit.retaliated = false; unit.inspired = false;
+        unit.acted = false; unit.waited = false; unit.retaliated = false; unit.inspired = false; unit.checked = false;
         for (const name of Object.keys(unit.effects || {})) if (--unit.effects[name] <= 0) delete unit.effects[name];
       }
       siegeRound(battle, events);
@@ -236,7 +242,7 @@
       count: troop.count, startCount: troop.count, hp: troop.hp, top: troop.hp,
       attack: troop.attack, defense: troop.defense, min: troop.damage[0], max: troop.damage[1],
       speed: troop.speed, shots: troop.shots || 0, ranged: Boolean(troop.shots),
-      abilities: [...(troop.abilities || [])],
+      abilities: [...(troop.abilities || [])], ...(troop.morale == null ? {} : { morale: troop.morale }),
       acted: false, waited: false, defending: false, retaliated: false, effects: {}
     }));
     // En un asedio los defensores forman detrás de la muralla.
@@ -282,6 +288,7 @@
     if (battle.phase !== 'setup' || battle.result) return false;
     battle.phase = 'fight';
     startNextTurn(battle);
+    hesitate(battle, Math.random);
     return true;
   }
 
@@ -301,7 +308,24 @@
   }
 
   // Aplica una orden de la unidad activa. Devuelve null si la orden no es válida.
+  // Moral negativa: cada punto da 1 posibilidad entre 12 de perder el turno.
+  function hesitate(battle, rng, events = []) {
+    for (let unit = unitById(battle, battle.activeId); unit && !battle.result; unit = unitById(battle, battle.activeId)) {
+      const morale = moraleOf(battle, unit);
+      if (morale >= 0 || unit.checked) return;
+      unit.checked = true;
+      if (rng() >= -morale / 12) return;
+      unit.acted = true;
+      note(battle, `Moral baja: ${unit.name} no obedece y pierde el turno.`);
+      startNextTurn(battle, events);
+    }
+  }
   function act(battle, action, rng = Math.random) {
+    const events = perform(battle, action, rng);
+    if (events) hesitate(battle, rng, events);
+    return events;
+  }
+  function perform(battle, action, rng) {
     if (battle.result || battle.phase === 'setup') return null;
     const events = [];
     if (action.type === 'spell') {

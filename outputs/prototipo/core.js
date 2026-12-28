@@ -1,7 +1,7 @@
 // Datos del capítulo, estado de la partida y reglas de movimiento.
 
-const W = 20;
-const H = 12;
+let W = 20;
+let H = 12;
 const MAX_MOVE = 12;
 const SAVE_KEY = 'cantoalba-save-v2';
 const contentData = window.STRATEGY_CONTENT;
@@ -10,7 +10,7 @@ function chapterFlags() {
   return {
     bastionReady: false, armyReady: false, villageAsked: false, villageHelped: false, trailFound: false,
     banditsDefeated: false, goldGuardDefeated: false, crystalGuardDefeated: false, orcScoutsDefeated: false,
-    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
+    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
   };
 }
 function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
@@ -25,7 +25,7 @@ function createInitialState() {
     equipment: { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null },
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(),
     flags: chapterFlags(), world: initialWorld(), skills: {}, spells: ['spark', 'heal', 'haste', 'shield'],
-    magicSchools: { ...startingHero.magicSchools }, battle: null
+    magicSchools: { ...startingHero.magicSchools }, battle: null, clan: null, expedition: null
   };
 }
 const state = createInitialState();
@@ -187,7 +187,7 @@ function unitSprite(kind) {
   sprite.className = 'unit-sprite';
   sprite.style.backgroundPosition = `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%`;
   // Las tropas orcas tienen su propia lámina.
-  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf(kind);
+  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher' }[kind] || kind);
   if (orc >= 0) Object.assign(sprite.style, { backgroundImage: 'url("art/orcos.webp")', backgroundSize: '400% 100%', backgroundPosition: `${orc * 100 / 3}% 0` });
   sprite.setAttribute('aria-hidden', 'true');
   return sprite;

@@ -87,7 +87,7 @@ function showCastleDetail({ title, art, description, facts, action, reason, conf
   dialog.showModal();
 }
 function heroAtCastle() {
-  return key(state.hero.x, state.hero.y) === '2,4';
+  return state.chapter === 1 && key(state.hero.x, state.hero.y) === '2,4';
 }
 function scaledCost(cost, amount) {
   return Object.fromEntries(Object.entries(cost).map(([resource, value]) => [resource, value * amount]));

@@ -74,6 +74,11 @@ function loadGame(storageKey = SAVE_KEY) {
       revealed: new Set(saved.revealed || []), visited: new Set(saved.visited || []), gathered: new Set(saved.gathered || []), ownedSites: new Set(saved.ownedSites || []), buildings: new Set([...(saved.buildings || []), 'fort'])
     });
     state.campaignStarted = true;
+    setChapterMap(saved.chapter || 1);
+    state.chapter = saved.chapter || 1;
+    state.clan = saved.clan || null;
+    state.expedition = saved.expedition || null;
+    state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
     state.resources = { gold: 0, wood: 0, stone: 0, essence: 0, ...saved.resources };
     centerMapAt(state.hero.x, state.hero.y);
     lastCityWork = null;
@@ -102,7 +107,7 @@ function loadGame(storageKey = SAVE_KEY) {
     state.world = { ...initialWorld(), ...saved.world };
     state.skills = { ...saved.skills };
     state.spells = saved.spells || ['spark', 'heal', 'haste', 'shield'];
-    state.lastSafePosition = { ...(saved.lastSafePosition || (hostileEncounter(tileLocation(state.hero.x, state.hero.y)) ? { x: 2, y: 4 } : state.hero)) };
+    state.lastSafePosition = { ...(saved.lastSafePosition || (hostileEncounter(tileLocation(state.hero.x, state.hero.y)) ? homeBase() : state.hero)) };
     if (state.battle && state.battle.version !== 2) {
       if (!state.battle.result) {
         state.hero = { ...state.lastSafePosition };
@@ -114,6 +119,7 @@ function loadGame(storageKey = SAVE_KEY) {
     if (state.screen === 'battle' && !state.battle) state.screen = 'map';
     renderMap(); showScreen(state.screen || 'map');
     if (state.flags.pendingEnding) openStoryEnding(); else openLevelUp();
+    maybeIncident();
     refreshSaveStatus(); notify('Partida cargada.');
   } catch {
     notify('No se pudo cargar la partida guardada.');
@@ -135,6 +141,7 @@ document.querySelector('#start-new-campaign').addEventListener('click', () => {
   try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
   if (hasSave && !window.confirm('Empezar una campaña nueva reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return;
   try { localStorage.removeItem(SAVE_KEY); } catch { /* save is optional */ }
+  setChapterMap(1);
   Object.assign(state, createInitialState()); state.campaignStarted = true;
   lastCityWork = null;
   mapCamera.mode = 'near'; centerMapAt(state.hero.x, state.hero.y);
@@ -142,6 +149,13 @@ document.querySelector('#start-new-campaign').addEventListener('click', () => {
   state.visited.add(key(state.hero.x, state.hero.y));
   document.querySelector('#opening-modal').hidden = true;
   renderMap(); showScreen('map'); saveGame(true); openStoryIntro();
+});
+document.querySelector('#start-chapter-two').addEventListener('click', () => {
+  let hasSave = false;
+  try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
+  if (hasSave && !window.confirm('Empezar en el capítulo II reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return;
+  document.querySelector('#opening-modal').hidden = true;
+  startChapterTwoDirect();
 });
 document.querySelector('#continue-campaign').addEventListener('click', () => {
   document.querySelector('#opening-modal').hidden = true;
