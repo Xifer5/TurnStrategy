@@ -97,12 +97,17 @@ function growClanStock() {
 }
 function openStronghold() {
   const castle = strongholdHere();
-  if (!castle || state.screen !== 'map') return;
+  if (castle) showStronghold(castle);
+}
+function showStronghold(castle) {
+  if (state.screen !== 'map') return;
   castleUi.city = castle.id;
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');
-  const learned = isLieutenant() ? [] : learnFromGuild();
+  notify('');
+  const learned = isLieutenant() || strongholdHere() !== castle ? [] : learnFromGuild();
   if (learned.length) notify(`Mara aprende del chamán: ${learned.join(', ')}.`);
+  if (strongholdHere() !== castle) setCastleStatus('Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe aquí.');
   saveGame(true);
 }

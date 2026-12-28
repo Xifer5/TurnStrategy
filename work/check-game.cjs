@@ -219,4 +219,11 @@ test('el lugarteniente se contrata, alterna, intercambia tropas y cae sin arrast
   assert(run("state.heroStats.xp") === xp && run("state.heroMagic") === mana);
 });
 
+test('los castillos lejanos avisan hasta que Mara es señora de clan', ({ run }) => {
+  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.hero = { x: 2, y: 7 }; showScreen('map'); visitCastle(STRONGHOLDS[0]);");
+  assert(run("state.screen === 'map' && farWarning().startsWith('Sin Mara delante')"));
+  run("state.clan.title = true; visitCastle(STRONGHOLDS[0]);");
+  assert(run("state.screen === 'castle' && !cityData().present()"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

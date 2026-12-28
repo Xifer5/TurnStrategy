@@ -51,7 +51,7 @@ function openChapterTwoEnding() {
   showStory({
     eyebrow: 'CAPÍTULO II · CIERRE',
     title: 'Señora de clan',
-    text: 'El consejero vive, cautivo con los elfos en manos del brujo. Mara tiene ahora ejército y nombre para ir a buscarlo, pero todavía no sabe para qué los quiere el brujo. Tus tropas del clan obedecen: su moral sube.',
+    text: 'El consejero vive, cautivo con los elfos en manos del brujo. Mara tiene ahora ejército y nombre para ir a buscarlo, pero todavía no sabe para qué los quiere el brujo. Tus tropas del clan obedecen: su moral sube. Ya puedes ordenar obras en tus castillos sin estar allí.',
     label: 'PRÓXIMO CAPÍTULO · EN PREPARACIÓN', next: 'La voz que queda', button: 'Volver al mapa'
   });
   for (const scene of ['recognition', 'revelation', 'monologue']) playScene(scene);

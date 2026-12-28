@@ -90,7 +90,10 @@ function recruit(kind) {
   const built = city.built.has(unit.building);
   const stock = city.stock[kind] || 0;
   const max = Math.min(stock, affordableCount(unit.cost));
+  // En los castillos de los clanes solo se recluta con un héroe delante.
+  const away = state.chapter === 2 && !city.present();
   const reason = !built ? `Construye ${dwelling.name} para reclutar ${unit.name.toLowerCase()}.`
+    : away ? farWarning()
     : stock < 1 ? 'No quedan reclutas. La reserva se repone al empezar la semana.'
       : max < 1 ? 'No te alcanzan los recursos para una unidad.' : '';
   const stats = unitInfo(kind).battle;
@@ -110,7 +113,7 @@ function recruit(kind) {
         quantity = count;
         target = destination;
         q('#castle-detail-action').textContent = `Reclutar ${count} · ${costText(scaledCost(unit.cost, count))}`;
-        return destination === 'hero' ? 'Se unen al ejército de Mara.' : 'Se quedan en la guarnición.';
+        return destination === 'hero' ? `Se unen al ejército de ${leaderName()}.` : 'Se quedan en la guarnición.';
       }, [...(city.present() && hasRoom(state.army, kind) ? [['hero', `Ejército de ${leaderName()}`]] : []), ['castle', 'Guarnición del castillo']], max);
     },
     confirm: () => {
@@ -118,7 +121,7 @@ function recruit(kind) {
       const cost = scaledCost(unit.cost, quantity);
       const army = target === 'hero' ? state.army : city.garrison;
       if (!Number.isInteger(quantity) || quantity < 1 || (city.stock[kind] || 0) < quantity
-        || !canAfford(cost) || (target === 'hero' && !city.present())) return;
+        || !canAfford(cost) || away || (target === 'hero' && !city.present())) return;
       if (!hasRoom(army, kind)) { setCastleStatus(`No caben más de ${ARMY_SLOTS} grupos.`); return; }
       for (const [resource, value] of Object.entries(cost)) state.resources[resource] -= value;
       army[kind] = (army[kind] || 0) + quantity;
@@ -128,7 +131,7 @@ function recruit(kind) {
       renderCastle();
       renderArmyCount();
       saveGame(true);
-      setCastleStatus(`✓ ${quantity} ${unit.name.toLowerCase()} ${target === 'hero' ? 'se unen a Mara' : 'quedan en la guarnición'}.`);
+      setCastleStatus(`✓ ${quantity} ${unit.name.toLowerCase()} ${target === 'hero' ? `se unen a ${leaderName()}` : 'quedan en la guarnición'}.`);
     }
   });
 }

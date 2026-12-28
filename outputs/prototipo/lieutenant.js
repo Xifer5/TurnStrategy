@@ -47,6 +47,17 @@ function battleBlocked(scenario) {
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;
 }
 
+// --- Castillos lejanos ---
+// Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
+const remoteOrders = () => Boolean(state.clan?.title);
+const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} delante, aquí nadie mueve una piedra.`;
+function visitCastle(castle) {
+  if (strongholdHere() === castle) openStronghold();
+  else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
+  else if (remoteOrders()) showStronghold(castle);
+  else { focusMissionTarget(castle.at); notify(farWarning()); }
+}
+
 // --- Panel del mapa ---
 function renderHeroRoster() {
   const maraSlot = document.querySelector('.hero-selector'), slots = document.querySelector('#lieutenant-roster');

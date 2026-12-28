@@ -215,11 +215,7 @@ function renderCastleRoster() {
     name.textContent = castle.short;
     Object.assign(art.style, { backgroundImage: `url("${castle.art}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
     button.append(art, name);
-    button.onclick = () => {
-      if (strongholdHere() === castle) openStronghold();
-      else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
-      else focusMissionTarget(castle.at);
-    };
+    button.onclick = () => visitCastle(castle);
     return button;
   }));
 }
