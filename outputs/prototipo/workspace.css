@@ -24,7 +24,7 @@ body { overflow: hidden; color: var(--on-surface); font-size: 14px; line-height:
   grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 .topbar { height: auto; min-height: 64px; gap: 12px; }
-.topbar h1, .map-toolbar h2, .castle-page-head h2, .battle-topline h2 {
+.topbar h1, .map-toolbar h2, .castle-page-head h2, .bf-head h2 {
   font-size: clamp(20px, 2vw, 26px);
   line-height: 1.15;
 }
@@ -281,45 +281,6 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .castle-bottom { justify-content: space-between; }
 .castle-army { margin: 0; padding: 4px; gap: 8px; border: 0; font-size: 14px; }
 
-#battle-screen.active { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-.battle-topline { padding: 0; }
-.round-chip { font-size: 12px; }
-.battle-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
-  padding: 0;
-  min-height: 0;
-  align-items: stretch;
-}
-.battle-board-panel {
-  min-height: 0;
-  padding: 6px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-.battle-side-labels { margin-bottom: 6px; }
-.battle-legend { display: none; }
-.battle-board {
-  --hex-gap: 1px;
-  --hex-width: min(88px, calc((100cqw - var(--columns, 8) * var(--hex-gap)) / (var(--columns, 8) + .5)), calc((100cqh - var(--rows, 6) * var(--hex-gap)) / (var(--rows, 6) * .88 + .35)));
-  --hex-height: calc(var(--hex-width) * 1.13);
-  container-type: size;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  align-items: flex-start;
-  justify-content: center;
-}
-.battle-board .hex-row {
-  margin-inline-start: max(0px, calc((100cqw - (var(--hex-width) + var(--hex-gap)) * (var(--columns, 8) + .5)) / 2));
-}
-.battle-command-panel { min-height: 0; overflow: auto; padding: 10px; }
-.initiative-box { padding: 0 8px; }
-.initiative-box summary { cursor: pointer; min-height: 48px; align-content: center; }
-.initiative-box .initiative-list { padding-bottom: 8px; }
-.battle-actions > .eyebrow { display: none; }
-.battle-actions button:disabled { display: none; }
-.battle-actions .battle-action small { margin-left: 0; }
-.battle-result { gap: 4px; }
 .modal-backdrop > section { max-height: 92dvh; overflow: auto; }
 .modal-backdrop p, .level-options small, .magic-school small,
 .inventory-note, .equipment-slot strong, .equipment-slot small { font-size: 14px; line-height: 1.45; }
@@ -367,13 +328,5 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   .castle-page-head { min-height: 76px; }
   .castle-page-head p { display: none; }
   .castle-flow-hint { padding: 5px 8px; font-size: 12px; }
-  .battle-layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, auto); gap: 6px; }
-  .battle-command-panel { max-height: 34dvh; display: flex; gap: 5px; padding: 6px; }
-  .battle-actions { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
-  .battle-actions button { flex: 1 0 auto; }
-  .active-turn { padding: 0 0 3px; }
-  .active-turn h3 { margin: 0; }
-  .initiative-box summary { min-height: 44px; }
-  .battle-side-labels, .battle-side-labels strong { font-size: 11px; letter-spacing: 0; }
   .toast { font-size: 12px; min-height: 22px; }
 }

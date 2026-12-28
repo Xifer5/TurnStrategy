@@ -1,0 +1,385 @@
+// Reglas del combate táctico. No tocan la pantalla: reciben un combate (datos
+// planos, guardables) y devuelven los sucesos que la interfaz debe mostrar.
+(function (root) {
+  const scenarios = {
+    quarryBandits: { cols: 11, rows: 9, obstacles: ['5,2', '5,3', '4,6', '6,6'] },
+    goldBandits: { cols: 11, rows: 9, obstacles: ['5,1', '4,4', '5,4', '6,7'] },
+    orcScouts: { cols: 11, rows: 9, obstacles: ['4,1', '5,4', '5,5', '7,7'] },
+    crystals: { cols: 13, rows: 9, obstacles: ['4,2', '5,2', '6,4', '8,6', '7,6', '8,1'] },
+    // Torres: muralla vertical con una puerta; la segunda la tiene más estrecha.
+    towerOne: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'] },
+    towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'] }
+  };
+  const spells = {
+    spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', base: 15, step: 10, side: 'enemy' },
+    heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', base: 15, step: 10, side: 'player' },
+    haste: { name: 'Prisa', symbol: '➤', cost: 2, school: 'elemental', side: 'player', effect: true },
+    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', side: 'player', effect: true }
+  };
+  const RANGE_LIMIT = 8;
+  const HASTE = 3, SHIELD = 0.3, EFFECT_ROUNDS = 3, DEPLOY_COLUMNS = 2;
+
+  const key = (x, y) => `${x},${y}`;
+  const has = (unit, ability) => unit.abilities.includes(ability);
+  const living = (battle, side) => battle.units.filter(u => u.count > 0 && (!side || u.side === side));
+  const unitById = (battle, id) => battle.units.find(u => u.id === id);
+  const unitAt = (battle, x, y) => living(battle).find(u => u.x === x && u.y === y);
+  const enemiesOf = (battle, unit) => living(battle, unit.side === 'player' ? 'enemy' : 'player');
+  const speedOf = unit => unit.speed + (unit.effects?.haste ? HASTE : 0);
+  const totalHp = unit => unit.count > 0 ? (unit.count - 1) * unit.hp + unit.top : 0;
+
+  function distance(a, b) {
+    const q = p => p.x - (p.y - (p.y & 1)) / 2;
+    const dq = q(a) - q(b), dr = a.y - b.y;
+    return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+  }
+  function neighbors(battle, x, y) {
+    const deltas = y % 2 === 0
+      ? [[-1, 0], [1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]]
+      : [[-1, 0], [1, 0], [0, -1], [1, -1], [0, 1], [1, 1]];
+    return deltas.map(([dx, dy]) => ({ x: x + dx, y: y + dy }))
+      .filter(p => p.x >= 0 && p.x < battle.cols && p.y >= 0 && p.y < battle.rows);
+  }
+  function blocked(battle, x, y, mover) {
+    if (battle.obstacles.includes(key(x, y))) return true;
+    const other = unitAt(battle, x, y);
+    return Boolean(other && other !== mover);
+  }
+
+  // Casillas donde la unidad puede terminar su movimiento, con el camino a cada una.
+  function reachable(battle, unit) {
+    const start = { x: unit.x, y: unit.y, steps: 0, path: [{ x: unit.x, y: unit.y }] };
+    const found = new Map([[key(unit.x, unit.y), start]]);
+    if (has(unit, 'flying')) {
+      for (let y = 0; y < battle.rows; y++) for (let x = 0; x < battle.cols; x++) {
+        const steps = distance(unit, { x, y });
+        if (steps && steps <= speedOf(unit) && !blocked(battle, x, y, unit)) {
+          found.set(key(x, y), { x, y, steps, path: [{ x: unit.x, y: unit.y }, { x, y }] });
+        }
+      }
+      return found;
+    }
+    const queue = [start];
+    while (queue.length) {
+      const current = queue.shift();
+      if (current.steps >= speedOf(unit)) continue;
+      for (const next of neighbors(battle, current.x, current.y)) {
+        const k = key(next.x, next.y);
+        if (found.has(k) || blocked(battle, next.x, next.y, unit)) continue;
+        const cell = { ...next, steps: current.steps + 1, path: [...current.path, next] };
+        found.set(k, cell);
+        queue.push(cell);
+      }
+    }
+    return found;
+  }
+  function meleeSpots(battle, unit, target, cells = reachable(battle, unit)) {
+    return [...cells.values()].filter(cell => distance(cell, target) === 1);
+  }
+  function engaged(battle, unit) {
+    return enemiesOf(battle, unit).some(enemy => distance(unit, enemy) === 1);
+  }
+  function canShoot(battle, unit) { return unit.shots > 0 && !engaged(battle, unit); }
+
+  function attackOf(battle, unit) { return unit.attack + (unit.side === 'player' ? battle.hero.attack : 0); }
+  function defenseOf(battle, unit) {
+    const base = unit.defense + (unit.side === 'player' ? battle.hero.defense : 0);
+    return unit.defending ? base + Math.max(1, Math.round(base * 0.2)) : base;
+  }
+  // Moral y suerte: cada punto da 1 posibilidad entre 24. Por ahora solo suman al bando de Mara.
+  const moraleOf = (battle, unit) => unit.side === 'player' ? battle.hero.morale || 0 : 0;
+  const luckOf = (battle, unit) => unit.side === 'player' ? battle.hero.luck || 0 : 0;
+  const chance = (points, rng) => points > 0 && rng() < points / 24;
+  function modifier(battle, attacker, target, { ranged = false, steps = 0 } = {}) {
+    const edge = attackOf(battle, attacker) - defenseOf(battle, target);
+    let value = edge >= 0 ? 1 + Math.min(3, edge * 0.05) : 1 - Math.min(0.7, -edge * 0.025);
+    if (ranged && distance(attacker, target) > RANGE_LIMIT && !has(attacker, 'noRangePenalty')) value *= 0.5;
+    if (!ranged && attacker.ranged) value *= 0.5;
+    if (!ranged && has(attacker, 'charge')) value *= 1 + steps * 0.05;
+    if (target.effects?.shield) value *= 1 - SHIELD;
+    return value;
+  }
+  const damageFrom = (perCreature, count, mod) => Math.max(1, Math.floor(perCreature * count * mod));
+  function rollDamage(battle, attacker, target, options, rng) {
+    const rolls = Math.min(attacker.count, 10);
+    let sum = 0;
+    for (let i = 0; i < rolls; i++) sum += attacker.min + Math.floor(rng() * (attacker.max - attacker.min + 1));
+    return damageFrom(sum / rolls, attacker.count, modifier(battle, attacker, target, options));
+  }
+  function killsFor(target, damage) {
+    const remaining = Math.max(0, totalHp(target) - damage);
+    return target.count - Math.ceil(remaining / target.hp);
+  }
+
+  // Lo que se muestra antes de confirmar un ataque: rango de daño, bajas y respuesta.
+  function estimate(battle, attacker, target, options = {}) {
+    const mod = modifier(battle, attacker, target, options);
+    const min = damageFrom(attacker.min, attacker.count, mod);
+    const max = damageFrom(attacker.max, attacker.count, mod);
+    const result = { min, max, killsMin: killsFor(target, min), killsMax: killsFor(target, max), retaliation: null };
+    if (options.ranged || target.retaliated) return result;
+    const answer = (damage, perCreature) => {
+      const survivors = target.count - killsFor(target, damage);
+      if (!survivors) return 0;
+      const clone = { ...target, count: survivors };
+      return damageFrom(clone[perCreature], survivors, modifier(battle, clone, attacker, {}));
+    };
+    const low = answer(max, 'min'), high = answer(min, 'max');
+    if (high) result.retaliation = { min: low, max: high, killsMin: killsFor(attacker, low), killsMax: killsFor(attacker, high) };
+    return result;
+  }
+
+  function damageUnit(unit, damage) {
+    const before = unit.count;
+    const remaining = Math.max(0, totalHp(unit) - damage);
+    unit.count = Math.ceil(remaining / unit.hp);
+    unit.top = unit.count ? remaining - (unit.count - 1) * unit.hp : 0;
+    return before - unit.count;
+  }
+  function healable(unit) { return unit.startCount * unit.hp - totalHp(unit); }
+  function healUnit(unit, amount) {
+    const restored = Math.min(amount, healable(unit));
+    const before = unit.count;
+    const total = totalHp(unit) + restored;
+    unit.count = Math.ceil(total / unit.hp);
+    unit.top = total - (unit.count - 1) * unit.hp;
+    return { restored, revived: unit.count - before };
+  }
+  function canTarget(battle, id, unit) {
+    const spell = spells[id];
+    if (!unit?.count || unit.side !== spell.side) return false;
+    if (spell.effect) return !unit.effects?.[id];
+    return id !== 'heal' || healable(unit) > 0;
+  }
+  function spellPower(id, rank, power = 1) { return spells[id].base + Math.max(0, rank - 1) * spells[id].step + Math.max(0, power - 1) * 5; }
+
+  const compareTurn = (a, b) => (a.side === b.side ? a.order - b.order : a.side === 'player' ? -1 : 1);
+  // Primero los que no han esperado (más rápidos antes); luego los que esperaron, al revés.
+  function pending(units) {
+    const fresh = units.filter(u => !u.waited).sort((a, b) => speedOf(b) - speedOf(a) || compareTurn(a, b));
+    const later = units.filter(u => u.waited).sort((a, b) => speedOf(a) - speedOf(b) || compareTurn(a, b));
+    return [...fresh, ...later];
+  }
+  function upcoming(battle, limit = 14) {
+    const list = pending(living(battle).filter(u => !u.acted)).map(unit => ({ unit, round: battle.round }));
+    const next = living(battle).map(u => ({ ...u, waited: false }));
+    for (let round = battle.round + 1; list.length < limit && next.length; round++) {
+      list.push(...pending(next).map(u => ({ unit: unitById(battle, u.id), round })));
+    }
+    return list.slice(0, limit);
+  }
+  function startNextTurn(battle) {
+    let queue = pending(living(battle).filter(u => !u.acted));
+    if (!queue.length) {
+      battle.round += 1;
+      battle.spellUsed = false;
+      for (const unit of battle.units) {
+        unit.acted = false; unit.waited = false; unit.retaliated = false; unit.inspired = false;
+        for (const name of Object.keys(unit.effects || {})) if (--unit.effects[name] <= 0) delete unit.effects[name];
+      }
+      queue = pending(living(battle));
+    }
+    battle.activeId = queue[0]?.id || null;
+    if (queue[0]) queue[0].defending = false;
+  }
+  function checkResult(battle) {
+    if (!living(battle, 'enemy').length) battle.result = 'victory';
+    else if (!living(battle, 'player').length) battle.result = 'defeat';
+    if (battle.result) battle.activeId = null;
+    return battle.result;
+  }
+
+  function create({ scenario, army, enemies, hero, returnPosition }) {
+    const config = scenarios[scenario] || scenarios.quarryBandits;
+    const rowFor = (index, total) => Math.min(config.rows - 1, Math.floor((index + 0.5) * config.rows / total));
+    const build = (side, list, x) => list.map((troop, index) => ({
+      id: `${side}-${index}-${troop.kind}`, order: index, side, kind: troop.kind, name: troop.name,
+      x: troop.x ?? x, y: rowFor(index, list.length),
+      count: troop.count, startCount: troop.count, hp: troop.hp, top: troop.hp,
+      attack: troop.attack, defense: troop.defense, min: troop.damage[0], max: troop.damage[1],
+      speed: troop.speed, shots: troop.shots || 0, ranged: Boolean(troop.shots),
+      abilities: [...(troop.abilities || [])],
+      acted: false, waited: false, defending: false, retaliated: false, effects: {}
+    }));
+    // En un asedio los defensores forman detrás de la muralla.
+    const enemyColumn = config.cols - 1;
+    const battle = {
+      version: 2, scenario, cols: config.cols, rows: config.rows, obstacles: [...config.obstacles],
+      units: [...build('player', army, 0), ...build('enemy', enemies, enemyColumn)],
+      hero: { ...hero }, round: 1, activeId: null, spellUsed: false, result: null, auto: false,
+      returnPosition: { ...returnPosition }, log: [], phase: 'setup'
+    };
+    checkResult(battle);
+    return battle;
+  }
+
+  // Fase previa: el jugador coloca sus tropas en las primeras columnas antes de empezar.
+  function canDeploy(battle, x, y) {
+    return x >= 0 && x < DEPLOY_COLUMNS && y >= 0 && y < battle.rows && !battle.obstacles.includes(key(x, y));
+  }
+  function deploy(battle, id, x, y) {
+    const unit = unitById(battle, id);
+    if (battle.phase !== 'setup' || unit?.side !== 'player' || !canDeploy(battle, x, y)) return false;
+    const other = unitAt(battle, x, y);
+    if (other && other !== unit) { other.x = unit.x; other.y = unit.y; }
+    unit.x = x;
+    unit.y = y;
+    return true;
+  }
+  function begin(battle) {
+    if (battle.phase !== 'setup' || battle.result) return false;
+    battle.phase = 'fight';
+    startNextTurn(battle);
+    return true;
+  }
+
+  function note(battle, text) {
+    battle.log.unshift(text);
+    battle.log.length = Math.min(battle.log.length, 12);
+  }
+  function strike(battle, attacker, target, options, rng, events) {
+    const rolled = rollDamage(battle, attacker, target, options, rng);
+    const lucky = chance(luckOf(battle, attacker), rng);
+    const damage = Math.min(lucky ? rolled * 2 : rolled, totalHp(target));
+    const kills = damageUnit(target, damage);
+    const tag = options.retaliation ? ' (contraataque)' : options.ranged ? ' (disparo)' : '';
+    note(battle, `${lucky ? '¡Golpe de suerte! ' : ''}${attacker.name} → ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}${tag}.`);
+    events.push({ type: 'strike', attackerId: attacker.id, targetId: target.id, damage, kills,
+      ranged: Boolean(options.ranged), retaliation: Boolean(options.retaliation), count: target.count });
+  }
+
+  // Aplica una orden de la unidad activa. Devuelve null si la orden no es válida.
+  function act(battle, action, rng = Math.random) {
+    if (battle.result || battle.phase === 'setup') return null;
+    const events = [];
+    if (action.type === 'spell') {
+      const spell = spells[action.spell];
+      const target = unitById(battle, action.targetId);
+      const active = unitById(battle, battle.activeId);
+      if (!spell || battle.spellUsed || active?.side !== 'player' || battle.hero.magic < spell.cost
+          || !target?.count || target.side !== spell.side) return null;
+      if (!canTarget(battle, action.spell, target)) return null;
+      const power = spellPower(action.spell, battle.hero.schools[spell.school], battle.hero.power);
+      battle.hero.magic -= spell.cost;
+      battle.spellUsed = true;
+      if (spell.effect) {
+        target.effects = { ...target.effects, [action.spell]: EFFECT_ROUNDS };
+        note(battle, `${spell.name} sobre ${target.name}.`);
+        events.push({ type: 'spell', spell: action.spell, targetId: target.id, count: target.count });
+      } else if (action.spell === 'spark') {
+        const damage = Math.min(power, totalHp(target));
+        const kills = damageUnit(target, damage);
+        note(battle, `${spell.name} quema a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+        events.push({ type: 'spell', spell: 'spark', targetId: target.id, damage, kills, count: target.count });
+      } else {
+        const { restored, revived } = healUnit(target, power);
+        note(battle, `${spell.name} restaura ${restored} de vida a ${target.name}${revived ? ` y levanta ${revived}` : ''}.`);
+        events.push({ type: 'spell', spell: 'heal', targetId: target.id, restored, revived, count: target.count });
+      }
+      checkResult(battle);
+      return events;
+    }
+
+    const unit = unitById(battle, battle.activeId);
+    if (!unit) return null;
+    const moveTo = cell => {
+      if (!cell.steps) return;
+      unit.x = cell.x;
+      unit.y = cell.y;
+      events.push({ type: 'move', id: unit.id, path: cell.path, flying: has(unit, 'flying') });
+    };
+    if (action.type === 'move') {
+      const cell = reachable(battle, unit).get(key(action.x, action.y));
+      if (!cell?.steps) return null;
+      moveTo(cell);
+      note(battle, `${unit.name} avanza.`);
+    } else if (action.type === 'wait') {
+      if (unit.waited) return null;
+      unit.waited = true;
+      note(battle, `${unit.name} espera.`);
+      startNextTurn(battle);
+      return events;
+    } else if (action.type === 'defend') {
+      unit.defending = true;
+      note(battle, `${unit.name} se defiende.`);
+    } else if (action.type === 'shoot') {
+      const target = unitById(battle, action.targetId);
+      if (!target?.count || target.side === unit.side || !canShoot(battle, unit)) return null;
+      unit.shots -= 1;
+      strike(battle, unit, target, { ranged: true }, rng, events);
+    } else if (action.type === 'melee') {
+      const target = unitById(battle, action.targetId);
+      const cell = reachable(battle, unit).get(key(action.from.x, action.from.y));
+      if (!target?.count || target.side === unit.side || !cell || distance(cell, target) !== 1) return null;
+      moveTo(cell);
+      strike(battle, unit, target, { steps: cell.steps }, rng, events);
+      if (target.count && !target.retaliated) {
+        if (!has(target, 'unlimitedRetaliation')) target.retaliated = true;
+        strike(battle, target, unit, { retaliation: true }, rng, events);
+      }
+    } else return null;
+
+    unit.acted = true;
+    if (!checkResult(battle)) {
+      // Moral alta: la tropa que atacó o avanzó puede actuar otra vez, una vez por ronda.
+      if (action.type !== 'defend' && unit.count && !unit.inspired && chance(moraleOf(battle, unit), rng)) {
+        unit.inspired = true; unit.acted = false; unit.waited = false;
+        note(battle, `Moral alta: ${unit.name} actúa otra vez.`);
+      } else startNextTurn(battle);
+    }
+    return events;
+  }
+
+  function threat(unit) { return (unit.min + unit.max) / 2 * (1 + unit.attack * 0.05) * (unit.ranged ? 1.5 : 1); }
+  const worth = (target, damage) => Math.min(damage, totalHp(target)) / target.hp * threat(target);
+
+  // Decisión automática para la unidad activa (enemigos y combate automático).
+  function aiAction(battle) {
+    const unit = unitById(battle, battle.activeId);
+    const foes = enemiesOf(battle, unit);
+    const average = e => (e.min + e.max) / 2;
+    if (canShoot(battle, unit)) {
+      const target = foes.map(foe => ({ foe, score: worth(foe, average(estimate(battle, unit, foe, { ranged: true }))) }))
+        .sort((a, b) => b.score - a.score)[0].foe;
+      return { type: 'shoot', targetId: target.id };
+    }
+    const cells = reachable(battle, unit);
+    const attacks = [];
+    for (const foe of foes) {
+      for (const cell of meleeSpots(battle, unit, foe, cells)) {
+        const preview = estimate(battle, unit, foe, { steps: cell.steps });
+        const cost = preview.retaliation ? worth(unit, average(preview.retaliation)) : 0;
+        attacks.push({ foe, cell, score: worth(foe, average(preview)) - cost * 0.5 - cell.steps * 0.01 });
+      }
+    }
+    if (attacks.length) {
+      const best = attacks.sort((a, b) => b.score - a.score)[0];
+      return { type: 'melee', targetId: best.foe.id, from: { x: best.cell.x, y: best.cell.y } };
+    }
+    // Nadie al alcance: recorre el camino más corto hacia un enemigo, rodeando obstáculos.
+    const away = new Map();
+    const queue = [];
+    for (const foe of foes) { away.set(key(foe.x, foe.y), 0); queue.push(foe); }
+    while (queue.length) {
+      const current = queue.shift();
+      const steps = away.get(key(current.x, current.y)) + 1;
+      for (const next of neighbors(battle, current.x, current.y)) {
+        const k = key(next.x, next.y);
+        if (away.has(k) || battle.obstacles.includes(k)) continue;
+        away.set(k, steps);
+        queue.push(next);
+      }
+    }
+    const scoreOf = cell => away.get(key(cell.x, cell.y)) ?? Infinity;
+    const goal = [...cells.values()].sort((a, b) => scoreOf(a) - scoreOf(b) || a.steps - b.steps)[0];
+    return goal?.steps && scoreOf(goal) < scoreOf(unit) ? { type: 'move', x: goal.x, y: goal.y } : { type: 'defend' };
+  }
+
+  const api = {
+    scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
+    meleeSpots, engaged, canShoot, canTarget, canDeploy, deploy, begin, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
+    create, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
+  };
+  root.CombatRules = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

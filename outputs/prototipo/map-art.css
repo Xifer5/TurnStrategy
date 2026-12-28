@@ -130,3 +130,66 @@
  #map-screen .movement .route-status { display: none; }
  #map-screen .movement strong { font-size: 14px; }
 }
+
+/* La misión tiene varias metas: se compacta y, si no cabe, se desplaza dentro del panel. */
+#map-screen .mission-card { min-height: 0; overflow-y: auto; }
+#mission-card .objective { margin-block: 4px; }
+#optional-objective p { margin: 2px 0; }
+@media (min-width: 700px) { #map-screen .map-layout { grid-template-rows: minmax(0, 1fr); } }
+
+/* El card de movimiento mide siempre lo mismo: si cambia con la ruta, el mapa se reescala. */
+@media (min-width: 600px) {
+  #map-screen .map-toolbar { height: 96px; min-height: 96px; }
+  #map-screen .movement { box-sizing: border-box; flex: 0 0 260px; width: 260px; max-width: 260px; height: 96px; overflow: hidden; }
+  #map-screen .movement > div { flex: 1; }
+  #map-screen .route-status { max-width: none; height: 2.5em; overflow: hidden; }
+}
+@media (min-width: 600px) and (max-width: 839px) {
+  #map-screen .movement { flex-basis: 190px; width: 190px; max-width: 190px; }
+}
+
+/* Columna derecha como en los clásicos: minimapa grande y, debajo, héroes y castillos en casillas. */
+.map-overview { position: relative; display: block; }
+.map-overview .minimap { display: block; width: 100%; }
+#exploration-progress { position: absolute; right: 12px; bottom: 12px; margin: 0; padding: 1px 6px; border-radius: 6px; background: #101713d9; color: var(--on-surface); font-size: 11px; pointer-events: none; }
+.map-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.roster-column { min-width: 0; padding: 6px; border: 1px solid var(--outline); border-radius: 12px; background: var(--surface-container); }
+.roster-column h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); }
+.map-roster .roster-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.map-roster .roster-slot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-width: 0; min-height: 0; padding: 2px; border-radius: 8px; }
+.map-roster .roster-slot[hidden] { display: none; }
+.map-roster .roster-slot .roster-portrait { width: 100%; max-width: 48px; }
+.map-roster .castle-portrait { background: url("art/map-places.png") 0 0 / 300% 300%, var(--secondary-container); }
+.roster-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.2; }
+.roster-empty { aspect-ratio: 1; width: 100%; max-width: 52px; justify-self: center; border: 1px dashed var(--outline); border-radius: 8px; opacity: .5; }
+/* En móvil solo caben el minimapa y las casillas ocupadas. */
+@media (max-width: 599px) {
+  #exploration-progress, .roster-column h3, .roster-empty, .roster-name { display: none; }
+  .map-overview .minimap { height: 100%; }
+  .roster-column { padding: 0; border: 0; background: none; }
+  .map-roster .roster-slots { display: flex; }
+  .map-roster .roster-slot { width: 48px; min-height: 48px; justify-content: center; }
+}
+/* Fila de órdenes del mapa, como en los clásicos. */
+.side-panel { grid-template: "overview" auto "roster" auto "orders" auto "switch" auto "detail" minmax(0, 1fr) / minmax(0, 1fr); }
+.map-orders { grid-area: orders; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.map-orders button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 2px 4px; border: 1px solid var(--outline); border-radius: 8px; background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: 13px; }
+.map-orders button:hover:not(:disabled), .map-orders button[aria-pressed="true"] { background: var(--secondary-container); border-color: var(--primary); }
+.map-orders button:disabled { opacity: .4; cursor: default; }
+.map-orders b { font-size: 17px; line-height: 1; color: var(--primary); }
+.map-roster .hero-selector.asleep { position: relative; opacity: .65; }
+.map-roster .hero-selector.asleep::after { content: "z"; position: absolute; top: 0; right: 3px; font-weight: 700; color: var(--primary); }
+@media (min-width: 600px) and (max-height: 800px) { .map-orders button { min-height: 32px; font-size: 12px; } }
+@media (max-width: 599px) {
+  .side-panel { grid-template: "overview roster" auto "orders orders" auto "switch switch" auto "detail detail" minmax(0, 1fr) / minmax(68px, 22%) minmax(0, 1fr); }
+}
+/* Lo no explorado se ve como terreno del mundo, no como marco vacío. */
+.map-overview #minimap-grid { width: 100%; }
+#minimap-grid > span { background: #1d2b23; }
+/* En pantallas bajas el minimapa cede altura para que la acción del lugar no quede escondida. */
+@media (min-width: 600px) and (max-height: 800px) {
+  .map-overview { padding-block: 4px; }
+  .map-overview .minimap { width: min(100%, 230px); margin-inline: auto; }
+  .roster-column { padding: 3px 6px; }
+  .map-roster .roster-slot .roster-portrait, .roster-empty { max-width: 34px; }
+}

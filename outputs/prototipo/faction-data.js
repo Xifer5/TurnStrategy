@@ -14,7 +14,7 @@ window.STRATEGY_CONTENT = {
   heroProfiles: {
     mara: {
       id: 'mara', name: 'Mara Vey', factionId: 'human', race: 'Humana', alignment: 'Custodia',
-      class: 'Guardiana de frontera', portraitKey: 'mara',
+      class: 'Aprendiz de hechicera', portraitKey: 'mara',
       equipmentSlots: ['helmet', 'armor', 'pants', 'boots', 'gloves', 'rightWeapon', 'leftHand', 'amulet', 'rightRing', 'leftRing'],
       starting: {
         position: { x: 2, y: 4 }, hp: 18, magic: 6,
@@ -27,14 +27,20 @@ window.STRATEGY_CONTENT = {
     human: {
       id: 'human', name: 'Humanos', alignment: 'Custodia',
       buildings: [
-        { id: 'townHall', name: 'Ayuntamiento', desc: 'Produce oro cada día.', cost: {}, always: true },
+        { id: 'townHall', name: 'Ayuntamiento', desc: 'Nivel 1: produce 100 de oro al día.', cost: {}, always: true, effects: { income: 100 } },
+        { id: 'fort', name: 'Fuerte', desc: 'Nivel 1: empalizada. Las tropas crecen a su ritmo normal.', cost: {}, always: true, artSlot: 'fort', effects: { growthMultiplier: 1, defense: 'Empalizada' } },
         { id: 'barracks', name: 'Cuartel', desc: 'Recluta lanceros y espadachines.', cost: {}, always: true },
         { id: 'gallery', name: 'Galería de tiro', desc: 'Permite reclutar arqueros.', cost: { gold: 250, wood: 3 }, needs: ['barracks'] },
         { id: 'stables', name: 'Establos', desc: 'Desbloquea caballeros.', cost: { gold: 350, wood: 4, stone: 2 }, needs: ['gallery'] },
         { id: 'workshop', name: 'Taller de asedio', desc: 'Permite fabricar trebuchets.', cost: { gold: 300, wood: 4, stone: 4 }, needs: ['barracks'] },
         { id: 'aerie', name: 'Aviario real', desc: 'Refugio de los grifos.', cost: { gold: 500, wood: 4, stone: 3, essence: 1 }, needs: ['stables'] },
         { id: 'training', name: 'Patio de armas', desc: 'Entrena tropas para evolucionar.', cost: { gold: 400, wood: 3, stone: 3 }, needs: ['gallery'] },
-        { id: 'civicHall', name: 'Ayuntamiento ampliado', artFile: 'art/ayuntamiento-nivel-2.png', desc: 'Eleva el ingreso de Cantoalba a 150 de oro al día.', cost: { gold: 380, stone: 2 }, needs: ['townHall'], upgradeOf: 'townHall' },
+        { id: 'civicHall', name: 'Ayuntamiento ampliado', artFile: 'art/ayuntamiento-nivel-2.png', desc: 'Nivel 2: produce 250 de oro al día.', cost: { gold: 500, wood: 2, stone: 2 }, needs: ['townHall'], upgradeOf: 'townHall', effects: { income: 250 } },
+        { id: 'councilPalace', name: 'Palacio del Concejo', artFile: 'art/ayuntamiento-nivel-2.png', desc: 'Nivel 3: produce 550 de oro al día.', cost: { gold: 1200, wood: 4, stone: 5 }, needs: ['civicHall'], upgradeOf: 'civicHall', effects: { income: 550 } },
+        { id: 'capitol', name: 'Capitolio', artFile: 'art/ayuntamiento-nivel-2.png', desc: 'Nivel 4: produce 1100 de oro al día, casi todo lo que cuesta reclutar una semana completa.', cost: { gold: 2800, wood: 6, stone: 8, essence: 2 }, needs: ['councilPalace', 'stoneCastle'], upgradeOf: 'councilPalace', effects: { income: 1100 } },
+        { id: 'citadel', name: 'Ciudadela', artFile: 'art/tollgate-nivel-2.png', desc: 'Nivel 2: +25% de tropas cada semana. Defensa: muralla de piedra.', cost: { gold: 500, wood: 2, stone: 4 }, needs: ['fort'], upgradeOf: 'fort', effects: { growthMultiplier: 1.25, defense: 'Muralla de piedra' } },
+        { id: 'stoneCastle', name: 'Castillo', artFile: 'art/tollgate-nivel-2.png', desc: 'Nivel 3: +50% de tropas cada semana. Defensa: muralla y foso.', cost: { gold: 1000, wood: 4, stone: 6 }, needs: ['citadel'], upgradeOf: 'citadel', effects: { growthMultiplier: 1.5, defense: 'Muralla y foso' } },
+        { id: 'royalKeep', name: 'Bastión real', artFile: 'art/tollgate-nivel-2.png', desc: 'Nivel 4: el doble de tropas cada semana. Defensa: muralla, foso y torres.', cost: { gold: 2000, wood: 6, stone: 8, essence: 1 }, needs: ['stoneCastle'], upgradeOf: 'stoneCastle', effects: { growthMultiplier: 2, defense: 'Muralla, foso y torres' } },
         { id: 'royalBarracks', name: 'Cuartel de la Guardia', artFile: 'art/barracks-nivel-2.png', desc: 'Cuartel ampliado: +4 lanceros y +2 espadachines por semana.', cost: { gold: 320, wood: 3, stone: 3 }, needs: ['barracks'], upgradeOf: 'barracks', effects: { weeklyGrowth: { spearmen: 4, swordsmen: 2 } } },
         { id: 'watchGallery', name: 'Galería de los Vigías', artFile: 'art/gallery-nivel-2.png', desc: 'Galería ampliada: +3 arqueros por semana.', cost: { gold: 350, wood: 4, stone: 2 }, needs: ['gallery'], upgradeOf: 'gallery', effects: { weeklyGrowth: { archers: 3 } } },
         { id: 'royalStables', name: 'Establos de la Corona', artFile: 'art/stables-nivel-2.png', desc: 'Establos ampliados: +1 caballero por semana.', cost: { gold: 450, wood: 4, stone: 3 }, needs: ['stables'], upgradeOf: 'stables', effects: { weeklyGrowth: { knights: 1 } } },
@@ -43,14 +49,14 @@ window.STRATEGY_CONTENT = {
         { id: 'warAcademy', name: 'Academia de Armas', artFile: 'art/training-nivel-2.png', desc: 'Academia ampliada: reduce un 20% el coste de evolucionar tropas.', cost: { gold: 450, wood: 3, stone: 4 }, needs: ['training'], upgradeOf: 'training', effects: { evolutionDiscount: 0.2 } }
       ],
       units: [
-        { id: 'spearmen', name: 'Lanceros', category: 'regular', tier: 1, role: 'Línea defensiva', buildingId: 'barracks', icon: '⚔', recruit: { cost: { gold: 50 }, groupSize: 3, weeklyGrowth: 12 }, battle: { id: 'p-lancer', position: { x: 2, y: 5 }, hp: 5, initiative: 3, movement: 2, range: 1, power: 1.2, icon: '⚔' } },
-        { id: 'archers', name: 'Arqueros', category: 'regular', tier: 2, role: 'Ataque a distancia', buildingId: 'gallery', icon: '➶', recruit: { cost: { gold: 70 }, groupSize: 3, weeklyGrowth: 9 }, battle: { id: 'p-archer', position: { x: 1, y: 5 }, hp: 3, initiative: 4, movement: 2, range: 3, power: 1.7, icon: '➶' } },
-        { id: 'swordsmen', name: 'Espadachines', category: 'regular', tier: 3, role: 'Ataque flexible', buildingId: 'barracks', icon: '✣', recruit: { cost: { gold: 80 }, groupSize: 2, weeklyGrowth: 8 }, battle: { id: 'p-sword', position: { x: 1, y: 4 }, hp: 5, initiative: 3, movement: 3, range: 1, power: 1.4, icon: '✣' } },
-        { id: 'knights', name: 'Caballeros', category: 'regular', tier: 4, role: 'Carga y movilidad', buildingId: 'stables', icon: '♞', recruit: { cost: { gold: 160 }, groupSize: 1, weeklyGrowth: 3 }, battle: { id: 'p-knight', name: 'Caballeros', position: { x: 4, y: 5 }, hp: 7, initiative: 4, movement: 4, range: 1, power: 1.8, icon: '♞' } },
-        { id: 'trebuchets', name: 'Trebuchet', category: 'siege', tier: 5, role: 'Asedio a distancia', buildingId: 'workshop', icon: '⚒', recruit: { cost: { gold: 220, wood: 2 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-trebuchet', position: { x: 0, y: 5 }, hp: 9, initiative: 1, movement: 1, range: 4, power: 2.4, icon: '⚒' } },
-        { id: 'griffins', name: 'Grifos', category: 'mythic', tier: 6, role: 'Asalto aéreo', buildingId: 'aerie', icon: '✦', recruit: { cost: { gold: 350, essence: 1 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-griffin', position: { x: 5, y: 5 }, hp: 10, initiative: 5, movement: 4, range: 1, power: 2.2, icon: '✦' } },
-        { id: 'pikes', name: 'Guardias de pica', category: 'evolved', tier: 1, role: 'Línea defensiva', icon: '⚔', battle: { id: 'p-pikes', position: { x: 2, y: 4 }, hp: 6, initiative: 3, movement: 2, range: 1, power: 1.5, icon: '⚔' } },
-        { id: 'royalArchers', name: 'Arqueros de la corona', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'p-royal', position: { x: 0, y: 4 }, hp: 3, initiative: 5, movement: 2, range: 4, power: 2, icon: '➶' } }
+        { id: 'spearmen', name: 'Lanceros', category: 'regular', tier: 1, role: 'Línea defensiva', buildingId: 'barracks', icon: '⚔', recruit: { cost: { gold: 50 }, groupSize: 3, weeklyGrowth: 12 }, battle: { id: 'p-lancer', hp: 8, attack: 4, defense: 5, damage: [1, 3], speed: 4 } },
+        { id: 'archers', name: 'Arqueros', category: 'regular', tier: 2, role: 'Ataque a distancia', buildingId: 'gallery', icon: '➶', recruit: { cost: { gold: 70 }, groupSize: 3, weeklyGrowth: 9 }, battle: { id: 'p-archer', hp: 6, attack: 5, defense: 3, damage: [2, 3], speed: 4, shots: 12 } },
+        { id: 'swordsmen', name: 'Espadachines', category: 'regular', tier: 3, role: 'Ataque flexible', buildingId: 'barracks', icon: '✣', recruit: { cost: { gold: 80 }, groupSize: 2, weeklyGrowth: 8 }, battle: { id: 'p-sword', hp: 14, attack: 7, defense: 7, damage: [3, 4], speed: 5 } },
+        { id: 'knights', name: 'Caballeros', category: 'regular', tier: 4, role: 'Carga y movilidad', buildingId: 'stables', icon: '♞', recruit: { cost: { gold: 160 }, groupSize: 1, weeklyGrowth: 3 }, battle: { id: 'p-knight', name: 'Caballeros', hp: 30, attack: 10, defense: 9, damage: [6, 9], speed: 7, abilities: ['charge'] } },
+        { id: 'trebuchets', name: 'Trebuchet', category: 'siege', tier: 5, role: 'Asedio a distancia', buildingId: 'workshop', icon: '⚒', recruit: { cost: { gold: 220, wood: 2 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-trebuchet', hp: 40, attack: 10, defense: 8, damage: [8, 12], speed: 3, shots: 10, abilities: ['noRangePenalty'] } },
+        { id: 'griffins', name: 'Grifos', category: 'mythic', tier: 6, role: 'Asalto aéreo', buildingId: 'aerie', icon: '✦', recruit: { cost: { gold: 350, essence: 1 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-griffin', hp: 25, attack: 9, defense: 9, damage: [5, 8], speed: 8, abilities: ['flying', 'unlimitedRetaliation'] } },
+        { id: 'pikes', name: 'Guardias de pica', category: 'evolved', tier: 1, role: 'Línea defensiva', icon: '⚔', battle: { id: 'p-pikes', hp: 10, attack: 5, defense: 7, damage: [2, 3], speed: 5 } },
+        { id: 'royalArchers', name: 'Arqueros de la corona', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'p-royal', hp: 7, attack: 6, defense: 4, damage: [3, 4], speed: 6, shots: 24 } }
       ],
       evolutions: [
         { from: 'spearmen', to: 'pikes', perUnit: 20, desc: '+1 vida por unidad · +daño' },
@@ -70,18 +76,18 @@ window.STRATEGY_CONTENT = {
         { id: 'orcDrill', name: 'Círculo de desafío', desc: 'Permite evolucionar las tropas del clan.', cost: { gold: 400, wood: 4, stone: 3 }, needs: ['raiderCamp'] }
       ],
       units: [
-        { id: 'raiders', name: 'Saqueadores', category: 'regular', tier: 1, role: 'Hostigamiento móvil', buildingId: 'raiderCamp', icon: '⚔', recruit: { cost: { gold: 45 }, groupSize: 4, weeklyGrowth: 14 }, ability: { name: 'Impulso', description: 'Amenazan la retaguardia si avanzan antes de atacar.' }, battle: { id: 'o-raiders', spriteKey: 'raiders', hp: 4, initiative: 5, movement: 3, range: 1, power: 1.25, icon: '⚔' } },
-        { id: 'warArchers', name: 'Arqueros de guerra', category: 'regular', tier: 2, role: 'Ataque a distancia', buildingId: 'warHunt', icon: '➶', recruit: { cost: { gold: 65 }, groupSize: 3, weeklyGrowth: 9 }, ability: { name: 'Tiro de hostigamiento', description: 'Presionan unidades expuestas desde la retaguardia.' }, battle: { id: 'o-archers', spriteKey: 'enemyArchers', hp: 3, initiative: 4, movement: 2, range: 4, power: 1.6, icon: '➶' } },
-        { id: 'bonebreakers', name: 'Quebrantahuesos', category: 'regular', tier: 3, role: 'Línea pesada', buildingId: 'bonePit', icon: '▰', recruit: { cost: { gold: 120 }, groupSize: 2, weeklyGrowth: 6 }, ability: { name: 'Golpe demoledor', description: 'Su ataque castiga a tropas que no se han movido.' }, battle: { id: 'o-breakers', spriteKey: 'ashguards', hp: 7, initiative: 2, movement: 2, range: 1, power: 1.8, icon: '▰' } },
-        { id: 'boarRiders', name: 'Jinetes de jabalí', category: 'regular', tier: 4, role: 'Carga y flanqueo', buildingId: 'boarPens', icon: '♞', recruit: { cost: { gold: 180 }, groupSize: 1, weeklyGrowth: 3 }, ability: { name: 'Carga', description: 'Ganan presión al recorrer distancia antes del ataque.' }, battle: { id: 'o-boarriders', spriteKey: 'warden', hp: 8, initiative: 5, movement: 4, range: 1, power: 2, icon: '♞' } },
-        { id: 'batteringRam', name: 'Ariete blindado', category: 'siege', tier: 5, role: 'Asedio y ruptura de línea', buildingId: 'ramForge', icon: '⚒', recruit: { cost: { gold: 240, wood: 2 }, groupSize: 1, weeklyGrowth: 1 }, ability: { name: 'Brecha', description: 'Fuerte contra defensas; lento si queda aislado.' }, battle: { id: 'o-ram', spriteKey: 'sentinel', hp: 12, initiative: 1, movement: 1, range: 2, power: 2.8, icon: '⚒' } },
-        { id: 'stormRoc', name: 'Roc de tormenta', category: 'mythic', tier: 6, role: 'Asalto aéreo', buildingId: 'stormNest', icon: '✦', recruit: { cost: { gold: 420, essence: 1 }, groupSize: 1, weeklyGrowth: 1 }, ability: { name: 'Descenso atronador', description: 'Amenaza varias posiciones con una entrada rápida.' }, battle: { id: 'o-roc', spriteKey: 'griffins', hp: 12, initiative: 6, movement: 5, range: 1, power: 2.4, icon: '✦' } },
-        { id: 'devastators', name: 'Desgarradores', category: 'evolved', tier: 1, role: 'Hostigamiento móvil', icon: '⚔', battle: { id: 'o-raiders-up', spriteKey: 'raiders', hp: 4, initiative: 6, movement: 4, range: 1, power: 1.45, icon: '⚔' } },
-        { id: 'stalkers', name: 'Acechadores', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'o-archers-up', spriteKey: 'enemyArchers', hp: 3, initiative: 5, movement: 2, range: 4, power: 1.9, icon: '➶' } },
-        { id: 'linebreakers', name: 'Rompefilas', category: 'evolved', tier: 3, role: 'Línea pesada', icon: '▰', battle: { id: 'o-breakers-up', spriteKey: 'ashguards', hp: 8, initiative: 2, movement: 2, range: 1, power: 2.1, icon: '▰' } },
-        { id: 'stormRiders', name: 'Jinetes de tormenta', category: 'evolved', tier: 4, role: 'Carga y flanqueo', icon: '♞', battle: { id: 'o-boarriders-up', spriteKey: 'warden', hp: 8, initiative: 6, movement: 5, range: 1, power: 2.3, icon: '♞' } },
-        { id: 'assaultRam', name: 'Ariete de asalto', category: 'evolved', tier: 5, role: 'Asedio y ruptura de línea', icon: '⚒', battle: { id: 'o-ram-up', spriteKey: 'sentinel', hp: 15, initiative: 1, movement: 1, range: 2, power: 3.2, icon: '⚒' } },
-        { id: 'ancientRoc', name: 'Roc ancestral', category: 'evolved', tier: 6, role: 'Asalto aéreo', icon: '✦', battle: { id: 'o-roc-up', spriteKey: 'griffins', hp: 14, initiative: 6, movement: 5, range: 1, power: 2.8, icon: '✦' } }
+        { id: 'raiders', name: 'Saqueadores', category: 'regular', tier: 1, role: 'Hostigamiento móvil', buildingId: 'raiderCamp', icon: '⚔', recruit: { cost: { gold: 45 }, groupSize: 4, weeklyGrowth: 14 }, ability: { name: 'Impulso', description: 'Amenazan la retaguardia si avanzan antes de atacar.' }, battle: { id: 'o-raiders', spriteKey: 'raiders', hp: 8, attack: 5, defense: 3, damage: [1, 3], speed: 6 } },
+        { id: 'warArchers', name: 'Arqueros de guerra', category: 'regular', tier: 2, role: 'Ataque a distancia', buildingId: 'warHunt', icon: '➶', recruit: { cost: { gold: 65 }, groupSize: 3, weeklyGrowth: 9 }, ability: { name: 'Tiro de hostigamiento', description: 'Presionan unidades expuestas desde la retaguardia.' }, battle: { id: 'o-archers', spriteKey: 'enemyArchers', hp: 6, attack: 5, defense: 3, damage: [2, 3], speed: 4, shots: 12 } },
+        { id: 'bonebreakers', name: 'Quebrantahuesos', category: 'regular', tier: 3, role: 'Línea pesada', buildingId: 'bonePit', icon: '▰', recruit: { cost: { gold: 120 }, groupSize: 2, weeklyGrowth: 6 }, ability: { name: 'Golpe demoledor', description: 'Su ataque castiga a tropas que no se han movido.' }, battle: { id: 'o-breakers', spriteKey: 'ashguards', hp: 18, attack: 8, defense: 7, damage: [3, 5], speed: 4 } },
+        { id: 'boarRiders', name: 'Jinetes de jabalí', category: 'regular', tier: 4, role: 'Carga y flanqueo', buildingId: 'boarPens', icon: '♞', recruit: { cost: { gold: 180 }, groupSize: 1, weeklyGrowth: 3 }, ability: { name: 'Carga', description: 'Ganan presión al recorrer distancia antes del ataque.' }, battle: { id: 'o-boarriders', spriteKey: 'warden', hp: 24, attack: 9, defense: 6, damage: [5, 7], speed: 7, abilities: ['charge'] } },
+        { id: 'batteringRam', name: 'Ariete blindado', category: 'siege', tier: 5, role: 'Asedio y ruptura de línea', buildingId: 'ramForge', icon: '⚒', recruit: { cost: { gold: 240, wood: 2 }, groupSize: 1, weeklyGrowth: 1 }, ability: { name: 'Brecha', description: 'Fuerte contra defensas; lento si queda aislado.' }, battle: { id: 'o-ram', spriteKey: 'sentinel', hp: 45, attack: 9, defense: 10, damage: [6, 10], speed: 3 } },
+        { id: 'stormRoc', name: 'Roc de tormenta', category: 'mythic', tier: 6, role: 'Asalto aéreo', buildingId: 'stormNest', icon: '✦', recruit: { cost: { gold: 420, essence: 1 }, groupSize: 1, weeklyGrowth: 1 }, ability: { name: 'Descenso atronador', description: 'Amenaza varias posiciones con una entrada rápida.' }, battle: { id: 'o-roc', spriteKey: 'griffins', hp: 30, attack: 9, defense: 8, damage: [6, 9], speed: 9, abilities: ['flying'] } },
+        { id: 'devastators', name: 'Desgarradores', category: 'evolved', tier: 1, role: 'Hostigamiento móvil', icon: '⚔', battle: { id: 'o-raiders-up', spriteKey: 'raiders', hp: 9, attack: 6, defense: 4, damage: [2, 3], speed: 7 } },
+        { id: 'stalkers', name: 'Acechadores', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'o-archers-up', spriteKey: 'enemyArchers', hp: 7, attack: 6, defense: 4, damage: [3, 4], speed: 5, shots: 16 } },
+        { id: 'linebreakers', name: 'Rompefilas', category: 'evolved', tier: 3, role: 'Línea pesada', icon: '▰', battle: { id: 'o-breakers-up', spriteKey: 'ashguards', hp: 22, attack: 9, defense: 9, damage: [4, 6], speed: 4 } },
+        { id: 'stormRiders', name: 'Jinetes de tormenta', category: 'evolved', tier: 4, role: 'Carga y flanqueo', icon: '♞', battle: { id: 'o-boarriders-up', spriteKey: 'warden', hp: 30, attack: 11, defense: 8, damage: [6, 8], speed: 8, abilities: ['charge'] } },
+        { id: 'assaultRam', name: 'Ariete de asalto', category: 'evolved', tier: 5, role: 'Asedio y ruptura de línea', icon: '⚒', battle: { id: 'o-ram-up', spriteKey: 'sentinel', hp: 55, attack: 11, defense: 12, damage: [8, 12], speed: 3 } },
+        { id: 'ancientRoc', name: 'Roc ancestral', category: 'evolved', tier: 6, role: 'Asalto aéreo', icon: '✦', battle: { id: 'o-roc-up', spriteKey: 'griffins', hp: 40, attack: 12, defense: 10, damage: [8, 11], speed: 10, abilities: ['flying'] } }
       ],
       evolutions: [
         { from: 'raiders', to: 'devastators', perUnit: 18, desc: '+1 iniciativa · +movimiento y daño' },
@@ -95,10 +101,10 @@ window.STRATEGY_CONTENT = {
         scouts: {
           name: 'Avanzada orca', avatarUnitId: 'raiders',
           groups: [
-            { unitId: 'raiders', count: 4, position: { x: 2, y: 0 } },
-            { unitId: 'warArchers', count: 3, position: { x: 4, y: 0 } },
-            { unitId: 'bonebreakers', count: 2, position: { x: 6, y: 0 } },
-            { unitId: 'boarRiders', count: 2, position: { x: 3, y: 1 } }
+            { unitId: 'raiders', count: 4 },
+            { unitId: 'warArchers', count: 3 },
+            { unitId: 'bonebreakers', count: 2 },
+            { unitId: 'boarRiders', count: 2 }
           ]
         }
       }
