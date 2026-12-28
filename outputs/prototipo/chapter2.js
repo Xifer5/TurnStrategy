@@ -4,11 +4,13 @@
 // --- Tropas del clan (claves propias para no confundirlas con los saqueadores enemigos) ---
 const orcUnit = id => contentData.factions.orc.units.find(unit => unit.id === id);
 const clanUnits = [['clanRaiders', 'raiders', 'Saqueadores del clan'], ['clanArchers', 'warArchers', 'Arqueros del clan'],
-  ['clanBoars', 'boarRiders', 'Jinetes del clan'], ['clanBreakers', 'bonebreakers', 'Quebrantahuesos del clan'], ['clanRam', 'batteringRam', 'Ariete del clan']]
-  .map(([id, source, name]) => ({ ...orcUnit(source), id, name, clan: true }));
-// El ariete derriba una puerta mucho más deprisa que la infantería.
-const ram = clanUnits.find(unit => unit.id === 'clanRam');
-ram.battle = { ...ram.battle, abilities: ['breaker'] };
+  ['clanBoars', 'boarRiders', 'Jinetes del clan'], ['clanBreakers', 'bonebreakers', 'Quebrantahuesos del clan'], ['clanRam', 'batteringRam', 'Ariete del clan'],
+  ['clanRoc', 'stormRoc', 'Roc del clan'], ['clanDevastators', 'devastators', 'Desgarradores del clan'], ['clanStalkers', 'stalkers', 'Acechadores del clan'],
+  ['clanLinebreakers', 'linebreakers', 'Rompefilas del clan'], ['clanStormRiders', 'stormRiders', 'Jinetes de tormenta'],
+  ['clanAssaultRam', 'assaultRam', 'Ariete de asalto'], ['clanAncientRoc', 'ancientRoc', 'Roc ancestral']]
+  .map(([id, source, name]) => ({ ...orcUnit(source), id, source, name, clan: true }));
+// Los arietes derriban una puerta mucho más deprisa que la infantería.
+for (const unit of clanUnits) if (['clanRam', 'clanAssaultRam'].includes(unit.id)) unit.battle = { ...unit.battle, abilities: ['breaker'] };
 for (const unit of clanUnits) unitNameById.set(unit.id, unit.name);
 const armyUnits = () => [...humanFactionData.units, ...clanUnits];
 function battleArmy() {
@@ -115,7 +117,7 @@ function startChapterTwo() {
     chapter: 2, screen: 'map', hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null,
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld(),
-    clan: { morale: -1, stock: {}, recruitDay: null, incident: null, orders: {}, takenDays: [], moraleDue: [], lastIncidentDay: 0 }
+    clan: { morale: -1, cities: {}, recruitDay: null, incident: null, orders: {}, takenDays: [], moraleDue: [], lastIncidentDay: 0 }
   });
   Object.assign(state.flags, { pendingEnding: false, gateTaken: false, corralsTaken: false, forgeTaken: false, clanRoad1: false, clanRoad2: false, clanRoad3: false, clanRoad4: false });
   // Cruza lo que se puede cargar; Cantoalba no envía nada más.
@@ -149,16 +151,15 @@ function startChapterTwoDirect() {
   startChapterTwo();
 }
 
-// --- Castillos de los clanes: reclutas y mercado ---
-const CLAN_GROWTH = { clanRaiders: 14, clanArchers: 9, clanBoars: 3, clanBreakers: 6, clanRam: 1 };
+// --- Castillos de los clanes (la ciudad está en clan-city.js) ---
 const STRONGHOLDS = [
-  { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta', income: 600, stock: { clanRaiders: 20, clanArchers: 12 } },
-  { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral', income: 500, stock: { clanBoars: 6 } },
-  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', income: 500, stock: { clanBreakers: 10, clanRam: 1 } }
+  { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta' },
+  { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral' },
+  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja' }
 ];
 const ARMY_LIMIT = 8;
 const takenStrongholds = () => STRONGHOLDS.filter(castle => state.flags[castle.flag]);
-const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + castle.income, 0);
+const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + clanCity(castle.id).income(), 0);
 // Completa los datos que no tenían las partidas guardadas en el primer tramo.
 function normalizeClan() {
   const clan = state.clan;
@@ -166,11 +167,17 @@ function normalizeClan() {
   clan.moraleDue ??= [];
   clan.takenDays ??= takenStrongholds().map(() => state.day);
   clan.lastIncidentDay ??= 0;
+  clan.cities ??= {};
+  for (const castle of takenStrongholds()) if (!clan.cities[castle.id]) {
+    // Partidas del tramo anterior: la reserva estaba junta en un solo sitio.
+    const city = foundClanCity(castle.id);
+    for (const unit of Object.keys(city.stock)) if (clan.stock?.[unit] != null) city.stock[unit] = clan.stock[unit];
+  }
   return clan;
 }
 function takeStronghold(id) {
-  const castle = STRONGHOLDS.find(entry => entry.id === id), clan = normalizeClan();
-  for (const [unit, count] of Object.entries(castle.stock)) clan.stock[unit] = (clan.stock[unit] || 0) + count;
+  const clan = normalizeClan();
+  foundClanCity(id);
   clan.takenDays.push(state.day);
   revealAround(10, 11);
   revealAround(12, 2);
@@ -179,14 +186,6 @@ function takeStronghold(id) {
     revealAround(16, 7);
     playScene('bridgeOpen');
   }
-}
-function growClanStock() {
-  let grew = false;
-  for (const castle of takenStrongholds()) for (const unit of Object.keys(castle.stock)) {
-    state.clan.stock[unit] = (state.clan.stock[unit] || 0) + CLAN_GROWTH[unit];
-    grew = true;
-  }
-  return grew;
 }
 // El puente solo se abre cuando los Corrales y la Forja han caído.
 function syncBridge() {
@@ -200,77 +199,6 @@ function strongholdHere() {
 }
 const atStronghold = () => Boolean(strongholdHere());
 const armyGroups = () => armyUnits().filter(unit => (state.army[unit.id] || 0) > 0);
-const moraleText = morale => morale < 0 ? `${morale} (pueden perder el turno)` : morale > 0 ? `+${morale} (pueden actuar dos veces)` : '0';
-function renderStronghold() {
-  const castle = strongholdHere(), clan = normalizeClan();
-  if (!castle) return;
-  const full = armyGroups().length >= ARMY_LIMIT;
-  document.querySelector('#stronghold-title').textContent = castle.name;
-  document.querySelector('#stronghold-note').textContent =
-    `Tienes ${state.resources.gold} de oro · tus castillos dan +${strongholdIncome()} al día. Moral del clan: ${moraleText(clan.morale)}.`;
-  const rows = clanUnits.filter(unit => unit.id in castle.stock).map(unit => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'stronghold-unit';
-    const text = document.createElement('span');
-    text.textContent = `${unit.name} · ${costText(unit.recruit.cost)} · ${clan.stock[unit.id] || 0} disponibles (+${CLAN_GROWTH[unit.id]}/semana) · contigo: ${state.army[unit.id] || 0}`;
-    button.append(unitSprite(unit.id), text);
-    button.onclick = () => recruitClan(unit);
-    return button;
-  });
-  // Con los ocho huecos llenos hay que elegir quién se queda fuera.
-  if (full) {
-    const note = document.createElement('p');
-    note.textContent = `Tu ejército ya tiene ${ARMY_LIMIT} grupos. Para sumar otro tipo de tropa, despide uno:`;
-    rows.push(note, ...armyGroups().map(unit => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = `Despedir ${state.army[unit.id]} ${unit.name.toLowerCase()}`;
-      button.onclick = () => {
-        if (!window.confirm(`¿Despedir ${state.army[unit.id]} ${unit.name.toLowerCase()}? No volverán.`)) return;
-        state.army[unit.id] = 0;
-        renderMap(); renderStronghold(); saveGame(true);
-      };
-      return button;
-    }));
-  }
-  document.querySelector('#stronghold-list').replaceChildren(...rows);
-}
-function recruitClan(unit) {
-  const max = Math.min(state.clan.stock[unit.id] || 0, affordableCount(unit.recruit.cost));
-  const noRoom = !state.army[unit.id] && armyGroups().length >= ARMY_LIMIT;
-  const stats = unit.battle;
-  let quantity = max;
-  showCastleDetail({
-    title: `Reclutar ${unit.name.toLowerCase()}`, art: unitSprite(unit.id), description: unit.role,
-    facts: [['Precio', `${costText(unit.recruit.cost)} por unidad`], ['Ataque · defensa', `${stats.attack} · ${stats.defense}`],
-      ['Daño', `${stats.damage[0]}–${stats.damage[1]}`], ['Vida · velocidad', `${stats.hp} · ${stats.speed}`]],
-    action: 'Reclutar',
-    reason: noRoom ? `Tu ejército ya tiene ${ARMY_LIMIT} grupos.` : max < 1 ? (state.clan.stock[unit.id] ? 'No te alcanzan los recursos.' : 'No quedan reclutas hasta la semana que viene.') : '',
-    controls: () => {
-      if (max > 0 && !noRoom) quantityControls(max, 'Cantidad', count => {
-        quantity = count;
-        document.querySelector('#castle-detail-action').textContent = `Reclutar ${count} · ${costText(scaledCost(unit.recruit.cost, count))}`;
-        return 'Se unen al ejército de Mara.';
-      }, null, max);
-    },
-    confirm: () => {
-      const cost = scaledCost(unit.recruit.cost, quantity);
-      if (!atStronghold() || noRoom || quantity < 1 || quantity > (state.clan.stock[unit.id] || 0) || !canAfford(cost)) return;
-      for (const [resource, value] of Object.entries(cost)) state.resources[resource] -= value;
-      state.clan.stock[unit.id] -= quantity;
-      state.army[unit.id] = (state.army[unit.id] || 0) + quantity;
-      state.clan.recruitDay ??= state.day;
-      renderMap(); renderStronghold(); saveGame(true);
-    }
-  });
-}
-function openStronghold() {
-  if (!atStronghold()) return;
-  renderStronghold();
-  const dialog = document.querySelector('#stronghold-dialog');
-  if (!dialog.open) dialog.showModal();
-}
 // Lista de castillos del panel: en el capítulo II, los que ya son tuyos.
 const cantoalbaSlot = document.querySelector('[data-castle]');
 function renderCastleRoster() {
@@ -383,7 +311,6 @@ function resolveIncident(choice) {
   notify(message);
 }
 document.querySelector('#incident-dialog').addEventListener('cancel', event => event.preventDefault());
-document.querySelector('#stronghold-market').addEventListener('click', () => openMarket());
 
 // --- Objetivos del panel de misión ---
 function chapterTwoGoals() {

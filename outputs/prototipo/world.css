@@ -30,9 +30,6 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .move-bar i { display: block; height: 100%; background: #8fd07a; }
 .move-count { font-size: 12px; color: var(--on-surface-variant); }
 #big-minimap { display: block; width: 100%; padding: 4px; }
-.stronghold-unit { box-sizing: border-box; display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px; margin-bottom: 8px; border: 1px solid #59694b; background: #1d2920; border-radius: 4px; }
-.stronghold-unit > span:last-child { min-width: 0; }
-.stronghold-unit .unit-sprite { width: 56px; height: 56px; flex: none; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 #big-minimap-grid { display: grid; grid-template: repeat(var(--world-rows, 12), 1fr) / repeat(var(--world-columns, 20), 1fr); aspect-ratio: var(--world-columns, 20) / var(--world-rows, 12); }
 .slot-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 8px 0; }

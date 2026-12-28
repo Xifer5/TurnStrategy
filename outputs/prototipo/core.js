@@ -182,12 +182,12 @@ const unitSpriteOrder = [
 ];
 
 function unitSprite(kind) {
-  const index = Math.max(0, unitSpriteOrder.indexOf(kind === 'clanRam' ? 'trebuchets' : kind));
+  const index = Math.max(0, unitSpriteOrder.indexOf({ clanRam: 'trebuchets', clanAssaultRam: 'trebuchets', clanRoc: 'griffins', clanAncientRoc: 'griffins' }[kind] || kind));
   const sprite = document.createElement('span');
   sprite.className = 'unit-sprite';
   sprite.style.backgroundPosition = `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%`;
   // Las tropas orcas tienen su propia lámina.
-  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher', clanBoars: 'orcBoar', clanBreakers: 'orcBreaker' }[kind] || kind);
+  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher', clanBoars: 'orcBoar', clanBreakers: 'orcBreaker', clanDevastators: 'orcRaider', clanStalkers: 'orcArcher', clanLinebreakers: 'orcBreaker', clanStormRiders: 'orcBoar' }[kind] || kind);
   if (orc >= 0) Object.assign(sprite.style, { backgroundImage: 'url("art/orcos.webp")', backgroundSize: '400% 100%', backgroundPosition: `${orc * 100 / 3}% 0` });
   sprite.setAttribute('aria-hidden', 'true');
   return sprite;

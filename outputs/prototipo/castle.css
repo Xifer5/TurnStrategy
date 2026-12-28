@@ -6,7 +6,9 @@
   border: 2px solid #8a7444; border-radius: 8px;
   background: linear-gradient(#10171233, #101712aa), url("art/cantoalba.webp") center 40% / cover;
 }
-#castle-screen[data-castle="ceniza"] .tv-stage { background-image: linear-gradient(#10171255, #101712aa), url("art/bastion-ceniza.webp"); }
+#castle-screen[data-castle="clan"] .tv-stage { background-image: linear-gradient(#2a0f0a99, #180c08cc), url("art/bastion-ceniza.webp"); }
+/* La ciudad orca tiene doce parcelas: seis por fila. */
+#castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(16.66% - 8px); }
 .tv-head { display: flex; justify-content: flex-end; gap: 8px; }
 .tv-head span { padding: 5px 12px; border-radius: 6px; background: #101713e6; font-size: 13px; }
 #tv-plots { display: flex; flex-wrap: wrap; justify-content: center; align-content: safe end; gap: 8px; min-height: 0; overflow: auto; }
@@ -121,3 +123,4 @@
   .tv-cards { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .tv-plot.just-built { animation: none; } }
+@media (max-width: 599px) { #castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(50% - 8px); } }

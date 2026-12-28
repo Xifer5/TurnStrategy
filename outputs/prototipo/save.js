@@ -83,7 +83,7 @@ function loadGame(storageKey = SAVE_KEY) {
     centerMapAt(state.hero.x, state.hero.y);
     lastCityWork = null;
     state.lastBuildDay = { ...saved.lastBuildDay };
-    state.garrisons = { cantoalba: { ...saved.garrisons?.cantoalba } };
+    state.garrisons = { ...saved.garrisons, cantoalba: { ...saved.garrisons?.cantoalba } };
     if (state.revealed.size === 0) {
       revealAround(state.hero.x, state.hero.y);
       state.visited.add(key(state.hero.x, state.hero.y));

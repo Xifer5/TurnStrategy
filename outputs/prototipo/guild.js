@@ -65,10 +65,12 @@ const GUILD_LEVELS = [
 const spellInfo = id => CombatRules.spells[id] || adventureSpells[id];
 // Mara aprende al estar en Cantoalba: basta con visitar el gremio.
 function learnFromGuild() {
-  if (!heroAtCastle()) return [];
+  const here = state.chapter === 2 ? strongholdHere()?.id : heroAtCastle() && 'cantoalba';
+  if (!here) return [];
+  const built = here === 'cantoalba' ? state.buildings : clanCity(here).built;
   const learned = [];
   for (const level of GUILD_LEVELS) {
-    if (!state.buildings.has(level.building) || (level.needsSkill && !skillRank(level.needsSkill))) continue;
+    if (!built.has(level.building) || (level.needsSkill && !skillRank(level.needsSkill))) continue;
     for (const id of level.spells) {
       if (state.spells.includes(id)) continue;
       state.spells.push(id);
@@ -85,8 +87,8 @@ function openGuild() {
   body.replaceChildren(...GUILD_LEVELS.flatMap((level, index) => level.spells.map(id => {
     const spell = spellInfo(id), item = document.createElement('li');
     const status = state.spells.includes(id) ? '✓ Aprendido'
-      : !state.buildings.has(level.building) ? 'Mejora el gremio'
-        : level.needsSkill && !skillRank(level.needsSkill) ? 'Requiere Erudición' : 'Mara debe estar en Cantoalba';
+      : !cityData().built.has(level.building) ? 'Mejora el gremio'
+        : level.needsSkill && !skillRank(level.needsSkill) ? 'Requiere Erudición' : `Mara debe estar en ${cityData().name}`;
     item.textContent = `${spell.symbol} ${spell.name} · nivel ${index + 1} · ${spell.cost} de magia — ${status}`;
     return item;
   })));

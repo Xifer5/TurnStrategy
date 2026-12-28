@@ -1,6 +1,6 @@
 // Pantalla de castillo: vista de la ciudad, ventanas de obra y reclutamiento y las dos filas de tropas.
 // Se carga después de game.js y usa sus datos y reglas.
-const castleUi = { selected: null, split: false, window: null };
+const castleUi = { selected: null, split: false, window: null, city: null };
 const ARMY_SLOTS = 8;
 const q = selector => document.querySelector(selector);
 
@@ -10,11 +10,21 @@ function make(tag, className, html) {
   if (html != null) element.innerHTML = html;
   return element;
 }
+// La pantalla sirve a cualquier ciudad: Cantoalba en el capítulo I, las de los clanes en el II.
 function cityData() {
-  return { id: 'cantoalba', catalog: buildingData, built: state.buildings, builtToday: state.lastBuildDay.cantoalba === state.day };
+  if (state.chapter === 2) return clanCity(strongholdHere()?.id || castleUi.city);
+  return {
+    id: 'cantoalba', name: 'Bastión de Cantoalba', catalog: buildingData, built: state.buildings,
+    stock: state.recruitStock, garrison: state.garrisons.cantoalba, units: recruitData,
+    allUnits: humanFactionData.units, evolutions: evolveData, hall: 'townHall', fort: 'fort', training: 'training',
+    builtToday: state.lastBuildDay.cantoalba === state.day,
+    present: heroAtCastle, income: castleIncome, growth: weeklyGrowth, evolutionCost: evolutionUnitCost
+  };
 }
-const dwellingUnits = (city, buildingId) => recruitData.filter(unit => unit.building === buildingId);
-const unitInfo = kind => humanFactionData.units.find(unit => unit.id === kind);
+const dwellingUnits = (city, buildingId) => city.units.filter(unit => unit.building === buildingId);
+const unitInfo = kind => armyUnits().find(unit => unit.id === kind);
+// Ocho grupos como máximo en cada fila.
+const hasRoom = (army, kind) => army[kind] > 0 || Object.values(army).filter(count => count > 0).length < ARMY_SLOTS;
 const buildingName = (city, id) => city.catalog.find(item => item.id === id)?.name || id;
 // Niveles de una parcela, del primero al último.
 const chainOf = (city, slot) => city.catalog.filter(item => slotOf(city.catalog, item) === slot);
@@ -51,9 +61,15 @@ function construct(castleId, item) {
   const city = cityData();
   if (city.id !== castleId || buildState(city, item) !== 'ready') return;
   for (const [resource, amount] of Object.entries(item.cost)) state.resources[resource] -= amount;
-  const growthBefore = Object.fromEntries(recruitData.map(unit => [unit.id, weeklyGrowth(unit)]));
+  const growthBefore = Object.fromEntries(city.units.map(unit => [unit.id, city.growth(unit)]));
   city.built.add(item.id);
-  addRecruitStockForBuilding(item.id, growthBefore);
+  // La reserva recibe la tropa nueva o el crecimiento extra.
+  for (const unit of city.units) {
+    if (!city.built.has(unit.building)) continue;
+    const growth = cityData().growth(unit);
+    const added = unit.building === item.id ? growth : growth - growthBefore[unit.id];
+    if (added > 0) city.stock[unit.id] = (city.stock[unit.id] || 0) + added;
+  }
   state.lastBuildDay[castleId] = state.day;
   const slot = slotOf(city.catalog, item);
   lastCityWork = { castleId, day: state.day, slot, name: item.name };
@@ -69,20 +85,20 @@ function construct(castleId, item) {
 
 function recruit(kind) {
   const city = cityData();
-  const unit = recruitData.find(entry => entry.id === kind);
-  const dwelling = buildingData.find(item => item.id === unit.building);
-  const built = state.buildings.has(unit.building);
-  const stock = state.recruitStock[kind] || 0;
+  const unit = city.units.find(entry => entry.id === kind);
+  const dwelling = city.catalog.find(item => item.id === unit.building);
+  const built = city.built.has(unit.building);
+  const stock = city.stock[kind] || 0;
   const max = Math.min(stock, affordableCount(unit.cost));
   const reason = !built ? `Construye ${dwelling.name} para reclutar ${unit.name.toLowerCase()}.`
     : stock < 1 ? 'No quedan reclutas. La reserva se repone al empezar la semana.'
       : max < 1 ? 'No te alcanzan los recursos para una unidad.' : '';
   const stats = unitInfo(kind).battle;
-  let quantity = max, target = heroAtCastle() ? 'hero' : 'castle';
+  let quantity = max, target = city.present() && hasRoom(state.army, kind) ? 'hero' : 'castle';
   showCastleDetail({
     title: `Reclutar ${unit.name.toLowerCase()}`, art: unitSprite(kind), description: unitInfo(kind).role,
     facts: [
-      ['Precio', `${costText(unit.cost)} por unidad`], ['Disponibles', `${stock} · +${weeklyGrowth(unit)} por semana`],
+      ['Precio', `${costText(unit.cost)} por unidad`], ['Disponibles', `${stock} · +${city.growth(unit)} por semana`],
       ['Ataque · defensa', `${stats.attack} · ${stats.defense}`], ['Daño', `${stats.damage[0]}–${stats.damage[1]}`],
       ['Vida · velocidad', `${stats.hp} · ${stats.speed}`], ['Ataque', stats.shots ? `A distancia · ${stats.shots} disparos` : 'Cuerpo a cuerpo']
     ],
@@ -95,17 +111,19 @@ function recruit(kind) {
         target = destination;
         q('#castle-detail-action').textContent = `Reclutar ${count} · ${costText(scaledCost(unit.cost, count))}`;
         return destination === 'hero' ? 'Se unen al ejército de Mara.' : 'Se quedan en la guarnición.';
-      }, [...(heroAtCastle() ? [['hero', 'Ejército de Mara']] : []), ['castle', 'Guarnición del castillo']], max);
+      }, [...(city.present() && hasRoom(state.army, kind) ? [['hero', 'Ejército de Mara']] : []), ['castle', 'Guarnición del castillo']], max);
     },
     confirm: () => {
       if (!built) { inspectBuilding(dwelling); return; }
       const cost = scaledCost(unit.cost, quantity);
-      if (!Number.isInteger(quantity) || quantity < 1 || (state.recruitStock[kind] || 0) < quantity
-        || !canAfford(cost) || (target === 'hero' && !heroAtCastle())) return;
+      const army = target === 'hero' ? state.army : city.garrison;
+      if (!Number.isInteger(quantity) || quantity < 1 || (city.stock[kind] || 0) < quantity
+        || !canAfford(cost) || (target === 'hero' && !city.present())) return;
+      if (!hasRoom(army, kind)) { setCastleStatus(`No caben más de ${ARMY_SLOTS} grupos.`); return; }
       for (const [resource, value] of Object.entries(cost)) state.resources[resource] -= value;
-      const army = target === 'hero' ? state.army : state.garrisons.cantoalba;
       army[kind] = (army[kind] || 0) + quantity;
-      state.recruitStock[kind] -= quantity;
+      city.stock[kind] -= quantity;
+      if (state.chapter === 2) state.clan.recruitDay ??= state.day;
       renderResources();
       renderCastle();
       renderArmyCount();
@@ -116,7 +134,7 @@ function recruit(kind) {
 }
 
 function evolve(entry) {
-  const count = state.army[entry.from] || 0, cost = count * evolutionUnitCost(entry);
+  const count = state.army[entry.from] || 0, cost = count * cityData().evolutionCost(entry);
   showCastleDetail({
     title: `${entry.fromName} → ${entry.toName}`, art: unitSprite(entry.to), description: entry.desc,
     facts: [['Tropas', `${count} ${entry.fromName.toLowerCase()} con Mara`], ['Coste total', `${cost} de oro`]],
@@ -137,10 +155,11 @@ function evolve(entry) {
 }
 function evolveBlocked(entry) {
   const count = state.army[entry.from] || 0;
-  if (!state.buildings.has('training')) return 'Falta el Patio de armas.';
-  if (!heroAtCastle()) return 'Mara debe estar en Cantoalba.';
+  const city = cityData();
+  if (!city.built.has(city.training)) return `Falta ${buildingName(city, city.training)}.`;
+  if (!city.present()) return `Mara debe estar en ${city.name}.`;
   if (!count) return `Mara no lleva ${entry.fromName.toLowerCase()}.`;
-  return canAfford({ gold: count * evolutionUnitCost(entry) }) ? '' : 'Oro insuficiente.';
+  return canAfford({ gold: count * city.evolutionCost(entry) }) ? '' : 'Oro insuficiente.';
 }
 
 // --- Ventanas: construir, reclutar y evolucionar ---
@@ -173,10 +192,10 @@ function renderWindow() {
   } else if (type === 'recruit') {
     title = 'Reclutar';
     note = 'La reserva crece cada semana.';
-    for (const unit of recruitData.filter(entry => !filter || entry.building === filter)) {
-      const built = state.buildings.has(unit.building);
-      const stock = state.recruitStock[unit.id] || 0;
-      const card = make('button', 'tv-option', `<strong>${unit.name}</strong><span>${costText(unit.cost)} por unidad</span><em>${built ? `${stock} disponibles · +${weeklyGrowth(unit)}/semana` : `Falta ${buildingName(city, unit.building)}`}</em>`);
+    for (const unit of city.units.filter(entry => !filter || entry.building === filter)) {
+      const built = city.built.has(unit.building);
+      const stock = city.stock[unit.id] || 0;
+      const card = make('button', 'tv-option', `<strong>${unit.name}</strong><span>${costText(unit.cost)} por unidad</span><em>${built ? `${stock} disponibles · +${city.growth(unit)}/semana` : `Falta ${buildingName(city, unit.building)}`}</em>`);
       card.type = 'button';
       card.dataset.status = !built ? 'locked' : stock && affordableCount(unit.cost) ? 'ready' : 'poor';
       card.dataset.unit = unit.id;
@@ -187,10 +206,10 @@ function renderWindow() {
   } else {
     title = 'Evolucionar tropas';
     note = 'Evoluciona las tropas que viajan con Mara.';
-    for (const entry of evolveData) {
+    for (const entry of city.evolutions) {
       const count = state.army[entry.from] || 0;
       const blocked = evolveBlocked(entry);
-      const card = make('button', 'tv-option', `<strong>${entry.fromName} → ${entry.toName}</strong><span>${entry.desc}</span><em>${blocked || `${count} tropas · ${count * evolutionUnitCost(entry)} oro`}</em>`);
+      const card = make('button', 'tv-option', `<strong>${entry.fromName} → ${entry.toName}</strong><span>${entry.desc}</span><em>${blocked || `${count} tropas · ${count * city.evolutionCost(entry)} oro`}</em>`);
       card.type = 'button';
       card.dataset.status = blocked ? 'locked' : 'ready';
       card.prepend(unitSprite(entry.to));
@@ -206,26 +225,26 @@ function renderWindow() {
 // --- Vista de la ciudad ---
 function plotAction(city, base) {
   if (!city.built.has(base.id)) return () => inspectBuilding(base);
-  if (base.id === 'townHall') return () => openWindow('build');
+  if (base.id === city.hall) return () => openWindow('build');
   if (base.id === 'market') return openMarket;
   if (base.id === 'mageGuild') return openGuild;
   const chain = chainOf(city, base.id);
-  if (base.id === 'fort') return () => inspectBuilding(chain.find(item => !city.built.has(item.id)) || chain[chain.length - 1]);
+  if (base.id === city.fort) return () => inspectBuilding(chain.find(item => !city.built.has(item.id)) || chain[chain.length - 1]);
   const units = dwellingUnits(city, base.id);
   if (units.length === 1) return () => recruit(units[0].id);
   if (units.length) return () => openWindow('recruit', base.id);
-  if (base.id === 'training') return () => openWindow('evolve');
+  if (base.id === city.training) return () => openWindow('evolve');
   return () => inspectBuilding(chain.find(item => !city.built.has(item.id)) || chain[chain.length - 1]);
 }
 function plotHint(city, base) {
   if (!city.built.has(base.id)) return stateText[buildState(city, base)];
-  if (base.id === 'townHall') return `${castleIncome()} de oro al día`;
-  if (base.id === 'fort') return `Tropas semanales ×${Math.max(...chainOf(city, 'fort').filter(item => city.built.has(item.id)).map(item => item.effects.growthMultiplier))}`;
+  if (base.id === city.hall) return `${city.income()} de oro al día`;
+  if (base.id === city.fort) return `Tropas semanales ×${Math.max(...chainOf(city, city.fort).filter(item => city.built.has(item.id)).map(item => item.effects.growthMultiplier))}`;
   const units = dwellingUnits(city, base.id);
   if (base.id === 'market') return 'Comerciar';
   if (base.id === 'mageGuild') return 'Aprender hechizos';
-  if (units.length) return units.map(unit => `${state.recruitStock[unit.id] || 0} ${unit.name.toLowerCase()}`).join(' · ');
-  if (base.id === 'training') return 'Evolucionar tropas';
+  if (units.length) return units.map(unit => `${city.stock[unit.id] || 0} ${unit.name.toLowerCase().replace(' del clan', '')}`).join(' · ');
+  if (base.id === city.training) return 'Evolucionar tropas';
   return 'Ver';
 }
 function renderPlots() {
@@ -265,20 +284,21 @@ function showCard(anchor, html) {
 function showPlotCard(plot, city, current, pending) {
   const extra = !pending ? '' : `<p>${city.built.has(current.id) ? `Mejora: ${pending.name} · ` : ''}${costText(pending.cost)}<br>Requisitos: ${requirementText(city, pending)}<br><b>${stateText[buildState(city, pending)]}</b></p>`;
   showCard(plot, `<h3>${current.name}</h3><p>${current.desc}</p>${extra}<small>Clic derecho: ficha y mejora</small>`);
-  setCastleStatus(city.built.has(current.id) ? `${current.name}: pulsa para ${slotOf(city.catalog, current) === 'townHall' ? 'construir' : 'usarlo'}.` : `${current.name}: pulsa para ver su construcción.`);
+  setCastleStatus(city.built.has(current.id) ? `${current.name}: pulsa para ${slotOf(city.catalog, current) === city.hall ? 'construir' : 'usarlo'}.` : `${current.name}: pulsa para ver su construcción.`);
 }
 function hideCastleCard() { q('#tv-card').hidden = true; }
 function setCastleStatus(text) { q('#tv-status').textContent = text; }
 
 // --- Guarnición y ejército de Mara ---
-const armyOf = side => side === 'hero' ? state.army : state.garrisons.cantoalba;
+const armyOf = side => side === 'hero' ? state.army : cityData().garrison;
 const otherSide = side => side === 'hero' ? 'castle' : 'hero';
 // Mara debe conservar al menos una tropa.
 const movable = (side, kind) => Math.max(0, side === 'hero' ? Math.min(armyOf(side)[kind] || 0, totalArmy() - 1) : armyOf(side)[kind] || 0);
 
 function transfer(side, kind, count) {
-  if (!heroAtCastle() || !Number.isInteger(count) || count < 1 || count > movable(side, kind)) return;
+  if (!cityData().present() || !Number.isInteger(count) || count < 1 || count > movable(side, kind)) return;
   const from = armyOf(side), to = armyOf(otherSide(side));
+  if (!hasRoom(to, kind)) { setCastleStatus(`No caben más de ${ARMY_SLOTS} grupos.`); return; }
   from[kind] -= count;
   to[kind] = (to[kind] || 0) + count;
   renderCastle();
@@ -310,7 +330,7 @@ function clickSlot(side, kind, event) {
   hideCastleCard();
   if (selected && selected.side !== side) { moveSelected(castleUi.split || event.shiftKey); return; }
   if (!kind || (selected && selected.kind === kind)) castleUi.selected = null;
-  else if (!heroAtCastle()) setCastleStatus('Mara está fuera: tráela al castillo para mover tropas.');
+  else if (!cityData().present()) setCastleStatus('Mara está fuera: tráela al castillo para mover tropas.');
   else castleUi.selected = { side, kind };
   renderArmies();
 }
@@ -324,10 +344,10 @@ function unitSheet(side, kind) {
   });
 }
 function renderArmies() {
-  const present = heroAtCastle();
+  const present = cityData().present();
   const selected = castleUi.selected;
   for (const side of ['castle', 'hero']) {
-    const troops = humanFactionData.units.filter(unit => armyOf(side)[unit.id] > 0);
+    const troops = cityData().allUnits.filter(unit => armyOf(side)[unit.id] > 0);
     q(side === 'hero' ? '#tv-hero' : '#tv-garrison').replaceChildren(...Array.from({ length: ARMY_SLOTS }, (_, index) => {
       const unit = troops[index];
       const item = make('li'), slot = make('button', 'tv-slot');
@@ -362,7 +382,8 @@ function renderArmies() {
 
 function renderCastle() {
   const city = cityData();
-  q('#castle-income').textContent = `${castleIncome()} de oro al día`;
+  q('#castle-screen').dataset.castle = city.id === 'cantoalba' ? '' : 'clan';
+  q('#castle-income').textContent = `${city.income()} de oro al día`;
   q('#castle-build-status').textContent = city.builtToday ? 'Obra de hoy hecha' : '1 obra disponible hoy';
   if (castleUi.selected && !armyOf(castleUi.selected.side)[castleUi.selected.kind]) castleUi.selected = null;
   hideCastleCard();

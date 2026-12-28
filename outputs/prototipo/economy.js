@@ -48,7 +48,7 @@ const artIndexOf = item => {
 };
 function buildingArt(item) {
   const art = document.createElement('span');
-  const index = artIndexOf(item);
+  const index = item.artFile ? 0 : artIndexOf(item);
   art.className = 'building-art';
   art.dataset.level = item.upgradeOf ? '2' : '1';
   if (item.artFile) {
@@ -144,7 +144,7 @@ function quantityControls(max, label, update, destinationOptions, initial = 1) {
 function totalArmy() { return Object.values(state.army).reduce((sum, n) => sum + n, 0); }
 function renderArmyCount() {
   const el = document.querySelector('#castle-army-count');
-  if (el) el.textContent = `${totalArmy()} con Mara · ${Object.values(state.garrisons.cantoalba).reduce((sum, count) => sum + count, 0)} en el castillo`;
+  if (el) el.textContent = `${totalArmy()} con Mara · ${Object.values(state.garrisons).flatMap(Object.values).reduce((sum, count) => sum + count, 0)} en castillos`;
 
 }
 

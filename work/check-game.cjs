@@ -147,7 +147,7 @@ test('el capítulo II llega con la expedición, sus reclutas y la moral del clan
   assert.strictEqual(run("hostileEncounter(locations['6,7'])"), 'gate1');
   assert(run("pathTo(6, 7, Infinity) !== null && pathTo(17, 7, Infinity) === null"));
   run("state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory');");
-  assert(run("state.flags.gateTaken && atStronghold() && castleIncome() === 600 && state.clan.stock.clanRaiders === 20"));
+  assert(run("state.flags.gateTaken && atStronghold() && castleIncome() === 500 && clanCity('gate1').stock.clanRaiders === 20"));
   run("state.army.clanRaiders = 10; state.clan.recruitDay = state.day; startBattle('clanRoad1');");
   assert.strictEqual(run("CombatRules.moraleOf(state.battle, state.battle.units.find(u => u.kind === 'clanRaiders'))"), -1);
   run("endBattle('retreat'); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
@@ -172,11 +172,25 @@ test('Corrales y Forja abren el puente y traen dos incidentes más', ({ run }) =
   run("startBattle('forge');");
   assert.strictEqual(run("state.battle.gates['10,5']"), 4);
   run("endBattle('victory'); state.day += 1; maybeIncident(); resolveIncident('punish');");
-  assert.strictEqual(run("[state.clan.orders[3], state.clan.morale, strongholdIncome()].join()"), 'punish,2,1600');
+  assert.strictEqual(run("[state.clan.orders[3], state.clan.morale, strongholdIncome()].join()"), 'punish,2,1500');
   run("state.flags.clanRoad4 = true; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) state.revealed.add(key(x, y));");
   assert(run("pathTo(17, 7, Infinity) !== null"));
   run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); state.hero = { x: 12, y: 2 };");
-  assert(run("locations['16,7'].type === 'bridge' && state.clan.stock.clanRam === 1 && strongholdHere().id === 'forge'"));
+  assert(run("locations['16,7'].type === 'bridge' && clanCity('forge').stock.clanRam === 1 && strongholdHere().id === 'forge'"));
+});
+
+test('la ciudad orca construye, recluta, guarda guarnición y mejora tropas', ({ run }) => {
+  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); showScreen('map'); openStronghold();");
+  assert.strictEqual(run("[state.screen, cityData().id, cityData().income(), renderCastle()].join()"), 'castle,gate1,500,');
+  run("Object.assign(state.resources, { gold: 20000, wood: 50, stone: 50, essence: 10 }); construct('gate1', clanBuildings.find(b => b.id === 'clanLodge'));");
+  assert.strictEqual(run("cityData().income()"), 750);
+  run("state.day += 1; construct('gate1', clanBuildings.find(b => b.id === 'orcDrill'));");
+  run("state.army.clanRaiders = 4; evolve(clanEvolutions[0]); document.querySelector('#castle-detail-action').onclick({ detail: 1 });");
+  assert.strictEqual(run("[state.army.clanRaiders, state.army.clanDevastators].join()"), '0,4');
+  run("transfer('hero', 'clanDevastators', 3); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert.strictEqual(run("[cityData().id, state.garrisons.gate1.clanDevastators, cityData().built.has('clanLodge'), cityData().income()].join()"), 'gate1,3,true,750');
+  run("const before = cityData().stock.clanArchers; state.day = 7; state.asleep = true; endDay(); globalThis.grew = cityData().stock.clanArchers - before;");
+  assert.strictEqual(run("grew"), 9);
 });
 
 console.log(`${passed} pruebas del juego correctas`);
