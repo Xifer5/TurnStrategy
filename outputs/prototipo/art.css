@@ -1,0 +1,125 @@
+/* Atlas de terreno de aventura: tres columnas y dos filas. */
+.map-grid {
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 1px;
+}
+.map-grid .tile {
+  aspect-ratio: auto;
+  background-image: linear-gradient(#10191018, #10191024), url("art/terrain.webp");
+  background-size: 100% 100%, 300% 200%;
+  background-position: center, var(--terrain-x, 0%) var(--terrain-y, 0%);
+}
+.map-grid .tile::before { display: none; }
+.terrain-forest { --terrain-x: 50%; }
+.terrain-hill { --terrain-x: 100%; }
+.terrain-marsh { --terrain-y: 100%; }
+.terrain-water { --terrain-x: 50%; --terrain-y: 100%; }
+.terrain-road { --terrain-x: 100%; --terrain-y: 100%; }
+.map-grid .tile.visited { opacity: 1; }
+.map-grid .tile.reachable { box-shadow: inset 0 0 0 1px #f3d384b8; }
+.map-grid .tile.path-target { outline: 2px solid #ffe6a2; outline-offset: -2px; }
+.map-grid .tile:not(.place-tile) > .tile-symbol { visibility: hidden; }
+.map-grid .place-tile > .tile-symbol {
+  background: #121a16d9;
+  border: 1px solid #c6b181;
+  border-radius: 50%;
+  line-height: 1.35;
+  min-width: 1.35em;
+}
+.unit-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("art/units.webp") no-repeat 0 0 / 400% 400%;
+  filter: drop-shadow(0 2px 1px #0a100ee0);
+  pointer-events: none;
+}
+.hero-tile .unit-sprite { position: absolute; inset: 0; z-index: 2; }
+.portrait {
+  background: url("art/units.webp") no-repeat 0 0 / 400% 400%, #293b31;
+  color: transparent;
+}
+.recruit-portrait {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  background: radial-gradient(#4b5944, #253329);
+  border: 1px solid #546146;
+}
+
+.castle-page-head {
+  min-height: clamp(170px, 24vw, 290px);
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid #647052;
+  margin-top: 18px;
+  align-items: end;
+  background: linear-gradient(0deg, #101813f2, #10181315 80%), url("art/cantoalba.webp") center 52% / cover;
+  text-shadow: 0 2px 7px #000;
+}
+.castle-page-head .secondary-action { text-shadow: none; }
+.opening-modal {
+  max-height: 92vh;
+  overflow: auto;
+  background: linear-gradient(0deg, #19231c 46%, #121a17b8 85%), url("art/cantoalba.webp") center top / 100% auto no-repeat, #19231c;
+}
+
+.battle-board {
+  --hex-width: 62px;
+  --hex-height: 70px;
+  --hex-gap: 3px;
+  --field: url("art/ruta-norte.webp");
+  background: linear-gradient(#141c1670, #1117148c), var(--field) center / cover;
+  padding: 12px 10px 18px;
+}
+.battle-board[data-scenario="ruins"] { --field: url("art/ruinas.webp"); }
+.battle-board[data-scenario="fortress"] { --field: url("art/bastion-ceniza.webp"); }
+.battle-board .hex-row {
+  gap: var(--hex-gap);
+  height: var(--hex-height);
+  flex-shrink: 0;
+  margin-bottom: calc(var(--hex-height) / -4 + var(--hex-gap));
+}
+.battle-board .hex-row:last-child { margin-bottom: 0; }
+.battle-board .hex-row:nth-child(even) {
+  transform: translateX(calc((var(--hex-width) + var(--hex-gap)) / 2));
+}
+.battle-board .hex {
+  width: var(--hex-width);
+  height: var(--hex-height);
+  flex-basis: var(--hex-width);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #9fa78c44;
+  box-shadow: inset 0 0 12px #1e2a23b0;
+  outline: none;
+}
+.battle-board .hex.obstacle { background: #413633da; }
+.battle-board .hex.reachable { background: #aaa052b0; }
+.battle-board .hex.player-unit { background: #385746d9; }
+.battle-board .hex.enemy-unit { background: #70443cdb; }
+.battle-board .hex.selected-unit { background: #8e754c; }
+.battle-board .hex.attack-target { background: #ac5640; }
+.battle-board .hex.heal-target { background: #618651; }
+.battle-board .hex:focus-visible { background: #a5905e; }
+.hex .unit-sprite {
+  position: absolute;
+  inset: 7% 7% auto;
+  width: 86%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.stack-count {
+  position: absolute;
+  bottom: 12%;
+  right: 18%;
+  padding: 1px 4px;
+  border: 1px solid #c6b181;
+  border-radius: 3px;
+  background: #141915;
+  color: #f1e4bc;
+  font: 700 10px/1.2 system-ui, sans-serif;
+}
+.enemy-unit .stack-count { border-color: #e19c82; }
+@media (max-width: 760px) {
+  .battle-board { --hex-width: 47px; --hex-height: 54px; }
+  .castle-page-head { align-items: start; justify-content: end; }
+}

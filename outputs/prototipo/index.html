@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111715">
+  <title>Las Cenizas del Umbral — prototipo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="art.css">
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="castle.css">
+  <link rel="stylesheet" href="combat.css">
+  <link rel="stylesheet" href="map-art.css">
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main-content">
+      <header class="topbar">
+        <div class="campaign-mark"><span class="eyebrow">CAMPAÑA · LAS CENIZAS DEL UMBRAL</span><h1 id="screen-title">La ruta desaparecida</h1></div>
+        <div class="topbar-right">
+          <div class="save-controls"><button id="save-game" title="Guardar partida">Guardar</button><button id="load-game" title="Cargar última partida">Cargar</button><small id="save-status">Sin guardado</small></div>
+          <div class="day-chip"><span class="day-icon" aria-hidden="true">☼</span><div><small>DÍA DE CAMPAÑA</small><strong id="day-number">01</strong><small class="week-label" id="week-label">SEMANA 1 · DÍA 1</small></div></div>
+          <button class="end-day" id="end-day">Terminar día <span>→</span></button>
+        </div>
+      </header>
+
+      <section class="screen active" id="map-screen">
+        <div class="map-layout">
+          <div class="map-column">
+            <div class="map-toolbar">
+              <div><span class="eyebrow" id="map-region-label">FRONTERA NORTE</span><h2 id="map-region-title">Tierras de Cantoalba</h2></div>
+              <div class="movement"><span class="movement-glyph" aria-hidden="true">➤</span><div><small>MOVIMIENTO RESTANTE</small><strong><span id="movement-left">12</span> / 12</strong><span id="map-route-status" class="route-status" role="status" aria-live="polite">Selecciona un destino para ver su ruta.</span></div></div>
+            </div>
+            <nav class="map-camera-controls" aria-label="Vista del mapa"><button type="button" id="map-view-toggle" aria-pressed="false">Ver todo</button><button type="button" data-map-pan="left" aria-label="Ver oeste">←</button><button type="button" data-map-pan="up" aria-label="Ver norte">↑</button><button type="button" data-map-pan="down" aria-label="Ver sur">↓</button><button type="button" data-map-pan="right" aria-label="Ver este">→</button><button type="button" id="map-center-hero" aria-label="Centrar mapa en Mara">◎ Mara</button></nav>
+            <div class="map-frame">
+              <div class="map-grid" id="map-grid" role="grid" aria-label="Mapa de aventura"></div>
+            </div>
+            <div class="map-legend">
+              <span><i class="legend-dot hero-dot"></i>Héroe</span><span><i class="map-legend-marker owned" aria-hidden="true">⚑</i>Controlado</span><span><i class="map-legend-marker hostile" aria-hidden="true">⚔</i>Enemigos</span><span><i class="legend-dot fog-dot"></i>Sin explorar</span>
+            </div>
+          </div>
+
+          <aside class="side-panel" aria-label="Información del mapa">
+            <section class="map-overview" aria-labelledby="overview-title">
+              <div class="overview-copy"><h3 id="overview-title">Minimapa</h3><p id="exploration-progress"></p></div>
+              <button type="button" id="minimap" class="minimap" aria-label="Minimapa de 20 por 12. Pulsa para desplazar la vista; Enter para localizar a Mara" title="Pulsa una zona para desplazar la vista">
+                <span id="minimap-grid" aria-hidden="true"></span>
+              </button>
+            </section>
+            <div class="map-roster">
+              <button type="button" class="hero-selector" data-map-panel="hero-card" aria-controls="hero-card" aria-pressed="false">
+                <span class="roster-portrait" aria-hidden="true"></span><span>Mara</span>
+              </button>
+              <div id="owned-castles" class="owned-castles" aria-label="Castillos propios">
+                <button type="button" data-castle="cantoalba">Cantoalba</button>
+                <button type="button" data-castle="ceniza" hidden>Ceniza</button>
+              </div>
+            </div>
+            <div class="panel-switch" role="group" aria-label="Información del mapa">
+              <button type="button" data-map-panel="location-card" aria-controls="location-card" aria-pressed="true">Lugar</button>
+              <button type="button" data-map-panel="mission-card" aria-controls="mission-card" aria-pressed="false">Misión</button>
+            </div>
+            <section class="panel-card mission-card" id="mission-card" hidden>
+              <div class="panel-heading"><span class="eyebrow">MISIÓN PRINCIPAL</span><span class="chapter-tag">01</span></div>
+              <h3 id="mission-name">La ruta desaparecida</h3>
+              <p class="mission-copy" id="mission-copy">La caravana del norte dejó de enviar señales. Explora la ruta y averigua qué ocurrió.</p>
+              <div class="mission-next-step" aria-live="polite"><span class="eyebrow">SIGUIENTE PASO</span><p id="mission-next-copy">Encuentra el rastro de la caravana en el valle norte.</p><button type="button" id="mission-locate" aria-controls="location-card" hidden>Mostrar destino en el mapa</button></div>
+              <div class="objectives" aria-label="Objetivos de la misión">
+                <div class="objective" id="objective-caravan"><span class="objective-check"></span><span id="objective-caravan-text">Investiga el rastro de la caravana</span></div>
+                <div class="objective" id="objective-observatory"><span class="objective-check"></span><span id="objective-observatory-text">Encuentra la tablilla del observatorio</span></div>
+              </div>
+              <div class="optional-objective" id="optional-objective"><span>OPCIONAL</span><p>Rescata a los supervivientes de la caravana.</p></div>
+            </section>
+
+            <section class="panel-card hero-card" id="hero-card" hidden>
+              <div class="hero-card-head"><div class="portrait">✦</div><div><span class="eyebrow">HEROÍNA · EXPLORADORA</span><h3>Guardiana de Cantoalba</h3><span class="level-pill" id="hero-level">NIVEL 1</span></div></div>
+              <div class="hero-stats"><div><small>ATAQUE</small><strong id="hero-attack">2</strong></div><div><small>DEFENSA</small><strong id="hero-defense">2</strong></div><div><small>VIDA</small><strong id="hero-life">18 <i>/ 18</i></strong></div></div>
+              <div class="xp-track"><span id="xp-fill"></span></div><div class="xp-label"><span>EXPERIENCIA</span><strong id="hero-xp">0 / 100</strong></div>
+              <div class="hero-pools"><span>MAGIA <b id="hero-magic">6 / 6</b></span><span>ESTAMINA <b id="hero-stamina">5 / 5</b></span></div>
+              <div class="hero-footer"><span>Ejército</span><strong id="hero-army-count">12 unidades</strong><button class="text-action" id="equipment-info">Equipo</button><button class="text-action" id="magic-info">Magia</button><ul id="hero-army-stacks" aria-label="Tropas de Mara"></ul></div>
+            </section>
+
+            <section class="panel-card location-card" id="location-card">
+              <div class="location-heading"><div id="location-art" hidden></div><div><span id="location-type" class="eyebrow"></span><h3 id="location-name">Tierras desconocidas</h3></div></div>
+              <p id="location-description">Selecciona una casilla descubierta para inspeccionar el terreno.</p>
+              <details id="location-enemy-details" class="location-enemy-details" hidden>
+                <summary id="location-enemy-summary">Ver guarnición antes del combate</summary>
+                <ul id="location-enemy-roster"></ul>
+              </details>
+              <button class="primary-action" id="location-action" disabled>Sin acción disponible</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="screen" id="castle-screen">
+        <div class="castle-page-head"><div><span class="eyebrow" id="castle-build-status"></span><h2 id="castle-name">Bastión de Cantoalba</h2><p id="castle-income">100 de oro al día</p></div><button class="secondary-action back-to-map">Volver al mapa <span>→</span></button></div>
+        <div class="panel-switch" role="group" aria-label="Gestión del castillo">
+          <button type="button" data-castle-panel="castle-overview" aria-controls="castle-overview" aria-pressed="true">Ciudad</button>
+          <button type="button" data-castle-panel="castle-buildings" aria-controls="castle-buildings" aria-pressed="false">Construir</button>
+          <button type="button" data-castle-panel="castle-recruit" aria-controls="castle-recruit" aria-pressed="false">Reclutar</button>
+          <button type="button" data-castle-panel="castle-garrison" aria-controls="castle-garrison" aria-pressed="false">Ejército</button>
+          <button type="button" data-castle-panel="castle-evolve" aria-controls="castle-evolve" aria-pressed="false">Evolucionar</button>
+        </div>
+        <div class="castle-ledger" aria-label="Resumen de tropas"><div><span>Por reclutar</span><strong id="castle-stock-total">0</strong><small>Reserva de la ciudad</small></div><button type="button" data-army-overview="garrison"><span>Se quedan en el castillo</span><strong id="castle-garrison-total">0</strong><small>Guarnición</small></button><button type="button" data-army-overview="hero"><span>Viajan con Mara</span><strong id="castle-hero-total">12</strong><small id="castle-hero-presence">Heroína presente</small></button></div>
+        <p class="castle-flow-hint" id="castle-flow-hint" role="status" aria-live="polite"></p>
+        <div class="castle-columns">
+          <section class="castle-section castle-overview" id="castle-overview" aria-label="Panorama de la ciudad">
+            <div class="city-toolbar"><div><span class="eyebrow" id="city-growth">Puesto fronterizo</span><progress id="city-growth-meter" max="14" value="2" aria-label="Desarrollo de la ciudad"></progress><h3 id="city-progress">Edificios y mejoras</h3></div><button type="button" id="city-open-works" class="secondary-action">Construir →</button></div>
+            <div class="city-layout"><div class="city-skyline" id="city-skyline" aria-label="Edificios de la ciudad"></div><aside id="city-building-detail" class="city-building-detail" aria-label="Edificio seleccionado"></aside></div>
+          </section>
+          <section class="castle-section" id="castle-buildings" aria-label="Edificios" hidden><div class="section-title"><h3>Sala de construcción</h3><span id="building-count">2 construidos</span></div><div class="building-list" id="building-list"></div></section>
+          <section class="castle-section" id="castle-recruit" aria-label="Reclutamiento" hidden><div class="section-title"><h3>Reclutar tropas</h3><span>Elige cantidad y destino</span></div><div class="recruit-list" id="recruit-list"></div></section>
+          <section class="castle-section" id="castle-garrison" aria-label="Guarnición" hidden><div class="section-title"><h3>Repartir ejército</h3><span id="garrison-help"></span></div><div id="garrison-list"></div></section>
+          <section class="castle-section" id="castle-evolve" aria-label="Evolución" hidden><div class="section-title"><h3>Evolución</h3><span>Requiere Patio de armas</span></div><div class="evolve-list" id="evolve-list"></div></section>
+        </div>
+        <div class="castle-bottom">
+          <div class="castle-army"><span>Ejército de Mara</span><strong id="castle-army-count">12 unidades</strong></div>
+          <nav class="castle-pages" aria-label="Páginas del castillo" hidden><button type="button" id="castle-prev" aria-label="Página anterior">‹</button><span id="castle-page" aria-live="polite"></span><button type="button" id="castle-next" aria-label="Página siguiente">›</button></nav>
+        </div>
+      </section>
+
+      <section class="screen" id="battle-screen">
+        <div class="battle-topline"><div><span class="eyebrow" id="battle-label">ENCUENTRO · RUTA NORTE</span><h2 id="battle-title">Emboscada de saqueadores</h2></div><div class="round-chip">RONDA <strong id="round-number">1</strong></div></div>
+        <div class="battle-layout">
+          <div class="battle-board-panel">
+            <div class="active-turn"><div id="active-portrait" aria-hidden="true"></div><div><h3 id="active-name" aria-live="polite">Preparando combate</h3><p id="active-hint" aria-live="polite">El orden depende de la iniciativa.</p></div></div>
+            <div class="battle-side-labels"><span>Rivales <strong id="enemy-count">0</strong></span><span>Aliados <strong id="player-count">0</strong></span><span><strong id="battle-size">8 × 6</strong></span></div>
+            <div class="battle-board" id="battle-board" aria-label="Campo de batalla hexagonal" aria-describedby="active-hint"></div>
+            <div class="tactical-key" aria-label="Leyenda del tablero"><span><b class="key-turn">◆</b> Turno</span><span><b class="key-move">●</b> Mover</span><span><b class="key-attack">⊕</b> Atacar</span><span><b class="key-spell">✧</b> Hechizo</span></div>
+            <div id="battle-effects" aria-hidden="true"></div>
+          </div>
+          <aside class="battle-command-panel">
+            <div class="battle-actions">
+              <div class="spell-controls" id="spell-controls" hidden>
+                <p id="spell-magic"></p>
+                <div class="spell-buttons"><button id="cast-spark" class="battle-action" aria-pressed="false"></button><button id="cast-heal" class="battle-action" aria-pressed="false"></button></div>
+              </div>
+              <div class="turn-buttons"><button id="cancel-spell" class="battle-action secondary-battle-action" hidden>Cancelar hechizo</button><button id="end-activation" class="battle-action secondary-battle-action">Terminar acción</button><button id="retreat-battle" class="retreat-action" aria-label="Retirarse: volver a la última casilla segura, conservar tropas supervivientes y perder las bajas" title="Regresa a la última casilla segura, conserva tropas supervivientes, pierde bajas y deja al enemigo activo.">Retirarse</button></div>
+            </div>
+            <p id="target-preview" class="target-preview" role="status" aria-live="polite"></p>
+            <details class="initiative-box"><summary>Orden de iniciativa</summary><div id="initiative-list" class="initiative-list"></div></details>
+            <details class="battle-history"><summary>Últimas acciones</summary><div class="battle-log" id="battle-log" aria-live="polite"></div></details>
+            <div class="battle-result" id="battle-result" hidden></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="resource-bar" aria-label="Recursos">
+        <div class="resource"><span class="resource-icon gold" aria-hidden="true">◈</span><span>Oro</span><strong id="gold">700</strong></div>
+        <div class="resource"><span class="resource-icon wood" aria-hidden="true">♧</span><span>Madera</span><strong id="wood">8</strong></div>
+        <div class="resource"><span class="resource-icon stone" aria-hidden="true">◆</span><span>Piedra</span><strong id="stone">6</strong></div>
+        <div class="resource"><span class="resource-icon essence" aria-hidden="true">✧</span><span>Esencia</span><strong id="essence">1</strong></div>
+        <div class="resource-note"></div>
+      </section>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+  <div id="enemy-preview" class="enemy-preview" role="tooltip" hidden></div>
+  <dialog id="castle-detail" aria-labelledby="castle-detail-title">
+    <div class="castle-detail-head"><h2 id="castle-detail-title"></h2><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form></div>
+    <div id="castle-detail-art"></div>
+    <p id="castle-detail-description"></p>
+    <dl id="castle-detail-facts"></dl>
+    <div id="castle-detail-controls"></div>
+    <p id="castle-detail-reason" role="status" aria-live="polite"></p>
+    <button type="button" id="castle-detail-action" class="primary-action"></button>
+  </dialog>
+  <div class="modal-backdrop" id="level-up-modal" hidden>
+    <section class="level-modal" role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
+      <span class="eyebrow">PROGRESIÓN DEL HÉROE</span><h2 id="level-modal-title">¡Nuevo nivel!</h2>
+      <p>Elige una mejora permanente para la Guardiana de Cantoalba.</p>
+      <div class="level-options"><button data-upgrade="attack"><strong>+1 Ataque</strong><small>Refuerza el daño de las tropas bajo tu mando.</small></button><button data-upgrade="defense"><strong>+1 Defensa</strong><small>Reduce el daño que recibe tu ejército.</small></button><button data-upgrade="elemental"><strong>+1 Maestría elemental</strong><small>Mejora el efecto de Chispa arcana.</small></button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="equipment-modal" hidden>
+    <section class="equipment-modal" role="dialog" aria-modal="true" aria-labelledby="equipment-title">
+      <div class="equipment-heading"><div><span class="eyebrow">HÉROE · EQUIPO</span><h2 id="equipment-title">Vestimenta y artefactos</h2></div><button id="close-equipment" class="close-modal" aria-label="Cerrar">×</button></div>
+      <p>Los objetos equipados modifican las estadísticas del héroe y del ejército.</p>
+      <div class="equipment-slots" id="equipment-slots"></div>
+      <div class="inventory-note" id="inventory-note">Aún no has encontrado objetos.</div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="magic-modal" hidden>
+    <section class="magic-modal" role="dialog" aria-modal="true" aria-labelledby="magic-title">
+      <div class="equipment-heading"><div><span class="eyebrow">HÉROE · ESTUDIO</span><h2 id="magic-title">Escuelas de magia</h2></div><button id="close-magic" class="close-modal" aria-label="Cerrar">×</button></div>
+      <p>Los grados de maestría mejoran el efecto de los hechizos. Se pueden ganar al subir de nivel o estudiando en lugares mágicos.</p>
+      <div id="magic-schools" class="magic-schools"></div>
+      <div class="inventory-note">Magia disponible: <strong id="magic-points">6 / 6</strong>. Se recupera parcialmente al terminar el día.</div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="story-modal" hidden>
+    <section class="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <span class="eyebrow">CAPÍTULO I · CIERRE</span><h2 id="story-title">La tablilla del observatorio</h2>
+      <div class="story-divider">✦</div>
+      <p id="story-text"></p>
+      <div class="chapter-unlock"><small id="chapter-unlock-label">CAPÍTULO II DESBLOQUEADO</small><strong id="chapter-unlock-title">Las ruinas bajo la montaña</strong></div>
+      <button id="close-story" class="story-continue">Continuar campaña <span>→</span></button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="opening-modal" hidden>
+    <section class="opening-modal" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+      <div class="opening-sigil">✦</div><span class="eyebrow">CAMPAÑA · FANTASÍA MEDIEVAL</span>
+      <h2 id="opening-title">Las Cenizas<br>del Umbral</h2>
+      <p class="opening-subtitle">La ruta desaparecida</p>
+      <div class="opening-rule"></div>
+      <p class="opening-copy">Durante tres noches, las señales del norte no han respondido. Mara Vey, guardiana recién nombrada de Cantoalba, recibe una orden sencilla: encontrar la caravana perdida antes de que el paso quede aislado.</p>
+      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button></div>
+      <small id="opening-save-hint">Explora, fortalece el bastión y descubre qué está despertando bajo la montaña.</small>
+    </section>
+  </div>
+  <script src="faction-data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

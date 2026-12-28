@@ -1,0 +1,183 @@
+.battle-board-panel {
+  position: relative;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 4px;
+}
+.battle-board-panel .active-turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 3px 6px;
+  background: #253328;
+  border-radius: 10px;
+}
+#active-portrait {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  background: #3e4934;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+}
+.battle-board-panel .active-turn h3 { margin: 0; font-size: 16px; }
+.battle-board-panel .active-turn p { font-size: 13px; margin: 2px 0 0; }
+.battle-side-labels { margin: 0; padding-inline: 4px; }
+.tactical-key {
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 1.4vw, 20px);
+  padding: 3px 0 0;
+  color: var(--on-surface-variant);
+  font-size: 12px;
+}
+.tactical-key b { padding-right: 2px; }
+.key-turn { color: #ffe098; }
+.key-move { color: #9de6c0; }
+.key-attack { color: #ffad9e; }
+.key-spell { color: #e8c5ff; }
+
+.battle-board .hex { cursor: default; }
+.battle-board .hex.reachable { background: #357358d9; cursor: pointer; }
+.battle-board .hex.attack-target { background: #a14f46; cursor: crosshair; }
+.battle-board .hex.spell-target { background: #765090; cursor: crosshair; }
+.battle-board .hex.active-unit { background: #9c793d; filter: brightness(1.12); }
+.battle-board .hex.out-of-range .unit-sprite { opacity: .7; }
+.battle-board .hex:focus-visible {
+  background-color: #a49059;
+  box-shadow: inset 0 0 0 4px #fff4d2;
+}
+.tactical-marker {
+  position: absolute;
+  z-index: 4;
+  color: #fff;
+  line-height: 1;
+  font-size: clamp(10px, 1.3vw, 17px);
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  pointer-events: none;
+}
+.reachable .tactical-marker { color: #bbffdb; }
+.attack-target .tactical-marker, .spell-target .tactical-marker, .active-unit .tactical-marker {
+  inset: 19% auto auto 13%;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: #101716ed;
+}
+.active-unit .tactical-marker { color: #ffe098; }
+.attack-target .tactical-marker { color: #ffb6aa; }
+.spell-target .tactical-marker { color: #edc9ff; }
+
+.battle-actions { gap: 8px; }
+.spell-controls p { margin: 0 0 4px; color: var(--on-surface-variant); }
+.spell-buttons, .turn-buttons { display: grid; gap: 4px; }
+.spell-buttons .battle-action:disabled { display: block; opacity: .6; }
+.spell-buttons button[aria-pressed="true"] {
+  background: #534065;
+  border-color: #dab3f3;
+  color: #fff1ff;
+}
+.turn-buttons { grid-template-columns: minmax(0, 1fr) auto; }
+.turn-buttons .retreat-action { text-align: center; }
+.target-preview { min-height: 2.6em; color: var(--on-surface-variant); margin: 0; font-size: 13px; }
+.battle-history { border: 1px solid #435243; border-radius: 8px; padding: 0 8px; }
+.battle-history summary { min-height: 48px; align-content: center; cursor: pointer; }
+.battle-history .battle-log { padding-bottom: 8px; }
+.battle-command-panel:has(.battle-result:not([hidden])) > :not(.battle-result) { display: none; }
+#battle-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.combat-effect {
+  --effect-color: #ffc092;
+  --flight: 0ms;
+  --strike-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: absolute;
+  inset: 0;
+}
+.combat-effect--ranged { --flight: 125ms; --effect-color: #ffe3a1; }
+.combat-effect--spark { --flight: 150ms; --effect-color: #e5b5ff; }
+.combat-effect--heal { --effect-color: #a9f1b7; }
+.combat-impact {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.combat-impact-mark {
+  display: grid;
+  place-items: center;
+  width: var(--effect-size);
+  aspect-ratio: 1;
+  border: 2px solid var(--effect-color);
+  border-radius: 50%;
+  background: #231812b0;
+  color: var(--effect-color);
+  font-size: clamp(14px, 2vw, 25px);
+  animation: battle-impact 160ms var(--strike-ease) calc(var(--effect-delay) + var(--flight)) both;
+}
+.combat-impact-value {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--effect-color);
+  border-radius: 5px;
+  background: #171815;
+  color: var(--effect-color);
+  font-size: clamp(13px, 1.6vw, 19px);
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  animation: battle-amount 250ms var(--strike-ease) calc(var(--effect-delay) + var(--flight)) both;
+}
+.combat-trail {
+  position: absolute;
+  width: 18px;
+  height: 4px;
+  background: var(--effect-color);
+  border-radius: 8px;
+  box-shadow: 0 0 8px var(--effect-color);
+  animation: battle-travel var(--flight) linear var(--effect-delay) both;
+}
+.combat-effect--spark .combat-trail { width: 12px; height: 7px; }
+@keyframes battle-travel {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--travel-angle)); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--travel-x) - 50%), calc(var(--travel-y) - 50%)) rotate(var(--travel-angle)); }
+}
+@keyframes battle-impact {
+  0% { opacity: 0; transform: scale(.93); }
+  14% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+@keyframes battle-amount {
+  from { opacity: 0; transform: translate(-50%, -8%); }
+  to { opacity: 1; transform: translate(-50%, -60%); }
+}
+@keyframes battle-still {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combat-effect { --flight: 0ms; }
+  .combat-trail { display: none; }
+  .combat-impact-mark, .combat-impact-value {
+    animation: battle-still 125ms var(--strike-ease) var(--effect-delay) both;
+  }
+  .combat-impact-value { transform: translate(-50%, -60%); }
+}
+@media (max-width: 599px) {
+  .battle-command-panel { max-height: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .battle-actions { grid-column: 1 / -1; display: grid; }
+  .spell-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spell-buttons button { padding-inline: 5px; }
+  .spell-buttons button small { font-size: 11px; }
+  .initiative-box, .battle-history { grid-column: auto; min-width: 0; }
+  .initiative-box summary, .battle-history summary { min-height: 48px; font-size: 12px; }
+  .initiative-box .initiative-list, .battle-history .battle-log { max-height: 64px; overflow: auto; }
+  .target-preview { display: block; min-height: 0; padding: 3px 2px; font-size: 12px; line-height: 1.3; }
+  .stack-count { font-size: 8px; bottom: 9%; right: 11%; padding: 0px 2px; }
+}
