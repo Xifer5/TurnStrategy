@@ -181,7 +181,7 @@ function reasons(unit) {
   return [
     mine && battle.hero.attack ? `Ataque: ${unit.attack} de la tropa + ${battle.hero.attack} de Mara.` : '',
     mine && battle.hero.defense ? `Defensa: ${unit.defense} de la tropa + ${battle.hero.defense} de Mara${unit.defending ? ', más la postura defensiva' : ''}.` : '',
-    mine && unit.morale != null ? `Moral ${unit.morale}: tropa del clan que aún no te obedece.${unit.morale < 0 ? ' Puede perder su turno (1 de 12).' : ''}`
+    mine && unit.morale != null ? `Moral ${unit.morale}: tropa del clan.${unit.morale < 0 ? ' Aún no te obedece: puede perder su turno (1 de 12).' : unit.morale > 0 ? ` Puede actuar dos veces en una ronda (${unit.morale} de 24).` : ' Obedece.'}`
       : morale ? `Moral ${signed(morale)}: ${[state.flags.bastionReady && 'Cantoalba reparada', skillRank('leadership') && 'Liderazgo'].filter(Boolean).join(' y ')}. Puede actuar dos veces en una ronda (${morale} de 24).`
       : `Moral 0: sin turnos extra.${mine ? ' Sube al reparar Cantoalba.' : ''}`,
     luck ? `Suerte ${signed(luck)}: ${[state.flags.villageHelped && 'gratitud de la Aldea del Vado', skillRank('luck') && 'Fortuna'].filter(Boolean).join(' y ')}. Puede hacer el doble de daño (${luck} de 24).`
@@ -679,6 +679,8 @@ function renderBattle() {
     towerOne: ['ASEDIO · PRIMERA TORRE', 'Torre de la entrada'],
     towerTwo: ['ASEDIO · SEGUNDA TORRE', 'Torre de la salida'],
     gate1: ['ASEDIO · PRIMER CASTILLO', 'Puerta de Adentro'],
+    corrals: ['ASALTO · SEGUNDO CASTILLO', 'Los Corrales'],
+    forge: ['ASEDIO · LA FORJA', 'La Forja'],
     clanRoad1: ['ENCUENTRO · PASO DEL SUR', 'Cobradores del paso'],
     clanRoad2: ['ENCUENTRO · CAZADORES', 'Cazadores sin clan'],
     clanRoad3: ['ENCUENTRO · SUBIDA A LA FORJA', 'Centinelas de la Forja'],

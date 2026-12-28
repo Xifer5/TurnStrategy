@@ -115,9 +115,9 @@ function endBattle(result) {
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
     state.resources.essence += reward.essence || 0;
-    gainExperience(b.scenario.startsWith('tower') || b.scenario === 'gate1' ? 200 : 120);
+    gainExperience(b.scenario.startsWith('tower') || STRONGHOLDS.some(castle => castle.id === b.scenario) ? 200 : 120);
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
-    if (b.scenario === 'gate1') takeStronghold();
+    if (STRONGHOLDS.some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     const home = result === 'retreat' ? b.returnPosition : homeBase();

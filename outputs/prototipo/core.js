@@ -10,7 +10,7 @@ function chapterFlags() {
   return {
     bastionReady: false, armyReady: false, villageAsked: false, villageHelped: false, trailFound: false,
     banditsDefeated: false, goldGuardDefeated: false, crystalGuardDefeated: false, orcScoutsDefeated: false,
-    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
+    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, corralsTaken: false, forgeTaken: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
   };
 }
 function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
@@ -182,12 +182,12 @@ const unitSpriteOrder = [
 ];
 
 function unitSprite(kind) {
-  const index = Math.max(0, unitSpriteOrder.indexOf(kind));
+  const index = Math.max(0, unitSpriteOrder.indexOf(kind === 'clanRam' ? 'trebuchets' : kind));
   const sprite = document.createElement('span');
   sprite.className = 'unit-sprite';
   sprite.style.backgroundPosition = `${(index % 4) * 100 / 3}% ${Math.floor(index / 4) * 100 / 3}%`;
   // Las tropas orcas tienen su propia lámina.
-  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher' }[kind] || kind);
+  const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher', clanBoars: 'orcBoar', clanBreakers: 'orcBreaker' }[kind] || kind);
   if (orc >= 0) Object.assign(sprite.style, { backgroundImage: 'url("art/orcos.webp")', backgroundSize: '400% 100%', backgroundPosition: `${orc * 100 / 3}% 0` });
   sprite.setAttribute('aria-hidden', 'true');
   return sprite;

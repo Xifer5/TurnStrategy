@@ -10,6 +10,7 @@ const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
   stronghold: { atlas: 8, label: 'Castillo de clan' },
   closed: { atlas: 7, label: 'Aún cerrado' },
+  bridge: { atlas: 7, label: 'Puente' },
   stone: { atlas: 1, label: 'Cantera' },
   wood: { atlas: 2, label: 'Aserradero' },
   gold: { atlas: 1, label: 'Mina de oro' },
@@ -97,6 +98,7 @@ function centerMapAt(x, y) {
   mapCamera.y = Math.max(0, Math.min(H - size.height, y - Math.floor(size.height / 2)));
 }
 function renderMap() {
+  syncBridge();
   hideEnemyPreview();
   document.querySelector('#map-region-label').textContent = state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
   document.querySelector('#map-region-title').textContent = state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
@@ -180,10 +182,7 @@ function renderMap() {
   const weekNumber = Math.floor((state.day - 1) / 7) + 1;
   const dayOfWeek = (state.day - 1) % 7 + 1;
   document.querySelector('#week-label').textContent = `SEMANA ${weekNumber} · DÍA ${dayOfWeek}`;
-  // En el capítulo II Cantoalba queda atrás: la lista muestra el castillo del clan, si ya es tuyo.
-  const castle = document.querySelector('[data-castle]');
-  castle.hidden = state.chapter === 2 && !state.flags.gateTaken;
-  castle.querySelector('.roster-name').textContent = state.chapter === 2 ? 'Puerta' : 'Cantoalba';
+  renderCastleRoster();
   renderResources();
   renderLocation();
   renderObjectives();
@@ -467,6 +466,7 @@ function renderLocation() {
     action.textContent = {
       study: 'Santuario estudiado', artifact: 'Atalaya explorada', orcCamp: 'Avanzada derrotada', tower: 'Torre tomada',
       closed: 'Todavía no disponible',
+      bridge: 'El puente está abierto',
       village: state.flags.villageHelped ? 'La cantera vuelve a trabajar' : 'La aldea espera noticias de la cantera',
       trail: 'Rastro confirmado: sigue al este', frontier: state.flags.chapterComplete ? 'El paso está abierto' : 'Toma las dos torres'
     }[loc.type] || 'Ya explorado';
@@ -576,7 +576,7 @@ function showScreen(screen) {
 
 let lastCityWork = null;
 function castleIncome() {
-  if (state.chapter === 2) return state.flags.gateTaken ? STRONGHOLD_INCOME : 0;
+  if (state.chapter === 2) return strongholdIncome();
   return Math.max(...contentData.factions.human.buildings.filter(item => state.buildings.has(item.id)).map(item => item.effects?.income || 0), 0);
 }
 function openCastle() {
@@ -589,11 +589,7 @@ function openCastle() {
   if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }
 document.querySelectorAll('[data-castle]').forEach(button => {
-  button.addEventListener('click', () => {
-    if (state.chapter !== 2) return openCastle();
-    if (atStronghold()) return openStronghold();
-    focusMissionTarget('6,7');
-  });
+  button.addEventListener('click', openCastle);
 });
 
 function locateHero() {

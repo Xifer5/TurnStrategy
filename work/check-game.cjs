@@ -161,4 +161,22 @@ test('perder antes del primer castillo no deja la partida sin salida', ({ run })
   assert.strictEqual(run("[state.hero.x, state.hero.y, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '1,7,24,16,8');
 });
 
+test('Corrales y Forja abren el puente y traen dos incidentes más', ({ run }) => {
+  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.clan.recruitDay = state.day; state.day += 1; maybeIncident(); resolveIncident('look');");
+  assert(run("pathTo(17, 7, Infinity) === null && dueIncident() === 0"));
+  run("startBattle('corrals'); endBattle('victory'); state.day += 1; maybeIncident();");
+  run("state.resources.gold = 1000; resolveIncident('settle');");
+  assert.strictEqual(run("[state.clan.orders[2], state.resources.gold, state.move, state.clan.morale].join()"), 'settle,700,0,0');
+  run("state.day += 3; maybeIncident();");
+  assert.strictEqual(run("state.clan.morale"), 1);
+  run("startBattle('forge');");
+  assert.strictEqual(run("state.battle.gates['10,5']"), 4);
+  run("endBattle('victory'); state.day += 1; maybeIncident(); resolveIncident('punish');");
+  assert.strictEqual(run("[state.clan.orders[3], state.clan.morale, strongholdIncome()].join()"), 'punish,2,1600');
+  run("state.flags.clanRoad4 = true; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) state.revealed.add(key(x, y));");
+  assert(run("pathTo(17, 7, Infinity) !== null"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); state.hero = { x: 12, y: 2 };");
+  assert(run("locations['16,7'].type === 'bridge' && state.clan.stock.clanRam === 1 && strongholdHere().id === 'forge'"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

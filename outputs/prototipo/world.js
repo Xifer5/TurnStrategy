@@ -105,7 +105,7 @@ function endDay() {
   if (state.battle && !state.battle.result) return;
   if (!state.asleep && canStillMove() && !window.confirm(`A Mara le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${state.chapter === 2 ? 'Puerta de Adentro' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter === 2 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
@@ -118,10 +118,7 @@ function endDay() {
   if (newWeek) {
     const before = { ...state.recruitStock };
     if (state.chapter === 1) replenishRecruitStock();
-    else if (state.flags.gateTaken) {
-      for (const unit of clanUnits) state.clan.stock[unit.id] += CLAN_GROWTH[unit.id];
-      events.lines.push('Los clanes envían nuevos reclutas a la Puerta de Adentro.');
-    }
+    else if (growClanStock()) events.lines.push('Los clanes envían nuevos reclutas a tus castillos.');
     const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
       .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
     if (state.chapter === 1) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);

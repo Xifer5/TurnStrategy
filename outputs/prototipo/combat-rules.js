@@ -9,6 +9,8 @@
     // Torres: muralla vertical con una puerta; la segunda la tiene más estrecha.
     towerOne: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 8 },
     gate1: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 6 },
+    corrals: { cols: 15, rows: 11, obstacles: ['7,1', '7,9', '8,5'] },
+    forge: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,6', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5'], gateHp: 4, turret: 14 },
     clanRoad1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
     clanRoad2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
@@ -253,7 +255,7 @@
       hero: { ...hero }, round: 1, activeId: null, spellUsed: false, result: null, auto: false,
       returnPosition: { ...returnPosition }, log: [], phase: 'setup'
     };
-    if (config.gates) battle.gates = Object.fromEntries(config.gates.map(k => [k, GATE_HP]));
+    if (config.gates) battle.gates = Object.fromEntries(config.gates.map(k => [k, config.gateHp || GATE_HP]));
     checkResult(battle);
     return battle;
   }
@@ -385,7 +387,7 @@
         const cell = action.from && reachable(battle, unit).get(key(action.from.x, action.from.y));
         if (!cell || distance(cell, gate) !== 1) return null;
         moveTo(cell);
-        hitGate(battle, k, 1, unit.name, events);
+        hitGate(battle, k, has(unit, 'breaker') ? GATE_HP : 1, unit.name, events);
       }
     } else if (action.type === 'defend') {
       unit.defending = true;

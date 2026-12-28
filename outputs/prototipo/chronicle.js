@@ -63,7 +63,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'los Corrales y la Forja (próxima entrega).')
+    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'la Fortaleza del Consejo (próxima entrega).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -86,7 +86,12 @@ function chronicleChapterTwo() {
   const steps = [
     [true, 'La expedición cruza', 'Sin refuerzos humanos, con quienes sobrevivieron.', 'clanArrival'],
     [state.flags.gateTaken, 'Cae la Puerta de Adentro', 'El primer castillo de los clanes. Dentro dicen haber visto pasar carros cerrados.', 'gate1'],
-    [state.clan?.incident, 'La primera orden', state.clan?.incident === 'stay' ? 'Mara se quedó hasta el final, y lo que sintió la asusta.' : 'Mara apartó la mirada, pero sabe lo que sintió.']
+    [state.clan?.incident, 'La primera orden', state.clan?.incident === 'stay' ? 'Mara se quedó hasta el final, y lo que sintió la asusta.' : 'Mara apartó la mirada, pero sabe lo que sintió.'],
+    [state.clan?.orders?.[2], 'El desafío', state.clan?.orders?.[2] === 'punish' ? 'Mara respondió con un castigo delante de todos.' : 'Mara lo resolvió sin castigar.'],
+    [state.clan?.orders?.[3], 'Dos clanes', state.clan?.orders?.[3] === 'punish' ? 'Mara zanjó la pelea castigando.' : 'Mara zanjó la pelea sin castigar.'],
+    [state.flags.corralsTaken, 'Caen los Corrales', 'Alguien compró aquí monturas para un viaje muy largo.', 'corrals'],
+    [state.flags.forgeTaken, 'Cae la Forja', 'Allí se forjaron grilletes finos, para manos élficas.', 'forge'],
+    [state.flags.corralsTaken && state.flags.forgeTaken, 'Se abre el puente', 'El Consejo de los clanes ya no puede ignorarla.', 'bridgeOpen']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = document.createElement('li'), title = document.createElement('b'), copy = document.createElement('p');
