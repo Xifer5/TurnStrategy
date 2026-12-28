@@ -37,3 +37,7 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .map-roster .hero-selector .roster-info { justify-items: center; text-align: center; }
 #scene-lines p { line-height: 1.5; margin: 10px 0; }
 #scene-lines b { display: block; color: #f0d99c; font-size: 13px; }
+@media (max-width: 599px) {
+  .day-chip > div > small:first-child { display: none; }
+  .save-controls button { min-width: 0; padding-inline: 8px; }
+}

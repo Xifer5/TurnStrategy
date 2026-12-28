@@ -176,3 +176,4 @@
 .bf-hex.gate.damaged::before { content: "▨"; }
 .bf-hex.rubble::before { content: "⁂"; color: #b7a488; }
 #battle-split { min-height: 40px; margin-right: 8px; }
+#bf-setup #battle-split { border: 1px solid #8a7444; border-radius: 8px; padding: 6px 14px; background: #26332a; color: #f0e6c8; font: inherit; font-weight: 600; }

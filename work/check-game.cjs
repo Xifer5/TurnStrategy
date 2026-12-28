@@ -1,0 +1,137 @@
+// Carga el juego entero sobre un DOM de mentira y comprueba guardado, economía,
+// incursiones, gremio, asedio y el paso por las pantallas.
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const root = path.join(__dirname, '../outputs/prototipo');
+
+function element() {
+  const target = {
+    dataset: {}, style: { setProperty() {} }, children: [], hidden: false, disabled: false, open: false,
+    textContent: '', innerHTML: '', value: '', clientWidth: 600, clientHeight: 400, offsetWidth: 100, offsetHeight: 80,
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    append(...nodes) { this.children.push(...nodes); }, prepend() {}, replaceChildren(...nodes) { this.children = nodes; },
+    querySelector: () => element(), querySelectorAll: () => [], closest: () => null, matches: () => false,
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 }),
+    animate: () => ({ finished: Promise.resolve() }), showModal() { this.open = true; }, close() { this.open = false; }
+  };
+  return new Proxy(target, { get: (object, key) => key in object ? object[key] : (key === 'firstChild' || key === 'lastChild') ? element() : () => undefined });
+}
+function load() {
+  const nodes = new Map(), store = new Map();
+  const node = selector => nodes.get(selector) || nodes.set(selector, element()).get(selector);
+  const context = vm.createContext({
+    console, Math, JSON, Date, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    innerWidth: 1280, innerHeight: 800,
+    localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    ResizeObserver: class { observe() {} },
+    document: { querySelector: node, getElementById: id => node(`#${id}`), querySelectorAll: () => [], createElement: element,
+      createElementNS: element, createTextNode: element, createDocumentFragment: element, addEventListener() {}, body: element(), activeElement: null }
+  });
+  context.window = context;
+  context.confirm = () => true;
+  context.addEventListener = () => {};
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const [, src] of html.matchAll(/<script src="([^"]+)"/g)) {
+    vm.runInContext(fs.readFileSync(path.join(root, src), 'utf8'), context, { filename: src });
+  }
+  const run = code => vm.runInContext(code, context);
+  run('Object.assign(state, createInitialState()); state.campaignStarted = true; revealAround(2, 4);');
+  return { run, node, store };
+}
+
+let passed = 0;
+function test(name, body) {
+  body(load());
+  passed++;
+  console.log(`ok ${name}`);
+}
+
+test('guardar y cargar conserva la partida', ({ run }) => {
+  run(`state.day = 9; state.resources.gold = 1234; state.skills = { luck: 2 }; state.spells.push('bolt');
+    state.world.raid = { x: 9, y: 5, troops: raidTroops(0) }; state.gathered.add('3,2'); saveGame(true);
+    Object.assign(state, createInitialState()); loadGame();`);
+  assert.strictEqual(run('state.day'), 9);
+  assert.strictEqual(run('state.resources.gold'), 1234);
+  assert.strictEqual(run('heroLuck()'), 2);
+  assert(run("state.spells.includes('bolt') && state.gathered.has('3,2') && state.world.raid.x === 9"));
+});
+
+test('las ranuras manuales son independientes del autoguardado', ({ run }) => {
+  run("state.resources.gold = 111; saveGame(true, `${SAVE_KEY}-slot1`); state.resources.gold = 999; saveGame(true); loadGame(`${SAVE_KEY}-slot1`);");
+  assert.strictEqual(run('state.resources.gold'), 111);
+});
+
+test('terminar el día cobra ingresos y la semana repone reclutas', ({ run }) => {
+  run("state.ownedSites.add('0,3'); state.asleep = true;");
+  const gold = run('state.resources.gold');
+  run('endDay()');
+  assert.strictEqual(run('state.day'), 2);
+  assert.strictEqual(run('state.resources.gold') - gold, run("castleIncome() + resourceSites.gold.daily"));
+  run('state.recruitStock.spearmen = 0; state.day = 7; endDay()');
+  assert(run('state.recruitStock.spearmen') > 0, 'no hubo reclutas nuevos');
+  assert(run('state.world.growth') > 0, 'las guarniciones no crecieron');
+});
+
+test('el crecimiento de las guarniciones tiene tope', ({ run }) => {
+  run('state.asleep = true; for (let i = 0; i < 90; i++) { endDay(); state.world.raid = null; }');
+  assert(run('state.world.growth') <= run('GROWTH_CAP'));
+});
+
+test('la incursión sale, avanza y arrasa una mina sin defensa', ({ run }) => {
+  run("state.asleep = true; state.ownedSites.add('0,3'); state.hero = { x: 2, y: 4 }; state.day = RAID_FIRST_DAY - 1; endDay();");
+  assert(run('state.world.raid'), 'no salió la incursión');
+  run("for (let i = 0; i < 8 && state.world.raid; i++) endDay();");
+  assert(run("!state.world.raid"), "la incursión no llegó");
+  assert(run("!state.ownedSites.has('0,3') && state.world.lostSites.includes('0,3')"), "la mina no fue arrasada");
+});
+
+test('el mercado compra y vende con diferencia de precio', ({ run }) => {
+  run("state.resources.gold = 500; trade('wood', 'buy'); trade('wood', 'sell');");
+  assert.strictEqual(run('state.resources.gold'), 500 - 120 + 40);
+});
+
+test('el gremio enseña los hechizos a Mara en el castillo', ({ run }) => {
+  run("state.buildings.add('mageGuild'); state.buildings.add('mageGuild2'); learnFromGuild();");
+  assert(run("state.spells.includes('slow') && !state.spells.includes('bolt')"), 'nivel 2 sin Erudición');
+  run('state.skills.scholar = 1; learnFromGuild();');
+  assert(run("state.spells.includes('bolt')"));
+});
+
+test('subir de nivel da un atributo y una habilidad', ({ run }) => {
+  run('gainExperience(100)');
+  const before = run('JSON.stringify([state.heroStats.attack, state.heroStats.defense, state.heroStats.power, state.heroStats.knowledge])');
+  const offer = run('skillOffer()');
+  assert.strictEqual(offer.length, 2);
+  run('chooseSkill(skillOffer()[0], "attack")');
+  assert.notStrictEqual(run('JSON.stringify([state.heroStats.attack, state.heroStats.defense, state.heroStats.power, state.heroStats.knowledge])'), before);
+  assert.strictEqual(run('state.heroStats.pendingChoice'), false);
+});
+
+test('el pronóstico distingue un ejército débil de uno fuerte', ({ run }) => {
+  assert.strictEqual(run("forecast('towerOne').level"), 'bad');
+  run('Object.assign(state.army, { spearmen: 48, archers: 36, swordsmen: 24, knights: 9 })');
+  assert.strictEqual(run("forecast('towerTwo').level"), 'good');
+});
+
+test('la catapulta abre brecha y los grupos divididos se vuelven a juntar', ({ run }) => {
+  run("Object.assign(state.army, { spearmen: 40, archers: 30, swordsmen: 20 }); startBattle('towerOne', { x: 2, y: 4 });");
+  const id = run("state.battle.units[0].id");
+  assert(run(`CombatRules.split(state.battle, '${id}')`), 'no se dividió');
+  assert.strictEqual(run('CombatRules.begin(state.battle), CombatRules.breached(state.battle)'), false);
+  run('for (let i = 0; i < 900 && !state.battle.result; i++) CombatRules.act(state.battle, CombatRules.aiAction(state.battle));');
+  assert(run('CombatRules.breached(state.battle)'), 'la puerta siguió entera');
+  run('endBattle(state.battle.result)');
+  if (run('state.battle.result') === 'victory') {
+    const alive = run("state.battle.units.filter(u => u.side === 'player' && u.kind === 'spearmen').reduce((s, u) => s + u.count, 0)");
+    assert.strictEqual(run('state.army.spearmen'), alive);
+  }
+});
+
+test('se recorren las pantallas y ventanas sin errores', ({ run }) => {
+  run(`openCastle(); showScreen('map'); renderHeroSheet?.(); openGuild(); openMarket(); openSlots('save'); openSlots('load');
+    openChest(locations['3,2'], '3,2'); playScene('master'); renderBook?.(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
+    mapCamera.mode = 'all'; renderMap(); for (const k of Object.keys(locations)) { const [x, y] = k.split(',').map(Number); state.selected = { x, y }; renderLocation(); }
+    startBattle('orcScouts', { x: 2, y: 4 }); beginBattle();`);
+});
+
+console.log(`${passed} pruebas del juego correctas`);
