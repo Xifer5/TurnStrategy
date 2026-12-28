@@ -63,7 +63,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => state.army[unit.id] > 0).map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'la Fortaleza del Consejo (próxima entrega).')
+    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -91,7 +91,11 @@ function chronicleChapterTwo() {
     [state.clan?.orders?.[3], 'Dos clanes', state.clan?.orders?.[3] === 'punish' ? 'Mara zanjó la pelea castigando.' : 'Mara zanjó la pelea sin castigar.'],
     [state.flags.corralsTaken, 'Caen los Corrales', 'Alguien compró aquí monturas para un viaje muy largo.', 'corrals'],
     [state.flags.forgeTaken, 'Cae la Forja', 'Allí se forjaron grilletes finos, para manos élficas.', 'forge'],
-    [state.flags.corralsTaken && state.flags.forgeTaken, 'Se abre el puente', 'El Consejo de los clanes ya no puede ignorarla.', 'bridgeOpen']
+    [state.flags.corralsTaken && state.flags.forgeTaken, 'Se abre el puente', 'El Consejo de los clanes ya no puede ignorarla.', 'bridgeOpen'],
+    [state.flags.councilTaken, 'Cae la Fortaleza del Consejo', 'El cuarto castillo. No queda ningún clan que no la haya visto vencer.', 'council'],
+    [state.clan?.title, 'Señora de clan', 'Los clanes la reconocen como gran guerrera y responden ante ella.', 'recognition'],
+    [state.clan?.title, 'El brujo', 'El consejero está cautivo con los elfos en otro enclave.', 'revelation'],
+    [state.clan?.title, 'Esa noche', 'Lo que sintió al dar la orden, y el miedo a contarlo.', 'monologue']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = document.createElement('li'), title = document.createElement('b'), copy = document.createElement('p');

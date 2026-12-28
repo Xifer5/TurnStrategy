@@ -100,6 +100,7 @@ function centerMapAt(x, y) {
 }
 function renderMap() {
   syncBridge();
+  syncEnding();
   hideEnemyPreview();
   document.querySelector('#map-region-label').textContent = state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
   document.querySelector('#map-region-title').textContent = state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';

@@ -44,7 +44,7 @@ function chapterTwoMap() {
     '10,11': site('Los Corrales', 'stronghold', 'Llanura abierta y muchos jabalíes. Quien los tenga, se mueve deprisa.', 'corrals'),
     '12,2': site('La Forja', 'stronghold', 'Humo y martillos tras una puerta doble. De aquí salen las armas de los clanes.', 'forge'),
     '16,7': { name: 'Puente del Consejo', ...later('El Consejo solo recibe a quien haya vencido a los Corrales y a la Forja.') },
-    '21,7': { name: 'Fortaleza del Consejo', ...later('El Consejo de los clanes. Su asalto llega en la siguiente entrega.') },
+    '21,7': site('Fortaleza del Consejo', 'stronghold', 'El cuarto castillo. Quien venza aquí tendrá que ser reconocido por todos los clanes.', 'council'),
     '23,4': { name: 'Camino del brujo', ...later('Nadie en los clanes habla de adónde lleva.') },
     '4,5': site('Veta del camino', 'gold', 'Los clanes la dejaron a medio explotar.'),
     '13,11': site('Mina del pantano', 'gold', 'Oro difícil, pero oro.'),
@@ -120,7 +120,7 @@ function startChapterTwo() {
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld(),
     clan: { morale: -1, cities: {}, recruitDay: null, incident: null, orders: {}, takenDays: [], moraleDue: [], lastIncidentDay: 0 }
   });
-  Object.assign(state.flags, { pendingEnding: false, gateTaken: false, corralsTaken: false, forgeTaken: false, clanRoad1: false, clanRoad2: false, clanRoad3: false, clanRoad4: false });
+  Object.assign(state.flags, { pendingEnding: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, clanRoad1: false, clanRoad2: false, clanRoad3: false, clanRoad4: false });
   // Cruza lo que se puede cargar; Cantoalba no envía nada más.
   state.resources = {
     gold: Math.min(1000, state.resources.gold), wood: Math.min(10, state.resources.wood),
@@ -156,7 +156,8 @@ function startChapterTwoDirect() {
 const STRONGHOLDS = [
   { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta', art: 'art/orc/castillo-puerta.webp' },
   { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral', art: 'art/orc/castillo-corrales.webp' },
-  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', art: 'art/orc/castillo-forja.webp' }
+  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', art: 'art/orc/castillo-forja.webp' },
+  { id: 'council', at: '21,7', flag: 'councilTaken', name: 'Fortaleza del Consejo', short: 'Clan', art: 'art/orc/castillo-consejo.webp' }
 ];
 const ARMY_LIMIT = 8;
 const takenStrongholds = () => STRONGHOLDS.filter(castle => state.flags[castle.flag]);
@@ -319,10 +320,11 @@ function chapterTwoGoals() {
   const clan = state.clan, flags = state.flags;
   return [
     { done: flags.gateTaken, text: 'Toma la Puerta de Adentro', next: 'Avanza por el camino y asalta el primer castillo.', target: '6,7' },
-    { done: clan?.recruitDay != null, text: 'Recluta tropas del clan', next: 'Entra en la Puerta de Adentro y recluta.', target: '6,7' },
-    { done: Boolean(clan?.incident), text: 'Hazte obedecer', next: 'Termina el día con tus nuevos reclutas.', target: '6,7' },
+    { done: clan?.recruitDay != null || flags.councilTaken, text: 'Recluta tropas del clan', next: 'Entra en la Puerta de Adentro y recluta.', target: '6,7' },
+    { done: Boolean(clan?.incident) || flags.councilTaken, text: 'Hazte obedecer', next: 'Termina el día con tus nuevos reclutas.', target: '6,7' },
     { done: flags.corralsTaken, text: 'Toma los Corrales', next: 'Baja al sur y toma los Corrales. El orden con la Forja es libre.', target: '10,11' },
-    { done: flags.forgeTaken, text: 'Toma la Forja', next: 'Sube al norte y toma la Forja. Lleva refuerzos: su puerta es doble.', target: '12,2' }
+    { done: flags.forgeTaken, text: 'Toma la Forja', next: 'Sube al norte y toma la Forja. Lleva refuerzos: su puerta es doble.', target: '12,2' },
+    { done: flags.councilTaken, text: 'Toma la Fortaleza del Consejo', next: 'Cruza el puente y asalta la fortaleza. Es el asedio más duro.', target: '21,7' }
   ];
 }
 
@@ -363,7 +365,7 @@ function renderChapterTwoObjectives() {
     row.append(check, text);
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'El puente está abierto. La Fortaleza del Consejo llega en la siguiente entrega.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo II completado: eres señora de clan. El camino del brujo llega en el capítulo III.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending || !state.revealed.has(pending.target);
   locate.textContent = 'Mostrar destino en el mapa';

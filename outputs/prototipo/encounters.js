@@ -118,6 +118,7 @@ function endBattle(result) {
     gainExperience(b.scenario.startsWith('tower') || STRONGHOLDS.some(castle => castle.id === b.scenario) ? 200 : 120);
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
     if (STRONGHOLDS.some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
+    if (b.scenario === 'council') crownMara();
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     const home = result === 'retreat' ? b.returnPosition : homeBase();

@@ -46,9 +46,10 @@ const clanBuildings = [
 const CLAN_PREBUILT = {
   gate1: ['orcHall', 'orcFort', 'raiderCamp', 'warHunt', 'market'],
   corrals: ['orcHall', 'orcFort', 'raiderCamp', 'boarPens'],
-  forge: ['orcHall', 'orcFort', 'raiderCamp', 'bonePit', 'ramForge']
+  forge: ['orcHall', 'orcFort', 'raiderCamp', 'bonePit', 'ramForge'],
+  council: ['orcHall', 'orcFort', 'raiderCamp', 'warHunt', 'bonePit', 'market']
 };
-const CLAN_START_STOCK = { gate1: { clanRaiders: 20, clanArchers: 12 }, corrals: { clanRaiders: 10, clanBoars: 6 }, forge: { clanBreakers: 10, clanRam: 1 } };
+const CLAN_START_STOCK = { gate1: { clanRaiders: 20, clanArchers: 12 }, corrals: { clanRaiders: 10, clanBoars: 6 }, forge: { clanBreakers: 10, clanRam: 1 }, council: { clanRaiders: 14, clanArchers: 9, clanBreakers: 6 } };
 const clanRecruits = clanUnits.filter(unit => unit.recruit).map(unit => ({
   id: unit.id, name: unit.name, building: unit.buildingId, cost: unit.recruit.cost, growth: unit.recruit.weeklyGrowth
 }));

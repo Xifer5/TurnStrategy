@@ -193,4 +193,14 @@ test('la ciudad orca construye, recluta, guarda guarnición y mejora tropas', ({
   assert.strictEqual(run("grew"), 9);
 });
 
+test('el Consejo cierra el capítulo II con título, revelación y monólogo', ({ run }) => {
+  run("startChapterTwo(); for (const id of ['gate1', 'corrals', 'forge']) { startBattle(id); endBattle('victory'); }");
+  assert(run("!state.flags.chapterTwoComplete && locations['21,7'].guard === 'council'"));
+  run("state.clan.orders = { 2: 'punish' }; startBattle('council'); endBattle('victory'); openStoryEnding();");
+  assert(run("state.clan.title && state.clan.morale >= 1 && state.flags.scene_revelation && state.flags.scene_monologue"));
+  assert(run("SCENES.monologue.lines.at(-1)[1].startsWith('Y volví')"));
+  run("state.clan.orders = {}; saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("state.flags.chapterTwoComplete && SCENES.monologue.lines.at(-1)[1].startsWith('Después') && locations['23,4'].description.startsWith('Por aquí')"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

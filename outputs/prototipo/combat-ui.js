@@ -681,6 +681,7 @@ function renderBattle() {
     gate1: ['ASEDIO · PRIMER CASTILLO', 'Puerta de Adentro'],
     corrals: ['ASALTO · SEGUNDO CASTILLO', 'Los Corrales'],
     forge: ['ASEDIO · LA FORJA', 'La Forja'],
+    council: ['ASEDIO · CUARTO CASTILLO', 'Fortaleza del Consejo'],
     clanRoad1: ['ENCUENTRO · PASO DEL SUR', 'Cobradores del paso'],
     clanRoad2: ['ENCUENTRO · CAZADORES', 'Cazadores sin clan'],
     clanRoad3: ['ENCUENTRO · SUBIDA A LA FORJA', 'Centinelas de la Forja'],

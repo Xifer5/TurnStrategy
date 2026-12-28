@@ -11,6 +11,7 @@
     gate1: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 6 },
     corrals: { cols: 15, rows: 11, obstacles: ['7,1', '7,9', '8,5'] },
     forge: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,6', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5'], gateHp: 4, turret: 14 },
+    council: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,5', '10,7', '10,8', '10,9', '10,10'], gates: ['10,4', '10,6'], gateHp: 3, turret: 16 },
     clanRoad1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
     clanRoad2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
