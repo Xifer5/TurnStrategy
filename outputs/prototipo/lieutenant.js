@@ -51,6 +51,7 @@ function battleBlocked(scenario) {
   if (isLieutenant() && STRONGHOLDS.some(castle => castle.id === scenario)) return `Los castillos los asalta Mara: los clanes no reconocen una victoria de ${LIEUTENANT.name} en su nombre.`;
   if (sixBlocked(scenario)) return sixBlocked(scenario);
   if (sevenBlocked(scenario)) return sevenBlocked(scenario);
+  if (eightBlocked(scenario)) return eightBlocked(scenario);
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;
 }
 

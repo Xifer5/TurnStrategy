@@ -86,6 +86,9 @@ function chronicleWorldNow() {
   if (state.flags.emberTaken && state.chapter >= 7) sections.push(['Los dominios demoníacos', [
     'Bajo tierra hay calzadas, fortalezas y un reino entero. Los libros de la Alianza se quedaban cortos.',
     'Quien manda allí lleva cientos de años conspirando y tiene sus planes casi listos. No estaba, ni su ejército. No se sabe adónde han ido.']]);
+  if (state.chapter >= 8) sections.push(['La ofensiva', [
+    'El rey ha despertado y se ha anunciado a todos. Días después empezaron los ataques: demonios, con algunos orcos y algunos hombres entre los suyos.',
+    ...(state.flags.captainDown ? ['El enemigo tiene un rey con siete capitanes. Uno ha muerto. De los otros seis no se sabe nada.'] : [])]]);
   return sections;
 }
 const CHRONICLE_MARA = [
@@ -132,6 +135,8 @@ function chronicleMaraNow() {
     'Hydro hizo daño convencido de que era necesario, y había algo de verdad en lo que temía. Mara conoce esa forma de razonar desde dentro.']]);
   if (state.flags.relicTaken && state.chapter >= 7) sections.push(['Una victoria incompleta', [
     'Esta vez notó que faltaba algo. Decidió aplazarlo porque el rey no podía esperar, y sabe que lo decidió.']]);
+  if (state.flags.captainDown && state.chapter >= 8) sections.push(['Lo que no hizo sola', [
+    'Dijo que no creía poder hacerlo, y lo dijo en voz alta. Venció repartiendo el mando. No borra lo anterior.']]);
   return sections;
 }
 // Hitos del capítulo I: cuándo se cumplen, qué pasó y, si hubo conversación, su escena.
@@ -194,7 +199,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 7 ? (chapterSevenGoals().find(goal => !goal.done)?.next || 'volver con las reliquias (capítulo VIII, en preparación).') : state.chapter === 6 ? (chapterSixGoals().find(goal => !goal.done)?.next || 'bajar a por la tercera reliquia.') : state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro.') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
+    `Lo siguiente: ${state.chapter === 8 ? (chapterEightGoals().find(goal => !goal.done)?.next || 'averiguar de qué se reía.') : state.chapter === 7 ? (chapterSevenGoals().find(goal => !goal.done)?.next || 'volver con las reliquias ante el rey.') : state.chapter === 6 ? (chapterSixGoals().find(goal => !goal.done)?.next || 'bajar a por la tercera reliquia.') : state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro.') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -208,7 +213,7 @@ function chronicleRoad() {
     if (step.scene && flags[`scene_${step.scene}`]) item.append(chronicleScene(step.scene));
     return item;
   }));
-  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(state.chapter >= 4 ? chronicleChapterFour() : []), ...(state.chapter >= 5 ? chronicleChapterFive() : []), ...(state.chapter >= 6 ? chronicleChapterSix() : []), ...(state.chapter >= 7 ? chronicleChapterSeven() : [])];
+  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(state.chapter >= 4 ? chronicleChapterFour() : []), ...(state.chapter >= 5 ? chronicleChapterFive() : []), ...(state.chapter >= 6 ? chronicleChapterSix() : []), ...(state.chapter >= 7 ? chronicleChapterSeven() : []), ...(state.chapter >= 8 ? chronicleChapterEight() : [])];
 }
 function chronicleChapterTwo() {
   const heading = document.createElement('h3');

@@ -405,12 +405,13 @@
     return battle.result;
   }
 
-  function create({ scenario, army, enemies, hero, foe = null, ritual = null, seer = null, returnPosition }) {
+  function create({ scenario, army, enemies, hero, foe = null, ritual = null, seer = null, allies = null, returnPosition }) {
     const config = scenarios[scenario] || scenarios.quarryBandits;
     const rowFor = (index, total) => Math.min(config.rows - 1, Math.floor((index + 0.5) * config.rows / total));
     const build = (side, list, x) => list.map((troop, index) => ({
       id: `${side}-${index}-${troop.kind}`, order: index, side, kind: troop.kind, name: troop.name,
-      x: troop.x ?? x, y: troop.y ?? rowFor(index, list.length), ...(troop.ritualist ? { ritualist: true } : {}), ...(troop.mirage ? { mirage: true } : {}),
+      // Si no caben en una columna, los demás forman delante.
+      x: troop.x ?? (index < config.rows ? x : x ? x - 1 : 1), y: troop.y ?? (list.length > config.rows ? index % config.rows : rowFor(index, list.length)), ...(troop.ritualist ? { ritualist: true } : {}), ...(troop.mirage ? { mirage: true } : {}),
       count: troop.count, startCount: troop.count, hp: troop.hp, top: troop.hp,
       attack: troop.attack, defense: troop.defense, min: troop.damage[0], max: troop.damage[1],
       speed: troop.speed, shots: troop.shots || 0, ranged: Boolean(troop.shots),
@@ -440,6 +441,7 @@
       if (ritual?.voice) for (const unit of battle.units) if (unit.side === 'player' && unit.morale != null) unit.morale = -1;
       announce(battle);
     }
+    if (allies) battle.allies = { ...allies };
     if (seer) {
       battle.seer = { ...seer, turn: 0, next: null };
       seerAnnounce(battle);
@@ -572,6 +574,23 @@
       battle.seer.animals = 0;
       return events;
     }
+    // Las órdenes de los compañeros: una vez cada una, sin gastar el turno.
+    if (action.type === 'ally') {
+      if (!battle.allies?.[action.who] || unitById(battle, battle.activeId)?.side !== 'player') return null;
+      if (action.who === 'fujur') {
+        for (const unit of living(battle, 'player')) unit.effects.shield = EFFECT_ROUNDS + 1;
+        note(battle, '«¡Aquí no pasa nadie!» Fujur sostiene la línea: tus tropas reciben menos daño.');
+      } else {
+        for (const unit of living(battle, 'enemy')) {
+          damageUnit(unit, Math.ceil(totalHp(unit) * 0.2));
+          if (unit.count) unit.effects.slow = EFFECT_ROUNDS;
+        }
+        note(battle, `${battle.allies.elf} suelta la lluvia del dosel: el enemigo sangra y avanza más despacio.`);
+      }
+      battle.allies[action.who] = false;
+      checkResult(battle);
+      return events;
+    }
     if (action.type === 'spell') {
       const spell = spells[action.spell];
       const target = unitById(battle, action.targetId);
@@ -657,6 +676,9 @@
   // Decisión automática para la unidad activa (enemigos y combate automático).
   function aiAction(battle) {
     const unit = unitById(battle, battle.activeId);
+    // En automático también se usan las órdenes de los compañeros.
+    if (unit.side === 'player' && battle.allies?.elf) return { type: 'ally', who: 'elf' };
+    if (unit.side === 'player' && battle.allies?.fujur && battle.round >= 2) return { type: 'ally', who: 'fujur' };
     // Nadie gasta un turno en un espejismo ya descubierto.
     const foes = enemiesOf(battle, unit).filter(foe => !warded(battle, foe) && !foe.revealed);
     const average = e => (e.min + e.max) / 2;

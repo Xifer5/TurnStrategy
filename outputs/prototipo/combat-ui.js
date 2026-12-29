@@ -472,9 +472,26 @@ function renderSeer(panel) {
     ...(seer.animals ? [ask] : []));
   panel.classList.toggle('danger', Boolean(storm));
 }
+// Las órdenes de la catacumba: una vez cada una, sin gastar turno.
+function renderAllies(panel) {
+  const battle = battleUi.battle;
+  const button = (who, text) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = text;
+    item.disabled = !playerTurn();
+    item.addEventListener('click', () => order({ type: 'ally', who }));
+    return item;
+  };
+  panel.classList.remove('danger');
+  panel.replaceChildren(Object.assign(document.createElement('strong'), { textContent: 'No has venido sola' }),
+    ...(battle.allies.fujur ? [button('fujur', 'Fujur: sostener la línea')] : []),
+    ...(battle.allies.elf ? [button('elf', `${battle.allies.elf}: lluvia del dosel`)] : []));
+}
 function renderRitual() {
   const battle = battleUi.battle, ritual = battle.ritual, panel = $('#bf-ritual');
   if (battle.seer) { panel.hidden = false; renderSeer(panel); return; }
+  if (battle.allies) { panel.hidden = !(battle.allies.fujur || battle.allies.elf); renderAllies(panel); return; }
   panel.hidden = !ritual;
   if (!ritual) return;
   const lit = Rules.litStones(battle).length, make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
@@ -816,7 +833,12 @@ function renderBattle() {
     chainRoad: ['ENCUENTRO · DOMINIOS', 'Guardia de la calzada este'],
     ember: ['ASEDIO · DOMINIOS', 'Fortaleza de la Brasa'],
     chains: ['ASEDIO · DOMINIOS', 'Fortaleza de los Grilletes'],
-    sunken: ['COMBATE FINAL · DOMINIOS', 'Fortaleza Hundida']
+    sunken: ['COMBATE FINAL · DOMINIOS', 'Fortaleza Hundida'],
+    raid: ['CAMPO ABIERTO', state.chapter === 8 ? 'Partida enemiga' : 'Incursión orca'],
+    eSupply: ['ENCUENTRO · CAMINO DEL SUR', 'El Azuzador'],
+    eCorridor: ['ASEDIO · EL CORREDOR', 'El Cortacaminos'],
+    ePass: ['ASEDIO · LA ENTRADA', 'El Portero'],
+    captain: ['COMBATE FINAL · CATACUMBA', 'El capitán del rey demonio']
   };
   $('#screen-title').textContent = (titles[battle.scenario] || skirmishTitle(battle.scenario) || titles.quarryBandits)[1];
   updateScreen();

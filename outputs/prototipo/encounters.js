@@ -46,16 +46,16 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
     renderMap(); saveGame(true); notify(blocked);
     return;
   }
-  const army = battleArmy();
+  const army = armyFor(scenario);
   const garrison = garrisonFor(scenario);
   state.battle = CombatRules.create({
-    scenario, army, enemies: garrison.troops,
-    hero: isLieutenant() ? lieutenantCombat() : withCompanion({
+    scenario, army, enemies: garrison.troops, allies: alliesFor(scenario),
+    hero: eightHero(scenario, isLieutenant() ? lieutenantCombat() : withCompanion({
       attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'),
       magic: state.heroMagic, power: effectiveHeroStat('power'), schools: { ...state.magicSchools },
       morale: heroMorale(), luck: heroLuck(),
       offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
-    }),
+    })),
     foe: foeFor(scenario),
     ritual: ritualFor(scenario),
     seer: seerFor(scenario),
@@ -68,10 +68,10 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
 // Pronóstico: juega el combate muchas veces con las mismas reglas y resume cómo suele acabar.
 let forecastCache = { key: '', value: null };
 function forecast(scenario) {
-  const army = battleArmy();
+  const army = armyFor(scenario);
   const garrison = garrisonFor(scenario);
-  const hero = isLieutenant() ? lieutenantCombat() : withCompanion({ attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
-    offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') });
+  const hero = eightHero(scenario, isLieutenant() ? lieutenantCombat() : withCompanion({ attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
+    offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') }));
   const foe = foeFor(scenario);
   const key = JSON.stringify([scenario, foe?.name, ritualFor(scenario), seerFor(scenario), army.map(u => [u.kind, u.count, u.morale, u.speed]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
@@ -81,7 +81,7 @@ function forecast(scenario) {
   let wins = 0, lost = 0;
   const games = 16;
   for (let i = 0; i < games && army.length; i++) {
-    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, ritual: ritualFor(scenario), seer: seerFor(scenario), returnPosition: { x: 0, y: 0 } });
+    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, allies: alliesFor(scenario), ritual: ritualFor(scenario), seer: seerFor(scenario), returnPosition: { x: 0, y: 0 } });
     CombatRules.begin(battle);
     for (let turn = 0; turn < 900 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle), rng);
     if (battle.result !== 'victory') continue;
@@ -129,7 +129,8 @@ function endBattle(result) {
       total[kind] += back;
       mended += back;
     }
-    Object.assign(state.army, total);
+    // En la catacumba luchan las tropas de los tres: no se le quedan a Mara.
+    if (b.scenario !== 'captain') Object.assign(state.army, total);
   };
   if (result === 'victory') {
     const reward = rewards[b.scenario];
@@ -139,6 +140,7 @@ function endBattle(result) {
     if (b.scenario === 'chief') state.clan.chief = null;
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);
+    if (state.chapter === 8) afterEightBattle(b.scenario);
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
@@ -156,9 +158,10 @@ function endBattle(result) {
     if ((b.scenario === 'chief' || b.scenario === 'hunter') && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
-    else if (state.chapter === 7) {
+    else if (state.chapter >= 7) {
+      if (b.scenario === 'captain') for (const kind of Object.keys(state.bench.army)) state.bench.army[kind] = 0;
       for (const kind of Object.keys(state.army)) state.army[kind] = 0;
-      state.army[home.x < W / 2 ? 'spearmen' : 'elfScouts'] = 10;
+      state.army[state.chapter === 8 || home.x < W / 2 ? 'spearmen' : 'elfScouts'] = 10;
       state.move = 0;
     }
     else if (!isLieutenant()) {
@@ -172,14 +175,14 @@ function endBattle(result) {
       else state.army.spearmen = 3;
       state.move = 0;
     }
-    const fallen = result !== 'retreat' && isLieutenant() && state.chapter !== 7;
+    const fallen = result !== 'retreat' && isLieutenant() && state.chapter < 7;
     if (!fallen) state.hero = { ...home };
     state.selected = { ...home };
     if (!fallen) state.lastSafePosition = { ...home };
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
-      : state.chapter === 7 ? `${leaderName()} vuelve a su castillo con 10 soldados. El enemigo sigue en su puesto.`
+      : state.chapter >= 7 ? `${leaderName()} vuelve a su castillo con 10 soldados. El enemigo sigue en su puesto.`
       : state.chapter === 0 ? `${b.fallen ? `${b.fallen} cae en manos del enemigo. ` : ''}${takenStrongholds().length ? 'Mara se reagrupa con una pequeña escolta.' : 'No te queda nada: has perdido la escaramuza.'}`
       : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'

@@ -24,7 +24,7 @@ function raidTroops(number) {
 function raidTarget(from) {
   const sites = [...state.ownedSites].map(id => { const [x, y] = id.split(',').map(Number); return { id, x, y }; });
   sites.sort((a, b) => Math.abs(a.x - from.x) + Math.abs(a.y - from.y) - Math.abs(b.x - from.x) - Math.abs(b.y - from.y));
-  return sites[0] || { id: '2,4', x: 2, y: 4 };
+  return sites[0] || (state.chapter === 8 ? { id: '3,10', x: 3, y: 10 } : { id: '2,4', x: 2, y: 4 });
 }
 // Camino de la incursión: cruza niebla, pero no agua ni montaña.
 function raidPath(from, to) {
@@ -42,7 +42,8 @@ function raidPath(from, to) {
   return [];
 }
 function raidLocation() {
-  return { name: 'Incursión orca', type: 'raid', guard: 'raid', description: 'Una partida orca avanza hacia tus tierras. Córtale el paso antes de que llegue.' };
+  const name = state.chapter === 8 ? 'Partida enemiga' : 'Incursión orca';
+  return { name, type: 'raid', guard: 'raid', description: `Una ${name.toLowerCase()} avanza hacia tus tierras. Córtale el paso antes de que llegue.` };
 }
 
 // Sin Mara presente, la guarnición defiende sola con la muralla de su lado.
@@ -74,14 +75,18 @@ function moveRaid(events) {
     if (step.x === state.hero.x && step.y === state.hero.y) { events.fight = true; break; }
   }
   state.revealed.add(key(raid.x, raid.y));
-  if (events.fight) { events.lines.push('¡La incursión orca alcanza a Mara!'); return; }
+  if (events.fight) { events.lines.push(`¡La partida ${state.chapter === 8 ? 'enemiga' : 'orca'} alcanza a ${leaderName()}!`); return; }
   if (raid.x !== raid.target.x || raid.y !== raid.target.y) {
     const days = Math.max(1, Math.ceil((path.length - RAID_SPEED) / RAID_SPEED));
-    events.lines.push(`Una incursión orca avanza hacia ${locations[raid.target.id].name}: llegará en ${days} ${days === 1 ? 'día' : 'días'}.`);
+    events.lines.push(`Una partida ${state.chapter === 8 ? 'enemiga' : 'orca'} avanza hacia ${locations[raid.target.id].name}: llegará en ${days} ${days === 1 ? 'día' : 'días'}.`);
     return;
   }
   const place = locations[raid.target.id].name;
-  if (raid.target.id === '2,4') {
+  if (state.chapter === 8 && !state.ownedSites.has(raid.target.id)) {
+    const lost = Math.floor(state.resources.gold * 0.15);
+    state.resources.gold -= lost;
+    events.lines.push(`Las murallas aguantan, pero la partida quema los almacenes de fuera: pierdes ${lost} de oro.`);
+  } else if (raid.target.id === '2,4') {
     if (defendCastle()) events.lines.push('La guarnición de Cantoalba rechazó la incursión.');
     else {
       const lost = Math.floor(state.resources.gold * 0.3);
@@ -109,7 +114,7 @@ function endDay() {
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${state.chapter === 0 ? 'Tus castillos' : state.chapter === 7 ? 'Castillos aliados' : elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter === 0 ? 'Tus castillos' : state.chapter >= 7 ? 'Castillos aliados' : elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
@@ -125,7 +130,7 @@ function endDay() {
     // Cantoalba es el castillo de los capítulos I y IV.
     const cantoalba = state.chapter === 1 || state.chapter === 4;
     if (cantoalba) replenishRecruitStock();
-    else if (clanChapter() && growClanStock()) events.lines.push(elfChapter() || state.chapter === 0 || state.chapter === 7 ? 'Llegan reclutas nuevos a tus castillos.' : 'Los clanes envían nuevos reclutas a tus castillos.');
+    else if (clanChapter() && growClanStock()) events.lines.push(elfChapter() || state.chapter === 0 || state.chapter >= 7 ? 'Llegan reclutas nuevos a tus castillos.' : 'Los clanes envían nuevos reclutas a tus castillos.');
     const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
       .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
     if (cantoalba) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);

@@ -281,8 +281,8 @@ function openSevenEnding() {
     `Mara mandó el castillo ${seven().command === 'elf' ? 'élfico' : 'humano'}.`,
     `Días desde que empezó el descenso: ${state.day - seven().day + 1}.`
   ].map(text => el('li', '', text)));
-  dialogOf('Fin del capítulo VII', list, el('p', '', 'El rey todavía no está curado. El capítulo VIII está en preparación.'),
-    choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
+  dialogOf('Fin del capítulo VII', list, choiceButton('Regresar ante el rey →', 'sheet-main', confirmReturn),
+    choiceButton('Volver al menú principal', 'choice-again', () => { closeChamber(); showOpeningScreen(); }),
     choiceButton('Seguir abajo', 'choice-again', closeChamber));
 }
 function chapterSevenAction(loc) {
@@ -313,7 +313,7 @@ function renderChapterSevenObjectives() {
     row.append(check, el('span', '', goal.text));
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo VII completado. El VIII está en preparación.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo VII completado. Toca volver ante el rey: capítulo VIII.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending;
   locate.textContent = seven().command ? 'Mostrar destino en el mapa' : 'Repartir los castillos';

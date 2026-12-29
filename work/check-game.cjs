@@ -454,6 +454,37 @@ test('capítulo VII: reparto, Fujur, fortaleza sellada y tercera reliquia', ({ r
   assert(run("state.clan.seven.letters === 4 && !state.world.raid"));
 });
 
+test('capítulo VIII: alianza por la escolta, órdenes finales y la risa', ({ run }) => {
+  run('startChapterEightDirect(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 8 && LIEUTENANT.name === 'Fujur' && state.bench && takenStrongholds().length === 2 && battleBlocked('captain').includes('Linde')"));
+  assert(run("clanCity('home8').built.has('griffinAerie') && Boolean(pathTo(11, 2, 99)) && Boolean(pathTo(15, 3, 99)) && !startEscort()"));
+  assert(run("askLinde() && !askLinde() && !startEscort() && !deliverEscort()"), 'primero el corredor');
+  run("state.flags.corridorFree = true; startEscort(); state.hero = { x: 11, y: 2 };");
+  assert(run("deliverEscort() && state.flags.eightElfOwned && takenStrongholds().length === 3 && clanCity('linde8').stock.elfDragon === 2"));
+  run("state.flags.passFree = true; state.flags.supplyFree = true; state.hero = { x: 19, y: 11 };");
+  assert(run("battleBlocked('captain').includes('Fujur')"));
+  run("state.bench.hero = { x: 19, y: 10 }; globalThis.mine = JSON.stringify(state.army); startBattle('captain'); sceneQueue.length = 0;");
+  assert(run("state.battle.units.some(u => u.kind === 'elfAncient') && state.battle.units.some(u => u.kind === 'pikes') && state.battle.allies.fujur"));
+  assert(run("new Set(state.battle.units.map(u => u.x + ',' + u.y)).size === state.battle.units.length"), 'nadie se pisa');
+  run("CombatRules.begin(state.battle); for (let i = 0; i < 200 && state.battle.units.find(u => u.id === state.battle.activeId).side !== 'player'; i++) CombatRules.act(state.battle, { type: 'defend' });");
+  assert(run("CombatRules.act(state.battle, { type: 'ally', who: 'elf' }) && !CombatRules.act(state.battle, { type: 'ally', who: 'elf' }) && state.battle.units.filter(u => u.side === 'enemy' && u.count).every(u => u.effects.slow)"));
+  assert(run("CombatRules.act(state.battle, { type: 'ally', who: 'fujur' }) && state.battle.units.filter(u => u.side === 'player').every(u => u.effects.shield)"));
+  run("endBattle('retreat'); sceneQueue.length = 0;");
+  assert(run("JSON.stringify(state.army) === mine"), 'retirarse no mezcla los ejércitos');
+  run("showScreen('map'); state.hero = { x: 19, y: 11 }; startBattle('captain'); sceneQueue.length = 0; endBattle('victory'); showScreen('map');");
+  assert(run("state.flags.captainDown && state.flags.pendingEnding && JSON.stringify(state.army) === mine"));
+  run('openStoryEnding(); sceneQueue.length = 0;');
+  assert(run("state.flags.chapterEightDone && chronicleChapterEight().length === 2"));
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 8 && state.flags.captainDown && LIEUTENANT.name === 'Fujur' && state.bench"));
+});
+
+test('capítulo VIII: las partidas salen de la catacumba', ({ run }) => {
+  run('startChapterEightDirect(); sceneQueue.length = 0;');
+  run("for (let i = 0; i < 16; i++) { state.asleep = true; if (state.bench) state.bench.asleep = true; endDay(); sceneQueue.length = 0; if (state.screen !== 'map') showScreen('map'); }");
+  assert(run("state.clan.eight.letters === 2 && state.resources.gold > 12000"));
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));

@@ -138,6 +138,8 @@ const changeTrust = amount => { five().trust = Math.max(0, Math.min(5, five().tr
 const elfTaken = () => HOSTILE_ELF.filter(castle => state.flags[castle.flag]).length;
 // Los que dejaste ir refuerzan el siguiente castillo; con mucha confianza, parte se niega a luchar.
 function elfGarrisonFactor(scenario) {
+  // En el VIII, cada semana que pasa suben más desde la catacumba.
+  if (state.chapter === 8) return scenario === 'captain' ? captainGrowth() : 1;
   // En el VI, si tardas, Hydro refuerza su torre.
   if (state.chapter === 6) return scenario === 'hydroTower' && state.day - state.clan.six.day >= SIX_LATE_DAYS ? 1.25 : 1;
   if (state.chapter !== 5 || !elfCastle(scenario)) return 1;
@@ -156,7 +158,7 @@ const CAPTAIN = { name: 'Capitana Ilvane', cost: 1500, escort: { elfScouts: 14, 
 const GORAK = { ...LIEUTENANT };
 function applyChapterHero(chapter) {
   for (const field of Object.keys(CAPTAIN)) delete LIEUTENANT[field];
-  Object.assign(LIEUTENANT, chapter === 7 ? FUJUR : chapter >= 5 ? CAPTAIN : GORAK);
+  Object.assign(LIEUTENANT, chapter >= 7 ? FUJUR : chapter >= 5 ? CAPTAIN : GORAK);
 }
 function joinCaptain() {
   const [x, y] = ELF_CASTLES[0].at.split(',').map(Number);
