@@ -519,4 +519,10 @@ test('editor: crear, pintar, colocar, revisar, guardar y probar un mapa sin toca
   assert(run('storedMaps().length === 0'));
 });
 
+test('capítulo IV: Cantoalba repone tropas cada semana', ({ run }) => {
+  run('startChapterFourDirect(); sceneQueue.length = 0;');
+  run('globalThis.before = state.recruitStock.spearmen; for (let i = 0; i < 7; i++) { state.asleep = true; endDay(); }');
+  assert(run("state.recruitStock.spearmen === before + weeklyGrowth(recruitData.find(unit => unit.id === 'spearmen'))"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

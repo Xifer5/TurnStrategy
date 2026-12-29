@@ -122,11 +122,13 @@ function endDay() {
   const events = { lines: [], fight: false };
   if (newWeek) {
     const before = { ...state.recruitStock };
-    if (state.chapter === 1) replenishRecruitStock();
+    // Cantoalba es el castillo de los capítulos I y IV.
+    const cantoalba = state.chapter === 1 || state.chapter === 4;
+    if (cantoalba) replenishRecruitStock();
     else if (clanChapter() && growClanStock()) events.lines.push(elfChapter() || state.chapter === 0 ? 'Llegan reclutas nuevos a tus castillos.' : 'Los clanes envían nuevos reclutas a tus castillos.');
     const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
       .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
-    if (state.chapter === 1) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);
+    if (cantoalba) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);
     if (state.chapter < 4 && state.world.growth < GROWTH_CAP) {
       state.world.growth = Math.min(GROWTH_CAP, state.world.growth + WEEKLY_GROWTH);
       events.lines.push(`Las guarniciones ${state.chapter === 0 ? 'enemigas' : 'orcas'} reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
