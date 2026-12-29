@@ -4,6 +4,8 @@
 const eight = () => state.clan.eight;
 // Nombre PROVISIONAL del héroe élfico.
 const ELF_HERO = 'Ardan';
+const CAPTAIN_FOE = 'Capitán del rey demonio';
+const EPILOGUE = ['c8Confess1', 'c8Confess2', 'c8Confess3', 'c8Laugh', 'c8Pawn'];
 
 // --- Castillos ---
 const EIGHT_CASTLES = [
@@ -165,11 +167,48 @@ Object.assign(SCENES, {
     ['', 'Ardan mira sus posiciones antes de volverse hacia ella.'],
     [ELF_HERO, 'Entonces dejemos de prepararlo como si fueras a luchar sola.']
   ] },
+  // Epílogo del Libro I (outputs/libro-01-epilogo-capitulo-08.md), rama de las reliquias.
+  c8Confess1: { title: 'El encierro', lines: [
+    ['', 'El capitán ha caído. Fujur no baja el arma. Mara espera una última amenaza. El demonio se ríe, pero esta vez consigue hablar.'],
+    [CAPTAIN_FOE, 'Todavía pensáis que habéis llegado a tiempo.'],
+    ['Mara', '¿A tiempo de qué?'],
+    [CAPTAIN_FOE, 'De impedirlo. De salvar algo. Podéis escuchar ahora: lo que teníais que hacer ya lo habéis hecho.'],
+    [CAPTAIN_FOE, 'Después de la tercera guerra nos enterrasteis. Nos cerrasteis el paso con vuestra magia antigua. No podíamos alcanzar la superficie.'],
+    [CAPTAIN_FOE, 'Entonces llegó vuestra cuarta guerra. Sentimos que el encierro cedía. Debieron de morir algunos de vuestros grandes magos élficos. No lo suficiente para liberarnos. Lo suficiente para que pudiéramos rozar pensamientos al otro lado.'],
+    [CAPTAIN_FOE, 'Doscientos años escuchando deseos. Ambiciones. Miedos. Seres que se creían a salvo porque no podían vernos.'],
+    [ELF_HERO, 'El rey…'],
+    [CAPTAIN_FOE, 'Necesitábamos a alguien fuera de la prisión. Un cuerpo sobre el que escribir. Trabajamos cien años en aquel manto. Y un general nos ayudó a vestir con él a su propio rey.']
+  ] },
+  c8Confess2: { title: 'El Cetro Sagrado', lines: [
+    ['', 'Mara recuerda las marcas que habían descrito los sanadores.'],
+    [CAPTAIN_FOE, 'Pero las runas necesitaban energía. Tenían que hacerse una con la esencia mágica. Y para eso necesitábamos algo que vosotros buscaríais con toda vuestra desesperación: una cura.'],
+    ['Fujur', 'El cetro.'],
+    [CAPTAIN_FOE, 'El Cetro Sagrado. Vuestros antiguos elfos lo usaron para sanar maldiciones. Vosotros lo recordabais. Nosotros también.'],
+    [CAPTAIN_FOE, 'Había elfos que podían escuchar nuestras visiones. Enanos que podían creer nuestras promesas. Orcos que pedían respuestas a sus dioses. Y humanos dispuestos a correr hasta el último rincón del mundo por una esperanza.'],
+    [CAPTAIN_FOE, 'Alteramos las piezas. Dejamos que las encontrarais. La tercera necesitó un poco más de ayuda. ¡Y qué deprisa dejasteis de preguntar cuando pudisteis llevárosla!'],
+    ['Mara', 'Las marcas desaparecieron.'],
+    [CAPTAIN_FOE, 'Sí. Las llenasteis. Reunisteis las piezas y las llevasteis al cuerpo que habíamos preparado. Los escudos se rompieron aquel día.']
+  ] },
+  c8Confess3: { title: 'Lejos del frente', lines: [
+    ['', 'El capitán vuelve a reír y necesita detenerse antes de continuar.'],
+    [CAPTAIN_FOE, 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. La puerta mágica no cayó sola. Había que convencer a unos de que sus enemigos iban a destruirlos y a otros de que la Gran Esmeralda podía salvarlos.'],
+    [CAPTAIN_FOE, 'También eso lo consiguieron para nosotros.'],
+    ['Fujur', 'Habéis perdido este castillo.'],
+    [CAPTAIN_FOE, 'Y habéis venido hasta aquí para quitármelo. Con vuestros ejércitos. Con vuestros mejores esfuerzos. Lejos de donde mi rey os habría encontrado molestos.'],
+    [CAPTAIN_FOE, 'Fuera ya marchan sus huestes. Fuera no estaban preparados. Mientras ganabais esta batalla, otros perdían aquello que creíais estar protegiendo.'],
+    ['', 'El demonio mira a los tres.'],
+    [CAPTAIN_FOE, 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
+  ] },
   c8Laugh: { title: 'La risa', lines: [
-    ['', 'El capitán cae. Los tres se acercan lo suficiente para que pueda verlos.'],
-    ['', 'Fujur espera una amenaza, una maldición, un nombre. Mara busca una explicación en su cara. Ardan no aparta los ojos.'],
-    ['', 'El capitán empieza a reír. Los mira a los tres mientras la risa se le rompe y vuelve, hasta que cesa.'],
+    ['', 'La risa se interrumpe, vuelve y finalmente cesa. El capitán muere.'],
     ['', 'Era uno de los siete capitanes del rey demonio. Ninguno de los tres dice nada.']
+  ] },
+  c8Pawn: { title: 'Mara', lines: [
+    ['', 'La tercera pieza. El general al que se la dejaron. La facilidad con la que pudimos llevárnosla.'],
+    ['', 'Me lo pregunté. Recuerdo habérmelo preguntado. Después pensé en el rey y guardé la pregunta para más tarde.'],
+    ['', 'Si no hubiera ido a buscarla… Si hubiera esperado… No sé qué habría ocurrido. Solo sé lo que hice: atravesé sus castillos, reuní aquello que necesitaban y lo llevé hasta el lugar donde debía usarse.'],
+    ['', '¿Fui alguien tomando decisiones o solo aprendí a llamar decisiones al camino que me habían preparado?'],
+    ['', 'Quise salvarlo. ¿Y si todo lo que hice ayudó a condenarnos?']
   ] }
 });
 
@@ -192,7 +231,7 @@ function startChapterEight() {
   state.clan.cities ||= {};
   Object.assign(state.clan, { chief: null, takenDays: [], eight: { day: state.day, asked: false, escort: 'none', letters: 0 } });
   Object.assign(state.flags, { pendingEnding: false, supplyFree: false, corridorFree: false, passFree: false, captainDown: false, chapterEightDone: false });
-  for (const id of ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack', 'c8Plea', 'c8Allied', 'captain', 'c8Laugh']) state.flags[`scene_${id}`] = false;
+  for (const id of ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack', 'c8Plea', 'c8Allied', 'captain', ...EPILOGUE]) state.flags[`scene_${id}`] = false;
   for (const castle of EIGHT_CASTLES.slice(0, 2)) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
   state.move = maxMove();
   state.heroMagic = maxMagic();
@@ -287,7 +326,7 @@ function openEightFindings() {
   state.flags.pendingEnding = false;
   if (!state.flags.captainDown) return;
   openEightEnding();
-  playScene('c8Laugh');
+  for (const id of EPILOGUE) playScene(id);
   saveGame(true);
 }
 function openEightEnding() {
@@ -295,12 +334,12 @@ function openEightEnding() {
   if (!state.flags.chapterEightDone) { state.flags.chapterEightDone = true; saveGame(true); renderMap(); }
   const list = el('ul');
   list.append(...[
-    'El capitán ha muerto. Ha muerto riéndose, y no se sabe por qué.',
-    `El ${LINDE.name} combate con el reino.`,
-    'La ofensiva sigue en otros frentes. Quedan seis capitanes.',
-    'El rey está despierto. Su estado real sigue sin explicarse.'
+    'Las tres reliquias eran las piezas del Cetro Sagrado. Al usarlo, los escudos del destierro se rompieron.',
+    'El ejército del rey demonio marcha por la superficie, lejos de donde estáis.',
+    'La Gran Esmeralda también está en sus manos.',
+    'El capitán ha muerto. Quedan seis. El general traidor no tiene nombre.'
   ].map(text => el('li', '', text)));
-  dialogOf('Fin del capítulo VIII', list, el('p', '', 'Hasta aquí llega la historia escrita. El capítulo IX todavía no existe.'),
+  dialogOf('Fin del Libro I', list, el('p', '', 'La batalla ha terminado. Mara mira hacia la salida de la catacumba. El segundo libro todavía no existe.'),
     choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
     choiceButton('Seguir en el reino', 'choice-again', closeChamber));
 }
@@ -345,7 +384,11 @@ function chronicleChapterEight() {
     [eight().asked, 'La condición de Ardan', 'No saldrá mientras haya gente suya en el camino.', 'c8Plea'],
     [flags[LINDE.flag], 'La alianza', 'Los carros llegaron y el bastión cumplió sin pedir nada más.', 'c8Allied'],
     [flags.captainDown, 'La catacumba', 'Creyó que no podría. No lo hizo sola.', 'captain'],
-    [flags.captainDown, 'La risa', 'Uno de los siete capitanes murió riéndose ante los tres. No saben por qué.', 'c8Laugh']
+    [flags.captainDown, 'El encierro', 'El capitán confiesa: desterrados, los demonios solo podían rozar pensamientos. Un general vistió a su rey con el manto de las runas.', 'c8Confess1'],
+    [flags.captainDown, 'El Cetro Sagrado', 'Las tres reliquias eran un solo objeto. Al llevarlo ante el rey, los escudos se rompieron.', 'c8Confess2'],
+    [flags.captainDown, 'Lejos del frente', 'La Gran Esmeralda fue el segundo objetivo. La catacumba los alejó de donde avanza el enemigo.', 'c8Confess3'],
+    [flags.captainDown, 'La risa', 'Murió riéndose, seguro de haber servido a su rey.', 'c8Laugh'],
+    [flags.captainDown, 'La pregunta', 'Mara teme haber sido un peón.', 'c8Pawn']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = el('li');

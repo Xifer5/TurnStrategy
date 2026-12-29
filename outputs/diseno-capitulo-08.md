@@ -39,7 +39,7 @@ Se llama **Ardan** (provisional). No se mueve por el mapa: baja con los protagon
 
 ## El final
 
-La risa y el silencio de los tres. No se explica nada más: ni la risa, ni el estado del rey, ni los otros seis capitanes.
+El [epílogo del Libro I](libro-01-epilogo-capitulo-08.md), rama de las reliquias: confesión del capitán en tres partes, su muerte y la reflexión de Mara. La crónica recoge las revelaciones solo después de oírlas. Siguen abiertos el general traidor, el estado del rey y lo que ha caído fuera.
 
 ## Provisional
 

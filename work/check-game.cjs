@@ -477,6 +477,8 @@ test('capítulo VIII: alianza por la escolta, órdenes finales y la risa', ({ ru
   assert(run("state.flags.captainDown && state.flags.pendingEnding && JSON.stringify(state.army) === mine"));
   run('openStoryEnding(); sceneQueue.length = 0;');
   assert(run("state.flags.chapterEightDone && chronicleChapterEight().length === 2"));
+  assert(run("EPILOGUE.every(id => SCENES[id] && state.flags['scene_' + id]) && JSON.stringify(chronicleWorldNow()).includes('Cetro Sagrado')"), 'el epílogo se cuenta');
+  assert(run("(state.flags.captainDown = false, !JSON.stringify([chronicleWorldNow(), chronicleMaraNow()]).includes('Cetro')) && (state.flags.captainDown = true)"), 'antes de la confesión no se sabe');
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
   assert(run("state.chapter === 8 && state.flags.captainDown && LIEUTENANT.name === 'Fujur' && state.bench"));
 });

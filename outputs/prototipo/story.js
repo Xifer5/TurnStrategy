@@ -90,5 +90,7 @@ function showNextScene() {
     lines.prepend(face);
   }
   dialog.showModal();
+  // Las escenas largas se leen desde arriba, no desde el botón que recibe el foco.
+  dialog.scrollTop = 0;
 }
 document.querySelector('#scene-dialog').addEventListener('close', () => { saveGame(true); showNextScene(); });
