@@ -78,8 +78,8 @@ function clanCity(id) {
     builtToday: state.lastBuildDay[id] === state.day,
     // En el III los cuatro castillos entregan sus tropas en el campamento.
     present: () => strongholdHere()?.id === id || heroAtCamp(),
-    // Los castillos humanos obedecen sin héroe: se construye y se recluta a la guarnición, como en Cantoalba.
-    remote: culture.look === 'human',
+    // Los que obedecen sin héroe construyen y reclutan a la guarnición, como Cantoalba.
+    remote: obeysFromAfar(castle),
     income: () => Math.max(0, ...effects().map(effect => effect.income || 0)),
     growth: unit => {
       const extra = effects().reduce((sum, effect) => sum + (effect.weeklyGrowth?.[unit.id] || 0), 0);

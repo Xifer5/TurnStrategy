@@ -59,8 +59,9 @@ function battleBlocked(scenario) {
 // --- Castillos lejanos ---
 // Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
 const remoteOrders = () => (state.chapter === 2 || state.chapter === 3) && Boolean(state.clan?.title);
-// Los castillos humanos obedecen sin héroe.
-const obeysFromAfar = castle => castle?.culture === 'human' || castle?.city?.look === 'human';
+// Los castillos humanos obedecen sin héroe. Los orcos también desde el IV de la horda: Mara ya es jefa de clan y la respetan.
+const clanRespects = () => state.chapter >= 14 || (state.chapter === 8 && Boolean(state.flags.choseStay));
+const obeysFromAfar = castle => Boolean(castle) && (castle.culture === 'human' || castle.city?.look === 'human' || (!castle.culture && !castle.city && clanRespects()));
 const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} ${state.chapter === 3 ? 'en el campamento, nadie entrega reclutas' : 'delante, aquí nadie mueve una piedra'}.`;
 function visitCastle(castle) {
   if (strongholdHere() === castle) openStronghold();

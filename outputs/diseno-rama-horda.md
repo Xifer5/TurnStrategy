@@ -16,7 +16,7 @@ Programada el 29 de diciembre de 2026 a partir de [tu documento](campana-rama-ho
 - **Sin segundo héroe del IV al VII.** Fujur está buscando las reliquias.
 - **Ejército inicial fijo en cada capítulo.** Se conservan nivel, objetos y hechizos.
 - **Enanos:** seis tropas sin mejoras y un castillo propio.
-- **VIII:** los castillos humanos obedecen sin héroe; orcos y enanos no.
+- **Castillos sin héroe:** los humanos siempre y los orcos desde el IV (Mara es jefa de clan y la respetan). Los enanos todavía piden un héroe.
 - El bastón y la especialización siguen sin resolver en esta rama.
 
 ## Provisional

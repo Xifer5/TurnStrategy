@@ -517,11 +517,21 @@ test('rama de la horda: de la decisión del III a sus capítulos', ({ run }) => 
   assert(run("mainChapter() === 3 && chronicleHorde().length === 6"), 'la crónica no cuenta la rama de las reliquias');
 });
 
+test('desde el IV de la horda, los castillos orcos obedecen sin héroe', ({ run }) => {
+  for (const chapter of [14, 15, 17]) {
+    run(`startHordeDirect(${chapter}); sceneQueue.length = 0; state.hero = { x: 10, y: 6 }; visitCastle(castleList()[0]);`);
+    assert(run("state.screen === 'castle' && cityData().remote && !cityData().present()"), `capítulo ${chapter}`);
+    run("showScreen('map')");
+  }
+  run("state.chapter = 2;");
+  assert(run("!obeysFromAfar(STRONGHOLDS[0])"), 'antes de ser respetada, hace falta un héroe');
+});
+
 test('rama de la horda: el VIII con castillos a elegir y su epílogo', ({ run }) => {
   run("startHordeDirect(8); sceneQueue.length = 0;");
   assert(run("state.chapter === 8 && state.move === 0 && takenStrongholds().length === 0"));
   assert(run("chooseEightCastles('orc', 'dwarf') && !chooseEightCastles('human', 'human')"));
-  assert(run("clanCity('home8').look === 'clan' && clanCity('pass8').look === 'dwarf' && state.army.clanRaiders > 0 && state.bench.army.dwarfWarriors > 0 && !clanCity('home8').remote"));
+  assert(run("clanCity('home8').look === 'clan' && clanCity('pass8').look === 'dwarf' && state.army.clanRaiders > 0 && state.bench.army.dwarfWarriors > 0 && clanCity('home8').remote && !clanCity('pass8').remote"));
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
   assert(run("clanCity('pass8').look === 'dwarf' && locations['3,3'].art.includes('enanos')"), 'la elección sobrevive al guardado');
   run("state.flags.captainDown = true; state.flags.pendingEnding = true; openEightFindings(); sceneQueue.length = 0;");
