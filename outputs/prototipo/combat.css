@@ -180,3 +180,36 @@
 .bf-unit.mirage-seen { opacity: .45; }
 #bf-ritual button { pointer-events: auto; min-height: 32px; margin-left: auto; padding: 4px 14px; flex: none; border: 1px solid var(--arcane-300); border-radius: var(--radius-m); background: var(--arcane-700); color: var(--parchment-50); cursor: pointer; }
 #bf-ritual button:disabled { opacity: .5; cursor: default; }
+
+/* --- Escenario pintado. Va al final para mandar sobre las casillas planas de arriba. --- */
+/* Rejilla ligera: se ve el paisaje y solo destaca lo que importa. */
+.bf-hex { background: color-mix(in srgb, var(--parchment-50) 22%, transparent); }
+.bf-hex::after { background: var(--fill, color-mix(in srgb, var(--ink-900) 22%, transparent)); }
+.bf-hex.reachable { --fill: color-mix(in srgb, var(--parchment-50) 24%, color-mix(in srgb, var(--ink-900) 30%, transparent)); }
+.bf-hex.reachable:hover { --fill: color-mix(in srgb, var(--gold-400) 55%, transparent); }
+
+/* Obstáculos: las montañas pintadas del mapa hacen de rocas. */
+.bf-hex.obstacle, .bf-stage[data-scenario^="tower"] .bf-hex.obstacle { background: transparent; --fill: transparent; }
+.bf-hex.obstacle::before, .bf-hex.gate::before, .bf-hex.rubble::before,
+.bf-stage[data-scenario^="tower"] .bf-hex.obstacle::before {
+  content: ""; inset: 2% 1%; background: url("art/mapa/montana-1.webp") center / contain no-repeat;
+}
+.bf-hex.obstacle[data-y="1"]::before, .bf-hex.obstacle[data-y="4"]::before, .bf-hex.obstacle[data-y="7"]::before { background-image: url("art/mapa/montana-2.webp"); }
+.bf-hex.obstacle[data-y="2"]::before, .bf-hex.obstacle[data-y="5"]::before { background-image: url("art/mapa/montana-3.webp"); }
+.bf-stage[data-scenario^="tower"] .bf-hex.obstacle::before { background-image: url("art/combate/muro.svg"); inset: 0; background-size: 118% auto; }
+
+.bf-stage .bf-hex.gate { background: transparent; --fill: transparent; }
+.bf-stage .bf-hex.gate::before { background-image: url("art/combate/puerta.svg"); inset: 0; background-size: 110% auto; }
+.bf-stage .bf-hex.gate.damaged::before { background-image: url("art/combate/puerta-rota.svg"); }
+.bf-stage .bf-hex.gate.damaged { --fill: color-mix(in srgb, var(--danger-500) 35%, transparent); }
+.bf-hex.rubble::before { background-image: url("art/combate/escombros.svg"); }
+.bf-stage .bf-hex.gate.target { background: var(--danger-300); }
+
+/* Tropas: más grandes, con los pies en el suelo y el color de su bando debajo. */
+.bf-unit { --team: var(--success-400); background: radial-gradient(ellipse 46% 15% at 50% 82%, color-mix(in srgb, var(--team) 60%, transparent) 0 55%, #0009 70%, transparent 100%); }
+.bf-unit.enemy { --team: var(--danger-500); }
+.bf-unit .unit-sprite { left: -27%; bottom: 14%; width: 154%; filter: drop-shadow(1px 3px 2px #000a); }
+.bf-unit.active .unit-sprite { filter: drop-shadow(0 0 2px var(--gold-300)) drop-shadow(0 0 7px var(--gold-300)); animation: bf-breathe 1.4s ease-in-out infinite; }
+@keyframes bf-breathe { 50% { translate: 0 -3%; } }
+@media (prefers-reduced-motion: reduce) { .bf-unit.active .unit-sprite { animation: none; } }
+
