@@ -177,6 +177,13 @@ function chronicleScene(id) {
   }));
   return details;
 }
+// Retrato de alguien que no habla, junto al momento de la crónica que lo revela.
+function chronicleFace(name) {
+  const face = portraitImg(name);
+  face.classList.add('chronicle-portrait');
+  face.alt = name;
+  return face;
+}
 function chronicleRoad() {
   const flags = state.flags;
   const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');

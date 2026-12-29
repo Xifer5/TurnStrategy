@@ -8,7 +8,7 @@ function element() {
     dataset: {}, style: { setProperty() {} }, children: [], hidden: false, disabled: false, open: false,
     textContent: '', innerHTML: '', value: '', clientWidth: 600, clientHeight: 400, offsetWidth: 100, offsetHeight: 80,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
-    append(...nodes) { this.children.push(...nodes); }, prepend() {}, replaceChildren(...nodes) { this.children = nodes; },
+    append(...nodes) { this.children.push(...nodes); }, prepend(...nodes) { this.children.unshift(...nodes); }, replaceChildren(...nodes) { this.children = nodes; },
     querySelector: () => element(), querySelectorAll: () => [], closest: () => null, matches: () => false,
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 }),
     animate: () => ({ finished: Promise.resolve() }), showModal() { this.open = true; }, close() { this.open = false; }
@@ -538,6 +538,16 @@ test('cada edificio élfico tiene su dibujo', ({ run }) => {
 test('cada retrato con nombre tiene su archivo', ({ run }) => {
   for (const [name, file] of Object.entries(JSON.parse(run('JSON.stringify(PORTRAITS)')))) assert(require('fs').existsSync(`outputs/prototipo/art/retratos/${file}.webp`), name);
   assert(run('portraitImg("Hydro").src.endsWith("art/retratos/hydro.webp")'));
+});
+
+test('el rey y el demonio salen en la crónica solo cuando se revelan', ({ run }) => {
+  const faces = () => run(`(() => { const all = []; const walk = node => { if (typeof node.alt === 'string' && node.alt) all.push(node.alt); (node.children || []).forEach(walk); }; [...chronicleChapterFour(), ...(state.chapter === 6 ? chronicleChapterSix() : [])].forEach(walk); return all.join(); })()`);
+  run('startChapterFourDirect()');
+  assert(faces() === '', faces());
+  run('state.flags.curseKnown = true');
+  assert(faces() === "El rey", "rey: [" + faces() + "]");
+  run('startChapterSixDirect(); state.flags.curseKnown = true; state.flags.hydroBeaten = true');
+  assert(faces() === 'El rey,Nhazir', faces());
 });
 
 console.log(`${passed} pruebas del juego correctas`);

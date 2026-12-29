@@ -5,7 +5,8 @@ const PORTRAITS = {
   'Capitana Elen': 'elen', 'Capitana Ilvane': 'ilvane', Hydro: 'hydro', Ozag: 'ozag', Archivista: 'archivista',
   'Vecina del Vado': 'vecina', 'Jefe disidente': 'disidente',
   'Castellano Torvel': 'torvel', 'Castellana Nerys': 'nerys', 'Castellano Aelar': 'aelar',
-  'Caudillo Urzag': 'urzag', 'Señor Aldemar': 'aldemar', 'Dama Saelin': 'saelin'
+  'Caudillo Urzag': 'urzag', 'Señor Aldemar': 'aldemar', 'Dama Saelin': 'saelin',
+  'El rey': 'rey', Nhazir: 'nhazir' // No hablan: solo salen en la crónica.
 };
 function portraitImg(name) {
   const img = document.createElement('img');

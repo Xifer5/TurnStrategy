@@ -541,6 +541,7 @@ function chronicleChapterFour() {
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene, master]) => {
     const item = el('li');
     item.append(el('b', '', name), el('p', '', text));
+    if (name === 'No era un veneno') item.prepend(chronicleFace('El rey'));
     if (scene && flags[`scene_${scene}`]) item.append(chronicleScene(scene));
     if (master) item.append(masterMemories(master));
     return item;

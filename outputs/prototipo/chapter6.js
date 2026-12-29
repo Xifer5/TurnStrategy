@@ -284,6 +284,7 @@ function chronicleChapterSix() {
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = el('li');
     item.append(el('b', '', name), el('p', '', text));
+    if (scene === 'c6Name') item.prepend(chronicleFace(DEMON_NAME));
     if (scene && flags[`scene_${scene}`]) item.append(chronicleScene(scene));
     // Al oír el nombre, se puede volver a la noche del brujo.
     if (scene === 'c6Name' && flags.scene_c3Why) item.append(chronicleScene('c3Why'));
