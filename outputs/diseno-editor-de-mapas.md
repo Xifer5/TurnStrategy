@@ -1,6 +1,6 @@
 # Editor de mapas · diseño
 
-Estado: **propuesta, sin programar**. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
+Estado: **etapa 1 programada** (formato y capítulo I); el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
 
 ## 1. Qué es
 
@@ -111,6 +111,14 @@ Reglas del formato:
 - `formato` permite cambiarlo más adelante sin romper mapas viejos.
 - El archivo **solo tiene datos**. Nada dentro de él se ejecuta, y los nombres se muestran como texto, porque el mapa puede venir de otra persona.
 - Lo que pasa en la partida (quién tomó qué, lo recogido) va en el guardado, no en el mapa.
+
+### Lo programado en la etapa 1
+
+- El cargador y la revisión están en `prototipo/map-format.js`; el capítulo I, en `prototipo/maps/capitulo-01.js`.
+- El mapa del capítulo va dentro de un archivo `.js` porque el juego se abre sin servidor y así no puede leer un `.json` suelto. El contenido son los mismos datos. Los mapas que importe el usuario serán `.json`.
+- La campaña usa dos cosas que el editor no ofrecerá: la pieza `lugar` (atalaya, santuario, aldea, rastro, avanzada, torre, frontera) y el campo `guardia`, que nombra una guarnición concreta. La victoria `historia` significa que manda el guion.
+- Los guardianes por facción y fuerza todavía no se admiten: son de la etapa 2.
+- La revisión rechaza nombres con `<` o `>`.
 
 ## 4. Pantallas
 

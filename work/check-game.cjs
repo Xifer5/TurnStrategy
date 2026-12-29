@@ -432,4 +432,18 @@ test('capítulo VI: faros, espejismos, Hydro y la decisión', ({ run }) => {
   assert(run("state.clan.six.letters === 5 && elfGarrisonFactor('hydroTower') === 1.25"), 'las cartas llegan y la torre se refuerza');
 });
 
+test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
+  assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
+  assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));
+  run("globalThis.bad = change => { const data = JSON.parse(JSON.stringify(CHAPTER_ONE_DATA)); change(data); return MapFormat.check(data); };");
+  assert(run("bad(d => { d.formato = 9; }).errors.length === 1"));
+  assert(run("bad(d => { d.terreno[0] = 'X'.repeat(20); }).errors[0].includes('terreno')"));
+  assert(run("bad(d => { d.piezas.push({ tipo: 'cofre', en: [2, 4], oro: 1 }); }).errors[0].includes('dos piezas')"));
+  assert(run("bad(d => { d.piezas[0].nombre = '<img onerror=x>'; }).errors.length === 1"));
+  assert(run("bad(d => { d.piezas = d.piezas.slice(1); }).errors.some(e => e.includes('no tiene castillo'))"));
+  // Un muro de montaña delante de la salida: el castillo queda encerrado fuera.
+  assert(run("bad(d => { d.terreno = d.terreno.map(row => row.slice(0, 5) + 'M' + row.slice(6)); d.jugadores[0].heroeEn = [10, 7]; d.piezas = d.piezas.filter(p => p.en[0] !== 5); }).errors.some(e => e.includes('no puede llegar'))"));
+  assert(run("(() => { try { MapFormat.read({}); return false; } catch { return true; } })()"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);
