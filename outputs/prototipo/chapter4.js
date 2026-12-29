@@ -511,25 +511,38 @@ function renderChapterFourObjectives() {
   locate.onclick = pending ? () => focusMissionTarget(pending.target) : null;
   document.querySelector('#optional-objective').replaceChildren();
 }
+// Las conversaciones con cada maestro quedan para releerlas.
+function masterMemories(id) {
+  const master = MASTERS[id], four = chapterFour(), details = el('details');
+  const lines = [...master.memory, ...master.topics.filter(([key]) => four.heard?.[id]?.includes(key)).flatMap(topic => topic[2]), ...(master.replies[four.told[id]] || [])];
+  details.append(el('summary', '', `Volver a leer: ${master.scene}`), ...lines.map(([who, text]) => {
+    const line = el('p');
+    if (who) line.append(el('b', '', `${who}: `));
+    line.append(document.createTextNode(text));
+    return line;
+  }));
+  return details;
+}
 function chronicleChapterFour() {
   const flags = state.flags, told = chapterFour().told;
-  const HOW = { all: 'Mara lo contó todo.', part: 'Mara contó una parte.', none: 'Mara habló de otra cosa.' };
+  const HOW = { all: 'Mara lo contó todo: el gusto por castigar y la vergüenza de sus victorias. No la absolvió, y tampoco apartó la cara.', part: 'Mara contó una parte. Queda algo sin decir, y los dos lo saben.', none: 'Mara habló de otra cosa. La puerta queda abierta.' };
   const list = el('ol');
   const steps = [
-    [true, 'El regreso', 'Mara vuelve con el consejero a una corte que espera.', 'c4Arrive'],
-    [flags.curseKnown, 'No era un veneno', 'El rey ha sido maldecido.', 'c4Curse'],
-    [flags.curseKnown, 'Tres reliquias', 'Dos en reinos élficos; la tercera, sin paradero.', 'c4Relics'],
-    [flags.ringGiven, 'El anillo', 'El consejero se queda y entrega su anillo.', 'c4Ring'],
-    [told.druid, 'El druida', HOW[told.druid]],
-    [told.mage, 'El maestro mago', HOW[told.mage]],
+    [true, 'El regreso', 'Vuelve con la Mano Izquierda a una ciudadela que habla en voz baja. Los hijos del rey esperan en la escalera y su maestro, envejecido, la abraza antes de saber decir nada.', 'c4Arrive'],
+    [flags.curseKnown, 'No era un veneno', 'Meses de antídotos contra algo que no estaba. El consejero hace asomar las marcas bajo la piel: el rey ha sido maldecido.', 'c4Curse'],
+    [flags.curseKnown, 'Tres reliquias', 'El consejero no puede dejar al rey ni puede dar órdenes: pide. Dos reliquias están en reinos élficos; de la tercera no sabe nada.', 'c4Relics'],
+    [flags.ringGiven, 'El anillo', 'Se quita un anillo que ha dejado marca en su dedo. Con él un bastión la reconocerá, aunque nadie le promete que la crean.', 'c4Ring'],
+    [chapterFour().visits.includes('druid'), 'El druida', HOW[told.druid] || 'Volvió a la casa del bosque y todavía no ha dicho lo que la trae.', null, 'druid'],
+    [chapterFour().visits.includes('mage'), 'El maestro mago', HOW[told.mage] || 'Volvió a su pupitre junto a la ventana y todavía no ha dicho lo que la trae.', null, 'mage'],
     [state.study?.family, 'Los estudios', `Mara estudia magia ${FAMILY_STUDIES[state.study?.family]?.name.toLowerCase()}.`],
     [state.study?.staff, 'El bastón', `Acepta el ${STAFFS[state.study?.staff]?.name.toLowerCase()}.`],
-    [flags.chapterFourDone, 'La partida', 'El consejero se queda ante el rey y Mara toma el camino del este.']
+    [flags.chapterFourDone, 'La partida', 'El consejero se queda ante el rey contando latidos y Mara toma el camino del este, con un plazo que nadie sabe medir.']
   ];
-  list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
+  list.append(...steps.filter(([done]) => done).map(([, name, text, scene, master]) => {
     const item = el('li');
     item.append(el('b', '', name), el('p', '', text));
     if (scene && flags[`scene_${scene}`]) item.append(chronicleScene(scene));
+    if (master) item.append(masterMemories(master));
     return item;
   }));
   return [el('h3', '', 'Capítulo IV · Lo que el tiempo no cura'), list];

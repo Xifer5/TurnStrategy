@@ -460,11 +460,11 @@ function renderChapterFiveObjectives() {
 function chronicleChapterFive() {
   const flags = state.flags, list = el('ol');
   const steps = [
-    [true, 'El anillo', 'Un bastión élfico la deja entrar por el anillo del consejero.', 'c5Arrive'],
-    [true, 'La acusación', 'Hydro dice que Mara sirve a los demonios.', 'c5Accuse'],
-    [five().answered, 'La respuesta', 'El consejero confirma su palabra; Hydro dice que es falsa.', 'c5Answer'],
+    [true, 'El anillo', 'La guardia reconoce el anillo y la deja entrar. Reconocer la joya no es creer a quien la trae.', 'c5Arrive'],
+    [true, 'La acusación', 'Hydro, alto elfo y mago, dice que Mara sirve a los demonios y pregunta por qué la Mano Izquierda no ha venido en persona.', 'c5Accuse'],
+    [five().answered, 'La respuesta', 'El consejero confirma desde la corte que él le dio el anillo. Hydro responde que la carta es falsa: ninguna prueba basta a quien ya ha decidido.', 'c5Answer'],
     ...five().choices.map((choice, index) => [true, `Vencidos ${index + 1}`, `${ELF_CHOICES[choice].label}.`, hydroScene(index + 1)]),
-    [flags.scene_c5Records, 'Los registros', 'Hydro se llevó las dos reliquias y dice saber dónde está la tercera.', 'c5Records']
+    [flags.scene_c5Records, 'Los registros', 'Mientras ella luchaba por las fortalezas, Hydro sacó las dos reliquias de su custodia. Los registros dicen además que sabe dónde está la tercera.', 'c5Records']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = el('li');

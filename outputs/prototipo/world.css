@@ -50,6 +50,8 @@ dialog.sheet .chronicle-tabs button[aria-pressed="true"] { background: #e5c885; 
 #chronicle-body h3 { margin: 14px 0 4px; color: #f0d99c; font-size: 16px; }
 #chronicle-body p { margin: 4px 0 8px; }
 #chronicle-body ol { padding-left: 20px; }
+.chronicle-index { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+dialog.sheet #chronicle-body .chronicle-index button { width: auto; min-height: 32px; margin: 0; padding: 4px 10px; font-size: 13px; }
 #chronicle-body summary { cursor: pointer; color: #e5c885; min-height: 32px; }
 #chronicle-body details { margin-bottom: 8px; padding-left: 8px; border-left: 3px solid #8a7444; }
 @media (max-width: 599px) { #open-chronicle span { display: none; } }

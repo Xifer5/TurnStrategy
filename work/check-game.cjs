@@ -138,7 +138,7 @@ test('la crónica cuenta solo lo ya vivido y no adelanta la maldición', ({ run 
   assert.strictEqual(run('CHRONICLE_STEPS.filter(step => step.done(state.flags)).length'), 1);
   run("state.flags.trailFound = true; openChronicle();");
   assert.strictEqual(run('CHRONICLE_STEPS.filter(step => step.done(state.flags)).length'), 2);
-  assert(!/maldi|reliquia/i.test(run('JSON.stringify([CHRONICLE_WORLD, CHRONICLE_MARA, CHRONICLE_STEPS.map(s => [s.title, s.text])])')));
+  assert(!/maldi|reliquia|Hydro|horda/i.test(run('JSON.stringify([CHRONICLE_WORLD, chronicleWorldNow(), CHRONICLE_MARA, chronicleMaraNow(), CHRONICLE_STEPS.map(s => [s.title, s.text])])')), 'la crónica no adelanta la historia');
 });
 
 test('el capítulo II llega con la expedición, sus reclutas y la moral del clan', ({ run }) => {
@@ -292,6 +292,7 @@ test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }
   assert(run("daysLeft() === 0 && !state.clan.four.visits.includes('home') && state.clan.four.visits.length === 3"));
   run("endDay(); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
   assert(run("state.chapter === 4 && state.flags.ringGiven && state.clan.four.told.druid === 'part' && chronicleChapterFour().length === 2"));
+  assert(run("/maldecido/.test(JSON.stringify(chronicleWorldNow())) && !/Hydro/.test(JSON.stringify([chronicleWorldNow(), chronicleMaraNow()]))"));
 });
 
 test('cada héroe tiene su ficha', ({ run }) => {

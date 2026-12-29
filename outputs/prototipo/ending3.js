@@ -116,12 +116,12 @@ function chronicleChapterThree() {
   const heading = document.createElement('h3'), list = document.createElement('ol'), flags = state.flags;
   heading.textContent = 'Capítulo III · La voz que queda';
   const steps = [
-    [true, 'Las Tierras Calladas', 'El camino del brujo lleva a unas tierras sin humo ni ejércitos.', 'quietArrival'],
-    [flags.sorcererBeaten, 'Los cautivos', 'El consejero está libre y ya sabe lo del rey.', 'c3Free'],
-    [flags.sorcererBeaten, 'Los que quedaron', 'La horda se había ido. Mara venció a quienes no podían seguirla.', 'c3Rear'],
-    [flags.sorcererBeaten, 'Lo que dejaron atrás', 'Lo que pensó de sus victorias al saberlo.', 'c3Night'],
-    [flags.sorcererBeaten, 'La voz', 'Un espíritu avisó de una guerra. El brujo dio un nombre.', 'c3Why'],
-    [flags.sorcererBeaten, 'Dos peticiones', 'El brujo pide ayuda; el consejero, volver.', 'c3Ask'],
+    [true, 'Las Tierras Calladas', 'El camino del brujo lleva a unas tierras sin humo ni ejércitos. Los puestos están vacíos y las rutas de provisión apuntan a otra parte, no a la frontera humana.', 'quietArrival'],
+    [flags.sorcererBeaten, 'Los cautivos', 'El brujo usaba los cuerpos de los elfos para gritar hacia sus dioses. Ahora están libres, y el consejero ya sabe que su amigo el rey ha caído.', 'c3Free'],
+    [flags.sorcererBeaten, 'Los que quedaron', 'La horda se había ido. Las torres, los castillos, el título: todo lo ganó contra quienes eran demasiado viejos o demasiado jóvenes para seguirla.', 'c3Rear'],
+    [flags.sorcererBeaten, 'Lo que dejaron atrás', 'Se había sentido superior por vencer. No puede devolver la vida a nadie cambiando el nombre de lo que hizo.', 'c3Night'],
+    [flags.sorcererBeaten, 'La voz', 'Los dioses orcos callan. Un espíritu avisó hace un año de una guerra, y el brujo pronunció un nombre que Mara no olvida. Su miedo era real; eso no borra lo que hizo a los cautivos.', 'c3Why'],
+    [flags.sorcererBeaten, 'Dos peticiones', 'El brujo, vencido, pide ayuda contra lo que viene. El consejero pide volver antes de que el rey muera. No puede conducir las dos marchas.', 'c3Ask'],
     [chosenPath(), 'La decisión', chosenPath()?.title || '']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
