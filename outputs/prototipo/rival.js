@@ -1,12 +1,21 @@
 // El rival de la escaramuza: un héroe que construye, recluta, recoge, conquista y ataca. Etapa 3 del editor.
 const RIVAL_MOVE = 10, RIVAL_RETURN = 7, CASTLELESS_DAYS = 7, BUILD_RESERVE = 1000;
 const RIVAL_HERO = { attack: 2, defense: 2, magic: 0, power: 1, schools: {} };
-const RIVAL_ARMY = { clanRaiders: 24, clanArchers: 14, clanBreakers: 6 };
-const RIVAL_RETURN_ARMY = { clanRaiders: 16, clanArchers: 8 };
-BOSSES.rival = { name: 'Caudillo Urzag', attack: 2, defense: 2, trait: 'El héroe enemigo de la escaramuza.' };
-PORTRAITS[BOSSES.rival.name] = initialPortrait('U', '#7a2f26');
+// Quién manda enfrente según su pueblo. Nombres y retratos provisionales.
+const RIVALS = {
+  orco: { name: 'Caudillo Urzag', letter: 'U', army: { clanRaiders: 24, clanArchers: 14, clanBreakers: 6 }, back: { clanRaiders: 16, clanArchers: 8 } },
+  humano: { name: 'Señor Aldemar', letter: 'A', army: { spearmen: 24, archers: 14, swordsmen: 6 }, back: { spearmen: 16, archers: 8 } },
+  elfo: { name: 'Dama Saelin', letter: 'S', army: { elfScouts: 24, elfArchers: 14, elfGuards: 6 }, back: { elfScouts: 16, elfArchers: 8 } }
+};
+const rivalFaction = () => state.skirmish.map.jugadores[1]?.faccion || 'orco';
+BOSSES.rival = { name: RIVALS.orco.name, attack: 2, defense: 2, trait: 'El héroe enemigo de la escaramuza.' };
+function nameRival() {
+  const kind = RIVALS[rivalFaction()];
+  BOSSES.rival.name = kind.name;
+  PORTRAITS[kind.name] = initialPortrait(kind.letter, '#7a2f26');
+}
 encounterFlags.rival = 'sk_rival';
-rewards.rival = { gold: 300, text: 'El Caudillo Urzag huye sin su ejército. Ganas 300 de oro.' };
+rewards.rival = { gold: 300, text: 'El héroe enemigo huye sin su ejército. Ganas 300 de oro.' };
 
 const rival = () => state.skirmish.rival;
 const rivalAlive = () => rival().x != null;
@@ -35,7 +44,7 @@ function skirmishGarrison(scenario) {
   if (state.chapter !== 0) return null;
   const troops = scenario === 'rival' ? skirmishTroops(rival().army) : defendersOf(scenario);
   if (!troops) return null;
-  if (!troops.length) troops.push(...skirmishTroops({ clanRaiders: 1 }));
+  if (!troops.length) troops.push(...skirmishTroops({ [SKIRMISH_TIERS[rivalFaction()][0]]: 1 }));
   return { avatar: troops[0].kind, troops };
 }
 function skirmishFoe(scenario) {
@@ -51,7 +60,7 @@ function setupRival() {
   const player = skirmishPlayer(), enemy = state.skirmish.map.jugadores[1];
   state.skirmish.guard = {};
   state.skirmish.over = null;
-  state.skirmish.rival = { id: enemy?.id || 'nadie', x: enemy ? enemy.heroeEn[0] : null, y: enemy ? enemy.heroeEn[1] : null, army: { ...RIVAL_ARMY }, resources: { gold: 2000, wood: 10, stone: 10, essence: 2 }, sites: [], rest: 0, returnDay: 0, homeless: 0 };
+  state.skirmish.rival = { id: enemy?.id || 'nadie', x: enemy ? enemy.heroeEn[0] : null, y: enemy ? enemy.heroeEn[1] : null, army: { ...RIVALS[enemy?.faccion || 'orco'].army }, resources: { gold: 2000, wood: 10, stone: 10, essence: 2 }, sites: [], rest: 0, returnDay: 0, homeless: 0 };
   if (!enemy) return;
   for (const castle of skirmishCastles()) if (castle.initialOwner === enemy.id && castle.initialOwner !== player.id) {
     state.skirmish.guard[castle.id] = countsOf({ units: strengthGarrison(castle.faction, castle.strength).troops.map(troop => ({ side: 'enemy', kind: troop.kind, count: troop.count })) }, 'enemy');
@@ -224,7 +233,7 @@ function rivalTurn(events) {
   const own = skirmishCastles().filter(rivalOwns);
   if (!rivalAlive() && own.length && state.day >= rival().returnDay) {
     const home = atCell(own[0].at);
-    Object.assign(rival(), home, { army: { ...RIVAL_RETURN_ARMY }, rest: 0 });
+    Object.assign(rival(), home, { army: { ...RIVALS[rivalFaction()].back }, rest: 0 });
     events.lines.push(`${BOSSES.rival.name} reúne un nuevo ejército en ${own[0].name}.`);
   }
   rivalEconomy(events);

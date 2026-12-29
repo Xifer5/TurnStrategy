@@ -50,6 +50,8 @@ function openSlots(mode) {
   dialog.showModal();
 }
 function saveGame(quiet = false, storageKey = SAVE_KEY) {
+  // Probar un mapa del editor no puede pisar ninguna partida.
+  if (state.chapter === 0 && state.skirmish?.test) { if (!quiet) notify('Es una prueba del editor: no se guarda.'); return false; }
   const payload = {
     version: 4, savedAt: new Date().toISOString(),
     state: { ...state, revealed: [...state.revealed], visited: [...state.visited], gathered: [...state.gathered], ownedSites: [...state.ownedSites], buildings: [...state.buildings] }

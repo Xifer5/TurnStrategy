@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="hero.css">
   <link rel="stylesheet" href="world.css">
   <link rel="stylesheet" href="title.css">
+  <link rel="stylesheet" href="editor.css">
 </head>
 <body>
   <div class="app-shell">
@@ -308,6 +309,7 @@
         <button type="button" id="start-chapter-six">Empezar en el capítulo VI</button>
         <span>Sin historia</span>
         <button type="button" id="start-skirmish">Escaramuza: Los dos pasos</button>
+        <button type="button" id="open-editor">Editor de mapas</button>
         <button type="button" data-open-menu="main">← Volver</button>
       </nav>
       <div class="title-menu" data-menu="options" role="group" aria-label="Opciones" hidden>
@@ -328,6 +330,8 @@
       <div class="intro-actions"><button type="button" id="intro-skip">Saltar</button><button type="button" id="intro-back">← Atrás</button><button type="button" id="intro-next" class="primary"></button></div>
     </div>
   </dialog>
+  <dialog id="map-editor" aria-label="Editor de mapas"></dialog>
+  <button type="button" id="editor-return" hidden>← Volver al editor</button>
   <script src="faction-data.js"></script>
   <script src="combat-rules.js"></script>
   <script src="map-format.js"></script>
@@ -360,6 +364,8 @@
   <script src="maps/escaramuza-01.js"></script>
   <script src="skirmish.js"></script>
   <script src="rival.js"></script>
+  <script src="editor.js"></script>
+
   <script src="title.js"></script>
   <script src="main.js"></script>
 </body>

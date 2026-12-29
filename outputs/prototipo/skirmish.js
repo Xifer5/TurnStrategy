@@ -35,6 +35,7 @@ function strengthGarrison(faction, strength) {
 }
 // Da de alta las guarniciones del mapa. Se repite al cargar una partida: es lo mismo cada vez.
 function registerSkirmish() {
+  nameRival();
   const add = (id, flag, faction, strength, layout, text) => {
     enemyGarrisons[id] = strengthGarrison(faction, strength);
     encounterFlags[id] = flag;
@@ -68,11 +69,12 @@ function skirmishTitle(scenario) {
   return [scenario.startsWith('c:') ? 'ASEDIO' : 'ENCUENTRO', locations[scenario.slice(2)]?.name || 'Combate'];
 }
 
-function startSkirmish(data) {
+// Con «test» es una prueba desde el editor: no se guarda nada.
+function startSkirmish(data, { test = false } = {}) {
   const { errors } = MapFormat.check(data);
   if (errors.length) { notify(`Ese mapa no se puede jugar. ${errors[0]}`); return false; }
   const map = JSON.parse(JSON.stringify(data));
-  Object.assign(state, createInitialState(), { chapter: 0, campaignStarted: true, skirmish: { map, owners: {} }, clan: { cities: {}, morale: 0 } });
+  Object.assign(state, createInitialState(), { chapter: 0, campaignStarted: true, skirmish: { map, owners: {}, test }, clan: { cities: {}, morale: 0 } });
   setChapterMap(0);
   const player = skirmishPlayer(), [x, y] = player.heroeEn;
   Object.assign(state, { hero: { x, y }, selected: { x, y }, lastSafePosition: { x, y } });

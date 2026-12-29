@@ -1,6 +1,6 @@
 # Editor de mapas · diseño
 
-Estado: **etapas 1, 2 y 3 programadas**; el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
+Estado: **etapas 1 a 4 programadas**; la 5 (compartir) es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
 
 ## 1. Qué es
 
@@ -135,6 +135,15 @@ Reglas del formato:
 - Ganas cuando no le queda ningún castillo. Pierdes si caes sin castillos, o si pasas 7 días sin ninguno.
 - Simulado: sin moverte, pierdes hacia el día 17; yendo directo a sus castillos se gana el día 16.
 - Fuera: hechizos del rival, más de un rival y niveles de dificultad.
+
+### Lo programado en la etapa 4
+
+- El editor está en `prototipo/editor.js`, en «Juego nuevo → Editor de mapas».
+- «Mis mapas»: crear (tres tamaños), jugar, editar, duplicar, borrar y copiar el ejemplo. Se guardan en el navegador.
+- Pintar con pincel fino, pincel 3 × 3, rectángulo o relleno; colocar, mover, cambiar y borrar piezas; poner las salidas; deshacer.
+- La revisión impide jugar un mapa roto y avisa si falta oro cerca o hay un guardián fuerte junto a una salida.
+- «Probar» juega el mapa sin guardar nada y permite volver al editor. «Jugar» lo guarda como una partida normal.
+- Fuera, respecto a las pantallas propuestas: rehacer, mapas sin rival, otras condiciones de victoria, ejército inicial a medida y exportar a archivo (etapa 5).
 
 ## 4. Pantallas
 

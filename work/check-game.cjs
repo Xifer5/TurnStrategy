@@ -493,4 +493,30 @@ test('escaramuza: el rival recluta, toma minas y castillos, se le vence y puede 
   assert(run("state.skirmish.over === 'lost'"));
 });
 
+test('editor: crear, pintar, colocar, revisar, guardar y probar un mapa sin tocar la partida', ({ run, store }) => {
+  run("globalThis.map = editorBlank(20, 12, 'Prueba');");
+  assert(run("MapFormat.check(map).errors.length === 0 && MapFormat.check(map).warnings.length === 2"), 'sin minas, avisa a los dos bandos');
+  assert(run('editorLine([2, 0], [2, 5]).length === 6 && editorLine([0, 0], [3, 3])[1][0] === 1'));
+  run("editorPlace(map, 'mina', 3, 6); editorPlace(map, 'mina', 16, 6);");
+  assert(run('MapFormat.check(map).warnings.length === 0'));
+  run("editorPlace(map, 'guardian', 4, 6).fuerza = 'fuerte'; editorPlace(map, 'cofre', 12, 2);");
+  assert(run("MapFormat.check(map).warnings.length === 1 && editorMessage(MapFormat.check(map).warnings[0]).includes('salida de tu bando (columna 5, fila 7)')"));
+  run("editorPaint(map, editorRect([9, 0], [9, 11]), 'M');");
+  assert(run("MapFormat.check(map).errors.length > 0 && map.terreno[5][9] === 'M' && editorFill(map, [0, 0]).length === 9 * 12"), 'una muralla entera separa a los bandos');
+  assert(run("typeof editorPlace(map, 'cofre', 9, 5) === 'string' && typeof editorPlace(map, 'cofre', 3, 6) === 'string'"));
+  run("const own = editorPieceAt(map, 1, 6); editorMove(map, own, 1, 3);");
+  assert(run("map.jugadores[0].heroeEn[1] === 3"), 'el héroe se va con su castillo');
+  run("editorSetFaction(map, 'j2', 'elfo'); editorSetFaction(map, 'j1', 'orco');");
+  assert(run("editorPieceAt(map, 18, 6).faccion === 'elfo' && editorPieceAt(map, 1, 3).faccion === 'orco'"));
+  run("editorPaint(map, editorRect([9, 6], [9, 6]), '=');");
+  assert(run('MapFormat.check(map).errors.length === 0'), 'un paso lo arregla');
+  assert(run("saveStoredMap('a', map) && storedMaps().length === 1 && storedMaps()[0].data.nombre === 'Prueba'"));
+  run("saveGame(true); globalThis.before = localStorage.getItem(SAVE_KEY); startSkirmish(map, { test: true }); sceneQueue.length = 0;");
+  assert(run("state.chapter === 0 && state.army.clanRaiders === 40 && BOSSES.rival.name === 'Dama Saelin' && state.skirmish.rival.army.elfScouts === 24"));
+  run("for (let i = 0; i < 5; i++) { state.asleep = true; endDay(); if (state.screen !== 'map') showScreen('map'); } autosaveWeek();");
+  assert(run('localStorage.getItem(SAVE_KEY) === before && localStorage.getItem(`${SAVE_KEY}-week`) === null && !saveGame(true)'));
+  run("localStorage.setItem(MAPS_KEY, 'no es json');");
+  assert(run('storedMaps().length === 0'));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

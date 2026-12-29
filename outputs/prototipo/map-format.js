@@ -29,6 +29,20 @@ const MapFormat = (() => {
     return seen;
   }
 
+  // Pasos andando desde una casilla hasta cada una de las que se alcanzan.
+  function steps(data, from) {
+    const found = new Map([[at(from), 0]]), queue = [from];
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      for (const [x, y] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+        if (x < 0 || y < 0 || x >= data.ancho || y >= data.alto || found.has(at([x, y])) || BLOCKED.includes(data.terreno[y][x])) continue;
+        found.set(at([x, y]), found.get(at([cx, cy])) + 1);
+        queue.push([x, y]);
+      }
+    }
+    return found;
+  }
+
   // Devuelve { errors, warnings }. Con errores el mapa no se puede jugar.
   function check(data) {
     const errors = [], warnings = [], fail = message => errors.push(message);
@@ -72,6 +86,13 @@ const MapFormat = (() => {
       if (!data.piezas.some(piece => piece?.tipo === 'castillo' && piece.dueno === player?.id)) fail(`${player?.id} no tiene castillo.`);
     }
     if (data.victoria.tipo === 'castillos' && data.jugadores.length < 2) fail('Para tomar castillos enemigos hacen falta dos jugadores.');
+    const starts = new Set();
+    for (const player of data.jugadores) if (inside(player?.heroeEn)) {
+      const cell = at(player.heroeEn), piece = data.piezas.find(entry => Array.isArray(entry?.en) && at(entry.en) === cell);
+      if (starts.has(cell)) fail(`Los dos héroes empiezan en la misma casilla (${cell}).`);
+      starts.add(cell);
+      if (piece && !(piece.tipo === 'castillo' && piece.dueno === player.id)) fail(`El héroe de ${player.id} empieza encima de otra pieza (${cell}).`);
+    }
     if (errors.length) return { errors, warnings };
 
     for (const player of data.jugadores) {
@@ -81,6 +102,12 @@ const MapFormat = (() => {
         const message = `${player.id} no puede llegar a ${piece.nombre || piece.tipo} (${at(piece.en)}).`;
         (piece.tipo === 'castillo' ? errors : warnings).push(message);
       }
+    }
+    // Consejos para que la partida sea jugable; no impiden jugar.
+    if (data.victoria.tipo === 'castillos') for (const player of data.jugadores) {
+      const found = steps(data, player.heroeEn);
+      if (!data.piezas.some(piece => piece.tipo === 'mina' && piece.recurso === 'oro' && found.get(at(piece.en)) <= 16)) warnings.push(`${player.id} no tiene ninguna mina de oro cerca.`);
+      for (const piece of data.piezas) if (piece.tipo === 'guardian' && ['fuerte', 'muy-fuerte'].includes(piece.fuerza) && found.get(at(piece.en)) <= 3) warnings.push(`Hay un guardián ${piece.fuerza} pegado a la salida de ${player.id} (${at(piece.en)}).`);
     }
     return { errors, warnings };
   }
