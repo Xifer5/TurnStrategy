@@ -186,7 +186,13 @@ function openChest(loc, id) {
   const dialog = document.querySelector('#chest-dialog');
   dialog.dataset.id = id;
   document.querySelector('#chest-gold').textContent = `${loc.gold} de oro`;
-  document.querySelector('#chest-xp').textContent = `${Math.round(loc.gold / 5)} de experiencia`;
+  const xp = Math.round(loc.gold / 5), stats = state.heroStats, total = stats.xp + xp;
+  document.querySelector('#chest-xp').textContent = `${xp} de experiencia`;
+  document.querySelector('#chest-gold-after').textContent = `Tu oro: ${state.resources.gold} → ${state.resources.gold + loc.gold}`;
+  // Solo Mara gana experiencia: hay que decirlo antes de elegir.
+  document.querySelector('#chest-xp-after').textContent = isLieutenant() ? 'Solo Mara gana experiencia.'
+    : total >= stats.nextXp ? `¡Mara sube al nivel ${stats.level + 1}!` : `Mara: ${stats.xp} → ${total} de ${stats.nextXp}`;
+  document.querySelector('#chest-xp-bar').style.width = `${isLieutenant() ? 0 : Math.min(100, total / stats.nextXp * 100)}%`;
   dialog.showModal();
 }
 for (const button of document.querySelectorAll('[data-chest]')) button.addEventListener('click', () => {

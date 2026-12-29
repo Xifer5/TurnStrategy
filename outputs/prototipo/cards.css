@@ -1,0 +1,40 @@
+/* Tarjetas de «elige una»: cofre y subida de nivel. Dibujo, lo que ganas y qué cambia. */
+#chest-dialog { text-align: center; width: min(520px, 94vw); }
+#chest-dialog .chest-art { display: block; width: 104px; height: 104px; margin: -4px auto 0; background: url("art/mapa/cofre.webp") center / contain no-repeat; }
+#chest-dialog > p { margin: 0 0 14px; color: var(--sage-200); }
+
+dialog.sheet .sheet-choices button.reward-card, #level-up-options button {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+  padding: 16px 12px; text-align: center;
+  border: 2px solid var(--gold-600); border-radius: var(--radius-l);
+  background: linear-gradient(var(--ink-600), var(--ink-800));
+  color: var(--parchment-50);
+  transition: translate .15s, border-color .15s, box-shadow .15s;
+}
+dialog.sheet .sheet-choices button.reward-card:hover, dialog.sheet .sheet-choices button.reward-card:focus-visible,
+#level-up-options button:hover, #level-up-options button:focus-visible {
+  translate: 0 -3px; border-color: var(--gold-300);
+  background: linear-gradient(var(--ink-500), var(--ink-700));
+  box-shadow: 0 8px 20px #0008, inset 0 0 0 1px color-mix(in srgb, var(--gold-300) 40%, transparent);
+}
+
+.reward-art {
+  display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 2px;
+  border: 1px solid var(--gold-600); border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, var(--gold-700), var(--ink-900));
+  color: var(--gold-300); font-size: 34px;
+}
+.reward-art.gold-pile { background: url("art/mapa/oro.webp") center / 82% no-repeat, radial-gradient(circle at 50% 35%, var(--gold-700), var(--ink-900)); }
+.reward-card strong, #level-up-options strong { font-family: var(--font-title); font-size: var(--text-xl); color: var(--gold-300); }
+.reward-card small, #level-up-options small { font-size: var(--text-m); color: var(--parchment-100); line-height: 1.4; }
+.reward-bar { width: 100%; max-width: 150px; height: 6px; margin-top: auto; overflow: hidden; border-radius: var(--radius-s); background: var(--ink-900); }
+.reward-bar span { display: block; height: 100%; background: var(--gold-400); }
+.reward-rank { padding: 1px 10px; border: 1px solid var(--gold-600); border-radius: var(--radius-l); font-size: var(--text-s); color: var(--sage-200); }
+
+@media (max-width: 420px) { #chest-dialog .sheet-choices { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet .sheet-choices button.reward-card, #level-up-options button { transition: none; } }
+
+/* Siempre se ofrecen dos habilidades: que llenen la ventana. */
+#level-up-options { grid-template-columns: 1fr 1fr; gap: 10px; }
+.level-modal { border: 2px solid var(--gold-600); border-radius: var(--radius-l); text-align: center; }
+@media (max-width: 420px) { #level-up-options { grid-template-columns: 1fr; } }

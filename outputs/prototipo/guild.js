@@ -34,7 +34,7 @@ function openLevelUp() {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.skill = id;
-    button.innerHTML = `<strong>${skill.icon} ${skill.name} ${RANK_NAMES[skillValue(id)]}</strong><small>${skill.text}</small>`;
+    button.innerHTML = `<span class="reward-art" aria-hidden="true">${skill.icon}</span><strong>${skill.name}</strong><span class="reward-rank">${RANK_NAMES[skillValue(id)]}</span><small>${skill.text}</small>`;
     button.addEventListener('click', () => chooseSkill(id, primary));
     return button;
   }));

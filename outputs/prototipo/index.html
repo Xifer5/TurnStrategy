@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="editor.css">
   <link rel="stylesheet" href="map-terrain.css">
   <link rel="stylesheet" href="buttons.css">
+  <link rel="stylesheet" href="cards.css">
 </head>
 <body>
   <div class="app-shell">
@@ -218,8 +219,12 @@
     <form method="dialog"><button class="sheet-main">Continuar</button></form>
   </dialog>
   <dialog id="chest-dialog" class="sheet" aria-labelledby="chest-title">
-    <h2 id="chest-title">Cofre</h2><p>Elige qué te llevas.</p>
-    <div class="sheet-choices"><button type="button" data-chest="gold"><b aria-hidden="true">◈</b><span id="chest-gold"></span></button><button type="button" data-chest="xp"><b aria-hidden="true">★</b><span id="chest-xp"></span></button></div>
+    <span class="chest-art" aria-hidden="true"></span>
+    <h2 id="chest-title">Has abierto un cofre</h2><p>Solo puedes llevarte una cosa.</p>
+    <div class="sheet-choices">
+      <button type="button" class="reward-card" data-chest="gold"><span class="reward-art gold-pile" aria-hidden="true"></span><strong id="chest-gold"></strong><small id="chest-gold-after"></small></button>
+      <button type="button" class="reward-card" data-chest="xp"><span class="reward-art" aria-hidden="true">★</span><strong id="chest-xp"></strong><small id="chest-xp-after"></small><span class="reward-bar" aria-hidden="true"><span id="chest-xp-bar"></span></span></button>
+    </div>
   </dialog>
   <dialog id="guild-dialog" class="sheet" aria-labelledby="guild-title">
     <h2 id="guild-title">Gremio de magia</h2><p id="guild-note"></p><ul id="guild-list"></ul>
