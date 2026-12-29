@@ -158,7 +158,7 @@ const CAPTAIN = { name: 'Capitana Ilvane', cost: 1500, escort: { elfScouts: 14, 
 const GORAK = { ...LIEUTENANT };
 function applyChapterHero(chapter) {
   for (const field of Object.keys(CAPTAIN)) delete LIEUTENANT[field];
-  Object.assign(LIEUTENANT, chapter >= 7 ? FUJUR : chapter >= 5 ? CAPTAIN : GORAK);
+  Object.assign(LIEUTENANT, chapter >= 14 ? GORAK : chapter >= 7 ? FUJUR : chapter >= 5 ? CAPTAIN : GORAK);
 }
 function joinCaptain() {
   const [x, y] = ELF_CASTLES[0].at.split(',').map(Number);

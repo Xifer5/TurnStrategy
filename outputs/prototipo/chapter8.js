@@ -6,6 +6,8 @@ const eight = () => state.clan.eight;
 const ELF_HERO = 'Ardan';
 const CAPTAIN_FOE = 'Capitán del rey demonio';
 const EPILOGUE = ['c8Confess1', 'c8Confess2', 'c8Confess3', 'c8Laugh', 'c8Pawn'];
+const HORDE_EPILOGUE = ['c8hConfess2', 'c8hConfess3', 'c8hPawn'];
+const epilogueScenes = () => hordeBranch() ? ['c8Confess1', 'c8hConfess2', 'c8hConfess3', 'c8Laugh', 'c8hPawn'] : EPILOGUE;
 
 // --- Castillos ---
 const EIGHT_CASTLES = [
@@ -33,6 +35,52 @@ const ELF_CONTINGENT = { elfOakwards: 30, elfMoon: 34, elfGladeRiders: 12, elfAn
 function eightHome() {
   const [x, y] = EIGHT_CASTLES[isLieutenant() ? 1 : 0].at.split(',').map(Number);
   return { x, y };
+}
+
+// --- Rama de la horda: cada protagonista elige castillo humano, orco o enano. ---
+const eightCulture = id => state.clan?.eight?.cultures?.[id] || 'human';
+const EIGHT_CULTURES = {
+  human: { label: 'Humano', gain: 'Obedece sin héroe delante.', art: 'art/mapa/castillo-humano.webp' },
+  orc: { label: 'Orco', gain: 'Golpea fuerte. Recluta solo con un héroe delante.', art: 'art/orc/castillo-consejo.webp', army: { clanRaiders: 80, clanArchers: 52, clanBreakers: 32, clanBoars: 18 } },
+  dwarf: { label: 'Enano', gain: 'Aguanta como ninguno. Recluta solo con un héroe delante.', art: 'art/enanos/castillo.svg', army: { dwarfWarriors: 70, dwarfCrossbows: 44, dwarfShields: 32, dwarfRiders: 14, dwarfGolem: 5 } }
+};
+const eightTroops = (culture, who) => culture === 'human' ? EIGHT_ARMIES[who] : EIGHT_CULTURES[culture].army;
+// Los dos castillos propios toman el pueblo elegido (o siguen siendo humanos).
+function applyEightCultures() {
+  for (const castle of EIGHT_CASTLES.slice(0, 2)) {
+    const culture = eightCulture(castle.id);
+    if (culture === 'orc') delete castle.culture; else castle.culture = culture;
+    castle.art = EIGHT_CULTURES[culture].art;
+    CLAN_PREBUILT[castle.id] = culture === 'human' ? buildingData.map(item => item.id) : culture === 'orc' ? clanBuildings.map(item => item.id) : dwarfBuildings.map(item => item.id);
+    CLAN_START_STOCK[castle.id] = culture === 'human' ? { spearmen: 40, archers: 30, swordsmen: 20, knights: 8, trebuchets: 2, griffins: 3 } : HORDE_CITY[culture].stock;
+  }
+}
+function openEightCastles(picks = {}) {
+  if (state.chapter !== 8 || !hordeBranch() || eight().cultures) return;
+  const rows = [['home8', 'Castillo de Mara'], ['pass8', 'Castillo de Fujur']].map(([id, label]) => {
+    const card = el('div', 'study-card'), buttons = el('div', 'study-actions');
+    buttons.append(...Object.entries(EIGHT_CULTURES).map(([culture, data]) =>
+      choiceButton(picks[id] === culture ? `✓ ${data.label}` : data.label, picks[id] === culture ? 'sheet-main' : 'choice-again', () => openEightCastles({ ...picks, [id]: culture }))));
+    card.append(el('h3', '', label), el('p', '', picks[id] ? EIGHT_CULTURES[picks[id]].gain : 'Humano, orco o enano.'), buttons);
+    return card;
+  });
+  const start = choiceButton('Tomar el mando', 'sheet-main', () => chooseEightCastles(picks.home8, picks.pass8));
+  start.disabled = !(picks.home8 && picks.pass8);
+  dialogOf('Con quién defender', el('p', '', 'Las promesas de la horda y de los enanos están aquí. Los dos pueden tener el mismo pueblo.'), ...rows, start);
+}
+function chooseEightCastles(mine, theirs) {
+  if (state.chapter !== 8 || !hordeBranch() || eight().cultures || !EIGHT_CULTURES[mine] || !EIGHT_CULTURES[theirs]) return false;
+  eight().cultures = { home8: mine, pass8: theirs };
+  applyEightCultures();
+  for (const castle of EIGHT_CASTLES.slice(0, 2)) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
+  const empty = Object.fromEntries(armyUnits().map(unit => [unit.id, 0]));
+  state.army = { ...empty, ...eightTroops(mine, 'mara') };
+  state.bench.army = { ...empty, ...eightTroops(theirs, 'fujur') };
+  for (const castle of EIGHT_CASTLES.slice(0, 2)) Object.assign(locations[castle.at], { art: castle.art });
+  state.move = maxMove();
+  closeChamber();
+  renderResources(); renderMap(); saveGame(true);
+  return true;
 }
 
 // --- La ofensiva: demonios con algunos orcos y algunos humanos. ---
@@ -86,6 +134,7 @@ const eightBlocked = scenario => {
 
 // --- Mapa ---
 function chapterEightMap() {
+  applyEightCultures();
   const w = 22, h = 14, terrain = {};
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
   const box = (kind, x0, y0, x1, y1) => {
@@ -212,7 +261,53 @@ Object.assign(SCENES, {
   ] }
 });
 
+// --- Variantes de la horda: Mara no estuvo en la entrega ni reunió las piezas. ---
+Object.assign(SCENES, {
+  c8hRecap: { title: 'Lo que ocurrió sin Mara', lines: [
+    ['', 'Se lo cuentan al llegar: Fujur entregó las tres piezas a la Mano Izquierda y al maestro mago. Ella estaba en MinasUrght.'],
+    ['', 'Tres días de conjuraciones tras una puerta cerrada. Después, las campanas.']
+  ] },
+  c8hAttack: { title: 'Lo que no termina de encajar', lines: [
+    ['', 'Pocos días después, el maestro escribe una sola línea: «Algo no está bien». El consejero firma debajo.'],
+    ['', 'Los demonios ya no son un rumor del camino. Entre ellos hay algunos orcos y algunos hombres con el escudo arrancado.'],
+    ['', 'La corte da a Mara y a Fujur un castillo a cada uno. Quién los guarnece lo deciden ellos.']
+  ] },
+  c8hConfess2: { title: 'El Cetro Sagrado', lines: [
+    ['', 'Fujur recuerda las marcas que le habían descrito.'],
+    [CAPTAIN_FOE, 'Pero las runas necesitaban energía. Tenían que hacerse una con la esencia mágica. Y para eso necesitábamos algo que vosotros buscaríais con toda vuestra desesperación: una cura.'],
+    ['Fujur', 'El cetro.'],
+    [CAPTAIN_FOE, 'El Cetro Sagrado. Vuestros antiguos elfos lo usaron para sanar maldiciones. Vosotros lo recordabais. Nosotros también.'],
+    [CAPTAIN_FOE, 'Había elfos que podían escuchar nuestras visiones. Enanos que podían creer nuestras promesas. Orcos que pedían respuestas a sus dioses. Y humanos dispuestos a correr hasta el último rincón del mundo por una esperanza.'],
+    [CAPTAIN_FOE, 'Alteramos las piezas. Dejamos que las encontraras. ¡Y qué deprisa dejaste de preguntar cuando pudiste llevártelas!'],
+    ['Fujur', 'Las marcas desaparecieron.'],
+    [CAPTAIN_FOE, 'Sí. Las llenasteis. Las llevaste al cuerpo que habíamos preparado. Los escudos se rompieron aquel día.']
+  ] },
+  c8hConfess3: { title: 'Lejos del frente', lines: [
+    ['', 'El capitán vuelve a reír y necesita detenerse antes de continuar.'],
+    [CAPTAIN_FOE, 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. La puerta mágica no cayó sola. Había que convencer a unos de que sus enemigos iban a destruirlos y a otros de que la Gran Esmeralda podía salvarlos.'],
+    ['Mara', 'El destello de MinasUrght.'],
+    [CAPTAIN_FOE, 'También eso lo consiguieron para nosotros.'],
+    ['Fujur', 'Habéis perdido este castillo.'],
+    [CAPTAIN_FOE, 'Y habéis venido hasta aquí para quitármelo. Con vuestros ejércitos. Con vuestros mejores esfuerzos. Lejos de donde mi rey os habría encontrado molestos.'],
+    [CAPTAIN_FOE, 'Fuera ya marchan sus huestes. Fuera no estaban preparados. Mientras ganabais esta batalla, otros perdían aquello que creíais estar protegiendo.'],
+    ['', 'El demonio mira a los tres.'],
+    [CAPTAIN_FOE, 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
+  ] },
+  c8hPawn: { title: 'Mara', lines: [
+    ['', 'Vi desaparecer la esmeralda. Vi a los enanos caer alrededor de su rey. Creí que lo importante era conseguir que dejaran de preparar la guerra equivocada.'],
+    ['', 'Esa guerra no ocurrió. Había personas vivas por ello. Pero la gema ya no estaba allí.'],
+    ['', 'Mientras yo volvía con una promesa de ayuda, Fujur había encontrado la cura. Al menos eso creíamos. Cada uno haciendo lo que parecía necesario. Cada uno llegando a una parte de un plan que no conocía.'],
+    ['', '¿Cuánto de lo que intenté evitar estaba previsto también? ¿Cuánto ayudé sin saberlo?'],
+    ['', 'Quise salvarlos. ¿Y si no comprendí a tiempo lo que estaba condenando?']
+  ] }
+});
+
 // --- Llegada ---
+// Antes de elegir, ningún castillo conserva el pueblo de una partida anterior.
+function applyEightCulturesReset() {
+  if (state.clan?.eight) delete state.clan.eight.cultures;
+  applyEightCultures();
+}
 function startChapterEight() {
   if (isLieutenant()) swapHeroes();
   returnBenchItems();
@@ -229,18 +324,23 @@ function startChapterEight() {
   });
   for (const castle of EIGHT_CASTLES) { delete state.clan.cities?.[castle.id]; delete state.garrisons[castle.id]; state.flags[castle.flag] = false; }
   state.clan.cities ||= {};
+  applyEightCulturesReset();
   Object.assign(state.clan, { chief: null, takenDays: [], eight: { day: state.day, asked: false, escort: 'none', letters: 0 } });
   Object.assign(state.flags, { pendingEnding: false, supplyFree: false, corridorFree: false, passFree: false, captainDown: false, chapterEightDone: false });
-  for (const id of ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack', 'c8Plea', 'c8Allied', 'captain', ...EPILOGUE]) state.flags[`scene_${id}`] = false;
-  for (const castle of EIGHT_CASTLES.slice(0, 2)) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
-  state.move = maxMove();
+  for (const id of ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack', 'c8hRecap', 'c8hAttack', 'c8Plea', 'c8Allied', 'captain', ...EPILOGUE, ...HORDE_EPILOGUE]) state.flags[`scene_${id}`] = false;
+  const horde = hordeBranch();
+  // En la horda, los castillos se eligen antes de mover nada.
+  if (!horde) for (const castle of EIGHT_CASTLES.slice(0, 2)) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
+  else for (const unit of armyUnits()) state.army[unit.id] = 0;
+  state.move = horde ? 0 : maxMove();
   state.heroMagic = maxMagic();
   // Es su reino: el mapa se conoce entero.
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderResources(); renderMap(); showScreen('map'); saveGame(true);
-  for (const id of ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack']) playScene(id);
+  if (horde) openEightCastles();
+  for (const id of horde ? ['c8hRecap', 'c8Wake', 'c8hAttack'] : ['c8Return', 'c8Rite', 'c8Wake', 'c8News', 'c8Attack']) playScene(id);
 }
 function startChapterEightDirect() {
   startChapterSevenDirect();
@@ -282,6 +382,7 @@ function deliverEscort() {
   return true;
 }
 function chapterEightAction(loc) {
+  if (hordeBranch() && !eight().cultures) return { text: 'Elegir los castillos →', run: () => openEightCastles() };
   if (loc.name === LINDE.name && !state.flags[LINDE.flag]) {
     if (!eight().asked) return { text: 'Hablar con el bastión →', run: askLinde };
     if (eight().escort === 'walking') return { text: 'Entregar a los refugiados →', run: deliverEscort };
@@ -326,7 +427,7 @@ function openEightFindings() {
   state.flags.pendingEnding = false;
   if (!state.flags.captainDown) return;
   openEightEnding();
-  for (const id of EPILOGUE) playScene(id);
+  for (const id of epilogueScenes()) playScene(id);
   saveGame(true);
 }
 function openEightEnding() {
@@ -335,6 +436,7 @@ function openEightEnding() {
   const list = el('ul');
   list.append(...[
     'Las tres reliquias eran las piezas del Cetro Sagrado. Al usarlo, los escudos del destierro se rompieron.',
+    ...(hordeBranch() ? ['La guerra entre la horda y los enanos se evitó. Las promesas siguen en pie.'] : []),
     'El ejército del rey demonio marcha por la superficie, lejos de donde estáis.',
     'La Gran Esmeralda también está en sus manos.',
     'El capitán ha muerto. Quedan seis. El general traidor no tiene nombre.'
@@ -378,17 +480,17 @@ function renderChapterEightObjectives() {
 function chronicleChapterEight() {
   const flags = state.flags, list = el('ol');
   const steps = [
-    [true, 'El regreso', 'Las tres reliquias quedan en manos del consejero y del maestro mago.', 'c8Return'],
+    [true, 'El regreso', hordeBranch() ? 'Fujur entregó las piezas mientras Mara estaba fuera.' : 'Las tres reliquias quedan en manos del consejero y del maestro mago.', hordeBranch() ? 'c8hRecap' : 'c8Return'],
     [true, 'El despertar', 'Tras tres días de conjuraciones las marcas desaparecen y el rey despierta. Se anuncia a todo el reino.', 'c8News'],
-    [true, 'La ofensiva', 'Demonios, con algunos orcos y algunos hombres. El maestro dice que algo no está bien y no sabe decir qué.', 'c8Attack'],
+    [true, 'La ofensiva', 'Demonios, con algunos orcos y algunos hombres. El maestro dice que algo no está bien y no sabe decir qué.', hordeBranch() ? 'c8hAttack' : 'c8Attack'],
     [eight().asked, 'La condición de Ardan', 'No saldrá mientras haya gente suya en el camino.', 'c8Plea'],
     [flags[LINDE.flag], 'La alianza', 'Los carros llegaron y el bastión cumplió sin pedir nada más.', 'c8Allied'],
     [flags.captainDown, 'La catacumba', 'Creyó que no podría. No lo hizo sola.', 'captain'],
     [flags.captainDown, 'El encierro', 'El capitán confiesa: desterrados, los demonios solo podían rozar pensamientos. Un general vistió a su rey con el manto de las runas.', 'c8Confess1'],
-    [flags.captainDown, 'El Cetro Sagrado', 'Las tres reliquias eran un solo objeto. Al llevarlo ante el rey, los escudos se rompieron.', 'c8Confess2'],
-    [flags.captainDown, 'Lejos del frente', 'La Gran Esmeralda fue el segundo objetivo. La catacumba los alejó de donde avanza el enemigo.', 'c8Confess3'],
+    [flags.captainDown, 'El Cetro Sagrado', 'Las tres reliquias eran un solo objeto. Al llevarlo ante el rey, los escudos se rompieron.', hordeBranch() ? 'c8hConfess2' : 'c8Confess2'],
+    [flags.captainDown, 'Lejos del frente', 'La Gran Esmeralda fue el segundo objetivo. La catacumba los alejó de donde avanza el enemigo.', hordeBranch() ? 'c8hConfess3' : 'c8Confess3'],
     [flags.captainDown, 'La risa', 'Murió riéndose, seguro de haber servido a su rey.', 'c8Laugh'],
-    [flags.captainDown, 'La pregunta', 'Mara teme haber sido un peón.', 'c8Pawn']
+    [flags.captainDown, 'La pregunta', 'Mara teme haber sido un peón.', hordeBranch() ? 'c8hPawn' : 'c8Pawn']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = el('li');

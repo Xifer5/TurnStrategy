@@ -141,6 +141,7 @@ function endBattle(result) {
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);
     if (state.chapter === 8) afterEightBattle(b.scenario);
+    if (hordeChapter()) state.flags.pendingEnding = true;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
@@ -161,7 +162,7 @@ function endBattle(result) {
     else if (state.chapter >= 7) {
       if (b.scenario === 'captain') for (const kind of Object.keys(state.bench.army)) state.bench.army[kind] = 0;
       for (const kind of Object.keys(state.army)) state.army[kind] = 0;
-      state.army[state.chapter === 8 || home.x < W / 2 ? 'spearmen' : 'elfScouts'] = 10;
+      state.army[hordeChapter() || (state.chapter === 8 && eightCulture('home8') === 'orc') ? 'clanRaiders' : state.chapter === 8 || home.x < W / 2 ? 'spearmen' : 'elfScouts'] = 10;
       state.move = 0;
     }
     else if (!isLieutenant()) {

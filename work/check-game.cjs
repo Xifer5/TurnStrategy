@@ -498,6 +498,38 @@ test('los castillos humanos construyen y reclutan sin héroe', ({ run }) => {
   assert(run("state.screen === 'map'"), 'el élfico sigue pidiendo un héroe');
 });
 
+test('rama de la horda: de la decisión del III a sus capítulos', ({ run }) => {
+  run("startHordeDirect(14); sceneQueue.length = 0;");
+  assert(run("state.chapter === 14 && state.flags.choseStay && clanCity('horde14').built.has('raiderCamp') && battleBlocked('h4Clan').includes('90 soldados')"));
+  run("state.army.clanRaiders = 100;");
+  assert(run("battleBlocked('h4Clan') === '' && chooseFamily('elemental') && state.spells.includes('quake')"));
+  run("state.flags.h4Clan = true; openHordeFindings(); sceneQueue.length = 0;");
+  assert(run("state.flags.hordeDone && state.flags.scene_h4Audience"));
+  run("startHordeChapter(15); sceneQueue.length = 0;");
+  assert(run("battleBlocked('h5Hold').includes('posiciones') && battleBlocked('h5GateA') === ''"));
+  run("startHordeChapter(16); sceneQueue.length = 0;");
+  assert(run("clanCity('horde16').built.has('dwarfRunes') && clanCity('horde16').stock.dwarfGolem === 2 && !clanCity('horde16').remote"));
+  assert(run("(state.hero = { x: 16, y: 6 }, !reachHordeGoal())"), 'al rey no se llega con los bastiones en pie');
+  run("state.flags.h6FortA = state.flags.h6FortB = true; reachHordeGoal(); sceneQueue.length = 0;");
+  assert(run("state.flags.hordeDone && state.flags.scene_h6Emerald"));
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 16 && castleList()[0].id === 'horde16' && state.flags.h6King"));
+  assert(run("mainChapter() === 3 && chronicleHorde().length === 6"), 'la crónica no cuenta la rama de las reliquias');
+});
+
+test('rama de la horda: el VIII con castillos a elegir y su epílogo', ({ run }) => {
+  run("startHordeDirect(8); sceneQueue.length = 0;");
+  assert(run("state.chapter === 8 && state.move === 0 && takenStrongholds().length === 0"));
+  assert(run("chooseEightCastles('orc', 'dwarf') && !chooseEightCastles('human', 'human')"));
+  assert(run("clanCity('home8').look === 'clan' && clanCity('pass8').look === 'dwarf' && state.army.clanRaiders > 0 && state.bench.army.dwarfWarriors > 0 && !clanCity('home8').remote"));
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("clanCity('pass8').look === 'dwarf' && locations['3,3'].art.includes('enanos')"), 'la elección sobrevive al guardado');
+  run("state.flags.captainDown = true; state.flags.pendingEnding = true; openEightFindings(); sceneQueue.length = 0;");
+  assert(run("state.flags.scene_c8hPawn && !state.flags.scene_c8Pawn"));
+  run("startChapterEightDirect(); sceneQueue.length = 0;");
+  assert(run("!state.flags.choseStay && takenStrongholds().length === 2 && clanCity('pass8').look === 'human'"), 'la rama de las reliquias sigue igual');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));

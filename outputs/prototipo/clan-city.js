@@ -67,7 +67,7 @@ function foundClanCity(id) {
 }
 function clanCity(id) {
   const castle = castleList().find(entry => entry.id === id);
-  const culture = castle.city || (castle.culture === 'human' ? HUMAN_CITY : castle.culture === 'elf' ? ELF_CITY : null) || { catalog: clanBuildings, units: clanRecruits, evolutions: clanEvolutions, hall: 'orcHall', fort: 'orcFort', training: 'orcDrill', look: 'clan' };
+  const culture = castle.city || (castle.culture === 'human' ? HUMAN_CITY : castle.culture === 'elf' ? ELF_CITY : castle.culture === 'dwarf' ? DWARF_CITY : null) || { catalog: clanBuildings, units: clanRecruits, evolutions: clanEvolutions, hall: 'orcHall', fort: 'orcFort', training: 'orcDrill', look: 'clan' };
   normalizeClan();
   const data = foundClanCity(id), built = listAsSet(data.built);
   const effects = () => culture.catalog.filter(item => built.has(item.id)).map(item => item.effects || {});

@@ -73,17 +73,17 @@ function chronicleWorldNow() {
     'Al otro lado del paso, cuatro clanes del reino creyente gobiernan cada uno su fortaleza: la Puerta de Adentro, los Corrales, la Forja y el Consejo.',
     'Entre sus guerreros se respeta a quien sabe castigar. No todos lo disfrutan, pero casi ninguno lo discute en voz alta.',
     'Reconocer a una señora de clan no la convierte en reina de los orcos. La obliga con ellos tanto como a ellos con ella.']]);
-  if (state.flags.sorcererBeaten || state.chapter >= 4) sections.push(['Lo que se prepara en el este orco', [
+  if (state.flags.sorcererBeaten || mainChapter() >= 4) sections.push(['Lo que se prepara en el este orco', [
     'La horda principal no estaba: marchó hacia otro frente. No preparaba nada contra los humanos.',
     'Sus antiguos dioses llevan mucho tiempo sin contestar. Solo un espíritu les habla, y hace cerca de un año les advirtió de una guerra contra un enemigo formidable.',
     'Entre los humanos se cuenta que los orcos descienden de elfos corrompidos. Los orcos aborrecen ese relato. Nadie ha demostrado que sea cierto ni falso.']]);
-  if (state.chapter >= 5) sections.push(['Los guardianes élficos', [
+  if (mainChapter() >= 5) sections.push(['Los guardianes élficos', [
     'Un anillo no habla por todo un pueblo: cada bastión decide a quién cree.',
     'Hydro, alto elfo y mago, sostiene que Mara sirve a los demonios. Que un elfo lo diga no lo vuelve verdad, ni hace falso todo lo que teme.']]);
-  if (state.flags.hydroBeaten && state.chapter >= 6) sections.push(['El nombre que sabía el brujo', [
+  if (state.flags.hydroBeaten && mainChapter() >= 6) sections.push(['El nombre que sabía el brujo', [
     `${DEMON_NAME} (nombre provisional) no es un espíritu: es un demonio. La voz que avisó a los orcos y las visiones de Hydro lo dijeron.`,
     'No se sabe si todo lo que anunció es falso, ni qué gana con que cada uno le crea. Los libros de la Alianza sobre los demonios ya no parecen cosa antigua.']]);
-  if (state.flags.emberTaken && state.chapter >= 7) sections.push(['Los dominios demoníacos', [
+  if (state.flags.emberTaken && mainChapter() >= 7) sections.push(['Los dominios demoníacos', [
     'Bajo tierra hay calzadas, fortalezas y un reino entero. Los libros de la Alianza se quedaban cortos.',
     'Quien manda allí lleva cientos de años conspirando y tiene sus planes casi listos. No estaba, ni su ejército. No se sabe adónde han ido.']]);
   if (state.chapter >= 8) sections.push(['La ofensiva', [
@@ -124,7 +124,7 @@ function chronicleMaraNow() {
   if (flags.scene_monologue || state.chapter >= 3) sections.push(['Lo que descubrió de sí misma', [
     'Recurrió a castigos duros diciéndose que eran necesarios. Después notó que una parte de ella los disfrutaba.',
     'Quiere contárselo a sus dos maestros. Le avergüenza sobre todo pensar en el que le enseñó a escuchar antes de hacer daño.']]);
-  if (flags.sorcererBeaten || state.chapter >= 4) sections.push(['Los que quedaron', [
+  if (flags.sorcererBeaten || mainChapter() >= 4) sections.push(['Los que quedaron', [
     'Creyó que sus victorias probaban que todos se habían equivocado con ella. Luego supo que había vencido a quienes eran demasiado viejos o demasiado jóvenes para seguir a la horda.',
     'No es algo que nadie pueda explicarle hasta que deje de doler. Los muertos son reales y la orden de avanzar fue suya.']]);
   if (flags.curseKnown) sections.push(['El encargo cambia', [
@@ -133,13 +133,15 @@ function chronicleMaraNow() {
   if (staff || family) sections.push(['En qué se está convirtiendo', [
     ...(family ? [`Ha elegido estudiar la magia ${family.name.toLowerCase()}.`] : []),
     ...(staff ? [`Acepta el ${staff.name.toLowerCase()}. Solo podía llevar uno, y elegirlo no es dejar de querer a quien le ofrecía el otro.`] : [])]]);
-  if (state.chapter >= 5) sections.push(['Acusada', [
+  if (mainChapter() >= 5) sections.push(['Acusada', [
     'En tierra élfica la llaman sierva de demonios. Por primera vez no le basta con vencer: tiene que ser creída.']]);
-  if (state.flags.hydroBeaten && state.chapter >= 6) sections.push(['Alguien como ella', [
+  if (state.flags.hydroBeaten && mainChapter() >= 6) sections.push(['Alguien como ella', [
     'Hydro hizo daño convencido de que era necesario, y había algo de verdad en lo que temía. Mara conoce esa forma de razonar desde dentro.']]);
-  if (state.flags.relicTaken && state.chapter >= 7) sections.push(['Una victoria incompleta', [
+  if (state.flags.relicTaken && mainChapter() >= 7) sections.push(['Una victoria incompleta', [
     'Esta vez notó que faltaba algo. Decidió aplazarlo porque el rey no podía esperar, y sabe que lo decidió.']]);
-  if (state.flags.captainDown && state.chapter >= 8) sections.push(['Lo que no hizo sola', [
+  if (state.flags.captainDown && state.chapter === 8 && hordeBranch()) sections.push(['¿A quién ayudó?', [
+    'Evitó una guerra y vio desaparecer la esmeralda. Fujur hizo lo que parecía necesario en otro frente. Los dos llegaron a una parte de un plan que no conocían.']]);
+  else if (state.flags.captainDown && state.chapter >= 8) sections.push(['Lo que no hizo sola', [
     'Dijo que no creía poder hacerlo, y lo dijo en voz alta. Venció repartiendo el mando. No borra lo anterior.']], ['¿Un peón?', [
     'La victoria fue real. También lo es que ella reunió las piezas y las llevó hasta el cuerpo preparado, y que dejó para más tarde la pregunta sobre la tercera.',
     'Quiso salvar al rey. Teme haber ayudado a condenarlos a todos. Nadie puede contestarle todavía.']]);
@@ -205,7 +207,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 8 ? (chapterEightGoals().find(goal => !goal.done)?.next || 'nada escrito todavía: aquí termina el Libro I.') : state.chapter === 7 ? (chapterSevenGoals().find(goal => !goal.done)?.next || 'volver con las reliquias ante el rey.') : state.chapter === 6 ? (chapterSixGoals().find(goal => !goal.done)?.next || 'bajar a por la tercera reliquia.') : state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro.') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
+    `Lo siguiente: ${hordeChapter() ? (hordeGoals().find(goal => !goal.done)?.next || 'seguir la marcha.') : state.chapter === 8 ? (chapterEightGoals().find(goal => !goal.done)?.next || 'nada escrito todavía: aquí termina el Libro I.') : state.chapter === 7 ? (chapterSevenGoals().find(goal => !goal.done)?.next || 'volver con las reliquias ante el rey.') : state.chapter === 6 ? (chapterSixGoals().find(goal => !goal.done)?.next || 'bajar a por la tercera reliquia.') : state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro.') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -219,7 +221,8 @@ function chronicleRoad() {
     if (step.scene && flags[`scene_${step.scene}`]) item.append(chronicleScene(step.scene));
     return item;
   }));
-  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(state.chapter >= 4 ? chronicleChapterFour() : []), ...(state.chapter >= 5 ? chronicleChapterFive() : []), ...(state.chapter >= 6 ? chronicleChapterSix() : []), ...(state.chapter >= 7 ? chronicleChapterSeven() : []), ...(state.chapter >= 8 ? chronicleChapterEight() : [])];
+  if (hordeChapter()) return [...nodes, heading, list, ...chronicleChapterTwo(), ...chronicleChapterThree(), ...chronicleHorde()];
+  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(mainChapter() >= 4 ? chronicleChapterFour() : []), ...(hordeBranch() && state.chapter >= 8 ? chronicleHorde() : []), ...(mainChapter() >= 5 ? chronicleChapterFive() : []), ...(mainChapter() >= 6 ? chronicleChapterSix() : []), ...(mainChapter() >= 7 ? chronicleChapterSeven() : []), ...(state.chapter >= 8 ? chronicleChapterEight() : [])];
 }
 function chronicleChapterTwo() {
   const heading = document.createElement('h3');

@@ -55,7 +55,7 @@ const PATHS = [
   { flag: 'choseReturn', title: 'Volver a salvar al rey', with: 'Acompañas al consejero.', risk: 'La horda se queda sin la ayuda que te pide.',
     ending: 'Mara emprende el regreso con el consejero. Detrás quedan los clanes que la nombraron y una guerra que todavía no tiene rostro. La corte espera.' },
   { flag: 'choseStay', title: 'Quedarse con la horda', with: 'Te quedas con el brujo y los clanes.', risk: 'El rey sigue en estasis, y su tiempo es limitado.',
-    ending: 'Mara se queda. Alguien tendrá que decirle al rey dormido que todavía no. La historia de este camino está en preparación.' }
+    ending: 'Mara se queda. Entrega sus guerreros humanos al consejero como escolta y sigue con los clanes que la nombraron.' }
 ];
 const chosenPath = () => PATHS.find(path => state.flags[path.flag]);
 const decisionPending = () => state.chapter === 3 && state.flags.sorcererBeaten && !chosenPath();
@@ -69,6 +69,7 @@ function renderChoice() {
     // El punto de decisión: volver atrás no cambia nada más que la elección.
     const actions = make('div', 'choice-actions');
     if (path.flag === 'choseReturn') actions.append(button('Empezar el capítulo IV →', 'sheet-main', confirmReturnRoad));
+    if (path.flag === 'choseStay') actions.append(button('Empezar el capítulo IV →', 'sheet-main', () => confirmHorde(14)));
     actions.append(
       button('Volver al momento de decidir', 'choice-again', () => { state.flags[path.flag] = false; saveGame(true); renderChoice(); renderMap(); }),
       button('Volver al mapa', 'sheet-main', () => document.querySelector('#choice-dialog').close()));

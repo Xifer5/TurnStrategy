@@ -50,6 +50,7 @@ function battleBlocked(scenario) {
   if (isLieutenant() && scenario === 'sorcerer') return 'Al santuario tiene que entrar Mara.';
   if (isLieutenant() && STRONGHOLDS.some(castle => castle.id === scenario)) return `Los castillos los asalta Mara: los clanes no reconocen una victoria de ${LIEUTENANT.name} en su nombre.`;
   if (sixBlocked(scenario)) return sixBlocked(scenario);
+  if (hordeBlocked(scenario)) return hordeBlocked(scenario);
   if (sevenBlocked(scenario)) return sevenBlocked(scenario);
   if (eightBlocked(scenario)) return eightBlocked(scenario);
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;

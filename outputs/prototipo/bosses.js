@@ -35,6 +35,7 @@ function syncChief() {
 function moveChief(events) {
   if (state.chapter === 5) return moveCastellan(events);
   if (state.chapter === 6) return sixDay(events);
+  if (hordeChapter()) return;
   if (state.chapter === 7) return sevenDay(events);
   if (state.chapter === 8) return eightDay(events);
   if (state.chapter === 0) return rivalTurn(events);

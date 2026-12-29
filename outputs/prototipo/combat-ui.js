@@ -796,6 +796,7 @@ function renderBattle() {
     buildBoard();
   }
   const titles = {
+    ...hordeTitles(),
     quarryBandits: ['ENCUENTRO · CANTERA GRIS', 'Saqueadores de la cantera'],
     roots: ['ASEDIO · BOSQUE VIEJO', 'Castillo de las Raíces'],
     river: ['ASEDIO · LOS VADOS', 'Castillo del Río'],

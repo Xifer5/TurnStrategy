@@ -19,6 +19,7 @@ function openStoryIntro() {
 }
 function openStoryEnding() {
   if (state.chapter === 0) return openSkirmishEnding();
+  if (hordeChapter()) return openHordeFindings();
   if (state.chapter === 2) return openChapterTwoEnding();
   if (state.chapter === 3) return openChapterThreeEnding();
   if (state.chapter === 5) return openElfDecision();
