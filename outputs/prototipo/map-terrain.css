@@ -1,0 +1,50 @@
+/* Terreno del mapa y del editor: textura continua, sin rejilla y con orillas suaves. */
+.map-grid, .editor-grid { gap: 0; }
+.map-grid .tile, .editor-grid .tile, .terrain-edge {
+  --ground: url("art/mapa/llanura.webp");
+  background-image: var(--ground);
+  background-size: 400% 400%;
+  background-position: calc(var(--wx, 0) * 33.333%) calc(var(--wy, 0) * 33.333%);
+}
+.map-grid .tile, .editor-grid .tile { border: 0; border-radius: 0; }
+.wx1 { --wx: 1; } .wx2 { --wx: 2; } .wx3 { --wx: 3; }
+.wy1 { --wy: 1; } .wy2 { --wy: 2; } .wy3 { --wy: 3; }
+.map-grid .tile.terrain-forest, .editor-grid .tile.terrain-forest, .terrain-edge.edge-forest { --ground: url("art/mapa/bosque.webp"); }
+.map-grid .tile.terrain-hill, .editor-grid .tile.terrain-hill, .terrain-edge.edge-hill { --ground: url("art/mapa/colina.webp"); }
+.map-grid .tile.terrain-marsh, .editor-grid .tile.terrain-marsh, .terrain-edge.edge-marsh { --ground: url("art/mapa/pantano.webp"); }
+.map-grid .tile.terrain-water, .editor-grid .tile.terrain-water, .terrain-edge.edge-water { --ground: url("art/mapa/agua.webp"); }
+.map-grid .tile.terrain-road, .editor-grid .tile.terrain-road, .terrain-edge.edge-road { --ground: url("art/mapa/camino.webp"); }
+
+/* La montaña se apoya sobre la hierba. */
+.map-grid .tile.terrain-mountain, .editor-grid .tile.terrain-mountain {
+  --peak: url("art/mapa/montana-1.webp");
+  filter: none;
+  background-image: var(--peak), var(--ground);
+  background-size: 112% 112%, 400% 400%;
+  background-position: 50% 100%, calc(var(--wx, 0) * 33.333%) calc(var(--wy, 0) * 33.333%);
+}
+.map-grid .tile.terrain-mountain.wx1, .editor-grid .tile.terrain-mountain.wx1, .map-grid .tile.terrain-mountain.wx3, .editor-grid .tile.terrain-mountain.wx3 { --peak: url("art/mapa/montana-2.webp"); }
+.map-grid .tile.terrain-mountain.wx2.wy1, .editor-grid .tile.terrain-mountain.wx2.wy1, .map-grid .tile.terrain-mountain.wx0.wy2, .editor-grid .tile.terrain-mountain.wx0.wy2 { --peak: url("art/mapa/montana-3.webp"); }
+#map-grid .tile.terrain-mountain > .tile-symbol { visibility: hidden; }
+.map-grid .tile.terrain-mountain:hover { filter: none; outline: 0; }
+
+.terrain-edge { position: absolute; inset: 0; pointer-events: none; }
+.edge-top { -webkit-mask-image: linear-gradient(to bottom, #000 2%, transparent 34%); mask-image: linear-gradient(to bottom, #000 2%, transparent 34%); }
+.edge-bottom { -webkit-mask-image: linear-gradient(to top, #000 2%, transparent 34%); mask-image: linear-gradient(to top, #000 2%, transparent 34%); }
+.edge-left { -webkit-mask-image: linear-gradient(to right, #000 2%, transparent 34%); mask-image: linear-gradient(to right, #000 2%, transparent 34%); }
+.edge-right { -webkit-mask-image: linear-gradient(to left, #000 2%, transparent 34%); mask-image: linear-gradient(to left, #000 2%, transparent 34%); }
+.terrain-edge.edge-fog { background: #111915; }
+/* La niebla sigue siendo lisa. */
+.map-grid .tile.fog { background-image: none; }
+
+/* Casillas alcanzables: un brillo leve en lugar de un marco. */
+.map-grid .tile.reachable { box-shadow: none; }
+.map-grid .tile.reachable:not(.path-target):not(:hover) { outline: 1px solid #ffe9a81f; outline-offset: -4px; }
+
+/* Los castillos mandan en el mapa: ocupan la casilla entera. */
+.map-grid .place-tile > .map-place-castle, .map-grid .place-tile > .map-place-stronghold { inset: -3%; }
+.map-grid .place-tile.hero-tile > .map-place-castle, .map-grid .place-tile.hero-tile > .map-place-stronghold { inset: -2% 6% 6% -2%; }
+.map-grid .place-tile.hero-tile:has(> .map-place-castle, > .map-place-stronghold) > .unit-sprite { width: 62%; height: 62%; }
+.map-grid .place-tile > .map-place-castle, .map-grid .place-tile > .map-place-stronghold { transform: scale(1.12); }
+/* Sin los adornos del estilo anterior. */
+.editor-grid .tile::before, .map-grid .tile::before { display: none; }

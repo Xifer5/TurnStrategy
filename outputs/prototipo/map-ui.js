@@ -6,6 +6,22 @@ const overviewTiles = new Map();
 let toastTimer;
 const mapCamera = { x: 0, y: 0, mode: 'near' };
 
+// Qué terreno tapa a cuál en las orillas: el de número mayor entra sobre el vecino.
+const TERRAIN_DEPTH = { water: 0, marsh: 1, road: 2, plains: 3, mountain: 3, hill: 4, forest: 5 };
+const TERRAIN_SIDES = [['top', 0, -1], ['right', 1, 0], ['bottom', 0, 1], ['left', -1, 0]];
+// Coloca la casilla dentro de la textura y funde sus orillas. kindAt da null fuera del mapa y 'fog' en lo no visto.
+function dressTerrain(tile, x, y, kindAt) {
+  tile.classList.add(`wx${x % 4}`, `wy${y % 4}`);
+  const own = kindAt(x, y);
+  for (const [side, dx, dy] of TERRAIN_SIDES) {
+    const other = kindAt(x + dx, y + dy);
+    if (!other || (other !== 'fog' && !(TERRAIN_DEPTH[other] > TERRAIN_DEPTH[own]))) continue;
+    if (other === 'mountain') continue;
+    const edge = document.createElement('i');
+    edge.className = `terrain-edge edge-${other} edge-${side}`;
+    tile.append(edge);
+  }
+}
 const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
   stronghold: { atlas: 8, label: 'Castillo de clan' },
@@ -137,6 +153,7 @@ function renderMap() {
     tile.setAttribute('role', 'gridcell');
     tile.setAttribute('aria-label', known ? `${terrainName(terrain)}, columna ${x + 1}, fila ${y + 1}` : 'Terreno cubierto por niebla');
     if (known) {
+      dressTerrain(tile, x, y, (cx, cy) => cx < 0 || cy < 0 || cx >= W || cy >= H ? null : state.revealed.has(key(cx, cy)) ? terrainAt(cx, cy) : 'fog');
       const loc = tileLocation(x, y);
       if (loc && !(state.gathered.has(k) && ['chest', 'pile'].includes(loc.type))) {
         const status = mapPlaceStatus(loc, k);

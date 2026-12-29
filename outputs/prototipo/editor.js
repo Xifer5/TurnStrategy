@@ -278,6 +278,7 @@ function editorTile(x, y) {
   tile.type = 'button';
   tile.className = `tile terrain-${kind}`;
   tile.dataset.x = x; tile.dataset.y = y;
+  dressTerrain(tile, x, y, (cx, cy) => editorInside(data, cx, cy) ? EDITOR_LETTERS[data.terreno[cy][cx]][0] : null);
   const labels = [name];
   if (piece) {
     const type = piece.tipo === 'castillo' ? 'stronghold' : piece.tipo === 'guardian' ? 'orcCamp' : piece.tipo === 'cofre' ? 'chest' : piece.tipo === 'recurso' ? 'pile' : { oro: 'gold', madera: 'wood', piedra: 'stone', esencia: 'essence' }[piece.recurso];
@@ -312,9 +313,12 @@ function editorBoard() {
 function editorRefresh(cells) {
   const grid = editorDialog.querySelector('.editor-grid');
   if (!grid) return;
-  for (const [x, y] of cells) if (editorInside(editor.data, x, y)) {
+  // Las orillas de las vecinas también cambian.
+  const touched = new Map(cells.flatMap(([x, y]) => [[x, y], [x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).map(cell => [cell.join(), cell]));
+  for (const [x, y] of touched.values()) if (editorInside(editor.data, x, y)) {
     const old = grid.children[y * editor.data.ancho + x], tile = editorTile(x, y);
     old.className = tile.className;
+    old.classList.add(`wx${x % 4}`, `wy${y % 4}`);
     old.title = tile.title;
     old.setAttribute('aria-label', tile.title);
     old.replaceChildren(...tile.childNodes);

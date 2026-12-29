@@ -10,9 +10,9 @@ const SKIRMISH_STRENGTH = { debil: [10, 6], media: [16, 10, 6], fuerte: [28, 18,
 const SKIRMISH_REWARD = { debil: 200, media: 350, fuerte: 600, 'muy-fuerte': 900 };
 const HUMAN_CITY = { catalog: buildingData, units: recruitData, evolutions: evolveData, hall: 'townHall', fort: 'fort', training: 'training', look: 'human' };
 const SKIRMISH_FACTIONS = {
-  humano: { city: HUMAN_CITY, art: 'art/cantoalba.webp', built: ['townHall', 'fort', 'barracks'], stock: { spearmen: 12, swordsmen: 8 }, army: { spearmen: 40, archers: 25, swordsmen: 12 } },
+  humano: { city: HUMAN_CITY, art: 'art/mapa/castillo-humano.webp', built: ['townHall', 'fort', 'barracks'], stock: { spearmen: 12, swordsmen: 8 }, army: { spearmen: 40, archers: 25, swordsmen: 12 } },
   orco: { art: 'art/orc/castillo-puerta.webp', built: ['orcHall', 'orcFort', 'raiderCamp', 'warHunt', 'market'], stock: { clanRaiders: 14, clanArchers: 9 }, army: { clanRaiders: 40, clanArchers: 24, clanBreakers: 10 } },
-  elfo: { city: ELF_CITY, art: 'art/cantoalba.webp', built: ['elfHall', 'elfFort', 'scoutLodge', 'bowGrove', 'market'], stock: { elfScouts: 14, elfArchers: 8 }, army: { elfScouts: 40, elfArchers: 24, elfGuards: 10 } }
+  elfo: { city: ELF_CITY, art: 'art/mapa/castillo-elfo.webp', built: ['elfHall', 'elfFort', 'scoutLodge', 'bowGrove', 'market'], stock: { elfScouts: 14, elfArchers: 8 }, army: { elfScouts: 40, elfArchers: 24, elfGuards: 10 } }
 };
 const skirmish = () => state.skirmish;
 const skirmishPlayer = () => skirmish().map.jugadores[0];
