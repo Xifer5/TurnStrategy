@@ -108,7 +108,7 @@ Decisión propuesta, sin opción «correcta»:
 
 ## 10. Lo que necesito que decidas
 
-1. **El nombre del demonio.** Sin él no puedo escribir la escena final ni retocar la del brujo en el III.
+1. **El nombre del demonio.** Sin él no puedo escribir la escena de la revelación. En el III el juego ya cuenta que el brujo lo dice en voz baja, sin mostrarlo.
 2. **Los espejismos.** ¿Te convence como regla del combate?
 3. **Qué pasa con Hydro.** ¿Sirven las tres opciones, o su destino ya lo tienes decidido?
 4. **El demonio de las visiones:** ¿es el mismo que el principal del VII? Para programar el VI no hace falta, pero cambia las pistas que conviene sembrar.
