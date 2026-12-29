@@ -95,6 +95,7 @@ function buildBoard() {
     count.textContent = unit.count;
     element.append(unitSprite(unit.kind), count);
     if (unit.ritualist) element.classList.add('ritualist');
+    if (unit.revealed) element.classList.add('mirage-seen');
     place(element, unit.x, unit.y);
     battleUi.units.set(unit.id, element);
     board.append(element);
@@ -210,7 +211,13 @@ function tags(unit) {
   for (const [name, rounds] of Object.entries(unit.effects || {})) list.push(`${Rules.spells[name].name} (${rounds} rondas)`);
   return list;
 }
-const cardHtml = (unit, titleId = '') => `<h3${titleId ? ` id="${titleId}"` : ''}>${unit.name} <span>× ${unit.count}</span></h3><dl>${facts(unit).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+// Frente a Hydro, lo que no existe no lleva cuenta de sus muertos.
+function seerFacts(unit) {
+  const battle = battleUi.battle;
+  if (!battle.seer || unit.side !== 'enemy') return [];
+  return [['Bajas · Suerte', unit.mirage ? '— · —' : `${unit.startCount - unit.count} · ${Rules.luckOf(battle, unit)}`], ...(unit.revealed ? [['Espejismo', 'No hace daño']] : [])];
+}
+const cardHtml = (unit, titleId = '') => `<h3${titleId ? ` id="${titleId}"` : ''}>${unit.name} <span>× ${unit.count}</span></h3><dl>${[...facts(unit), ...seerFacts(unit)].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 
 // Ficha pequeña junto a la unidad, del lado hacia el centro del campo.
 function showUnitCard(unit) {
@@ -438,8 +445,25 @@ function paintStone(cell, k) {
   cell.classList.toggle('stone', lit === true);
   cell.classList.toggle('stone-off', lit === false);
 }
+function renderSeer(panel) {
+  const battle = battleUi.battle, seer = battle.seer, make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const target = seer.next && Rules.unitById(battle, seer.next.targetId);
+  const storm = seer.storm && battle.round >= seer.storm - seer.warn && battle.round < seer.storm;
+  const coming = storm ? `tormenta sobre todas tus tropas en la ronda ${seer.storm}. Defender la reduce a la mitad` : target && seer.casts ? `${Rules.spells[seer.next.spell].name} sobre ${target.name}` : '—';
+  const ask = make('button', 'Preguntar a los animales');
+  ask.type = 'button';
+  ask.disabled = !seer.animals || !playerTurn() || !Rules.ghosts(battle).length;
+  ask.addEventListener('click', () => order({ type: 'animals' }));
+  panel.replaceChildren(
+    make('strong', seer.casts || seer.storm ? 'Hydro' : 'Espejismos'),
+    ...(seer.casts || seer.storm ? [make('span', `Próxima ronda: ${coming}. Conjuros: ${seer.casts}.`)] : []),
+    make('span', 'Algunas tropas no existen. Su ficha no lleva bajas; los exploradores las delatan de cerca.'),
+    ...(seer.animals ? [ask] : []));
+  panel.classList.toggle('danger', Boolean(storm));
+}
 function renderRitual() {
   const battle = battleUi.battle, ritual = battle.ritual, panel = $('#bf-ritual');
+  if (battle.seer) { panel.hidden = false; renderSeer(panel); return; }
   panel.hidden = !ritual;
   if (!ritual) return;
   const lit = Rules.litStones(battle).length, make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
@@ -636,7 +660,27 @@ async function play(events, battle) {
       await pause(320);
       continue;
     }
+    if (event.type === 'summon') {
+      const unit = Rules.unitById(battle, event.targetId), element = document.createElement('div'), count = document.createElement('span');
+      element.className = 'bf-unit enemy';
+      element.setAttribute('aria-hidden', 'true');
+      count.className = 'bf-count';
+      count.textContent = unit.startCount;
+      element.append(unitSprite(unit.kind), count);
+      place(element, unit.x, unit.y);
+      battleUi.units.set(unit.id, element);
+      $('#battle-board').append(element);
+      await pause(380);
+      continue;
+    }
     const target = battleUi.units.get(event.targetId);
+    if (event.type === 'reveal' || event.type === 'vanish') {
+      floatText(target, event.type === 'vanish' ? '✧ se deshace' : '✧ espejismo', 'spark');
+      if (typeof sfx === 'function') sfx('wall');
+      target.classList.add(event.type === 'vanish' ? 'dead' : 'mirage-seen');
+      await pause(420);
+      continue;
+    }
     if (event.type === 'tower') {
       floatText(target, `🏹 −${event.damage}${event.kills ? ` · caen ${event.kills}` : ''}`, 'damage');
       flash(target);
@@ -728,6 +772,10 @@ function renderBattle() {
     roots: ['ASEDIO · BOSQUE VIEJO', 'Castillo de las Raíces'],
     river: ['ASEDIO · LOS VADOS', 'Castillo del Río'],
     lookout: ['ASEDIO · LAS TORRES', 'Castillo del Mirador'],
+    lakeBeacon: ['ENCUENTRO · EL LAGO', 'Faro del Lago'],
+    sierraBeacon: ['ENCUENTRO · LA SIERRA', 'Faro de la Sierra'],
+    mirrorGate: ['ASEDIO · LA PUERTA', 'Puerta de los espejos'],
+    hydroTower: ['COMBATE FINAL · LA TORRE', 'La torre de Hydro'],
     hunter: ['CAMPO ABIERTO', 'El castellano sale a cazar'],
     elfWatch1: ['ENCUENTRO · BOSQUE', 'Guardia del bosque'],
     elfWatch2: ['ENCUENTRO · VADO', 'Guardia del vado'],

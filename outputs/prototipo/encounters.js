@@ -58,6 +58,7 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
     }),
     foe: foeFor(scenario),
     ritual: ritualFor(scenario),
+    seer: seerFor(scenario),
     returnPosition: returnPosition || homeBase()
   });
   showScreen('battle');
@@ -72,7 +73,7 @@ function forecast(scenario) {
   const hero = isLieutenant() ? lieutenantCombat() : withCompanion({ attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
     offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') });
   const foe = foeFor(scenario);
-  const key = JSON.stringify([scenario, foe?.name, ritualFor(scenario), army.map(u => [u.kind, u.count, u.morale, u.speed]), garrison.troops.map(t => t.count), hero]);
+  const key = JSON.stringify([scenario, foe?.name, ritualFor(scenario), seerFor(scenario), army.map(u => [u.kind, u.count, u.morale, u.speed]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
   const size = troops => troops.reduce((sum, unit) => sum + unit.count, 0);
   let seed = 7;
@@ -80,7 +81,7 @@ function forecast(scenario) {
   let wins = 0, lost = 0;
   const games = 16;
   for (let i = 0; i < games && army.length; i++) {
-    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, ritual: ritualFor(scenario), returnPosition: { x: 0, y: 0 } });
+    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, ritual: ritualFor(scenario), seer: seerFor(scenario), returnPosition: { x: 0, y: 0 } });
     CombatRules.begin(battle);
     for (let turn = 0; turn < 900 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle), rng);
     if (battle.result !== 'victory') continue;
@@ -144,7 +145,7 @@ function endBattle(result) {
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
     if (castleList().some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
     if (b.scenario === 'council') crownMara();
-    if (b.scenario === 'sorcerer') state.flags.pendingEnding = true;
+    if (b.scenario === 'sorcerer' || b.scenario === 'hydroTower') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
@@ -157,7 +158,7 @@ function endBattle(result) {
       // Sin castillo en el capítulo II no hay dónde reclutar: se reagrupa la expedición mínima.
       if (state.chapter === 2 && !state.flags.gateTaken) regroupExpedition();
       else if (state.chapter === 3) state.army.clanRaiders = 8;
-      else if (state.chapter === 5) state.army.elfScouts = 10;
+      else if (elfChapter()) state.army.elfScouts = 10;
       else state.army.spearmen = 3;
       state.move = 0;
     }
@@ -168,7 +169,7 @@ function endBattle(result) {
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
-      : state.chapter === 5 ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
+      : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'
         : state.flags.gateTaken ? 'Mara regresa a la Puerta de Adentro con 3 lanceros. El enemigo sigue en su puesto.'

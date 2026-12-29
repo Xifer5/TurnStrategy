@@ -33,6 +33,7 @@ function syncChief() {
 // Un día de la Jefa: persigue al héroe que vea; si no, saquea lo que tengas; si no, vuelve a casa.
 function moveChief(events) {
   if (state.chapter === 5) return moveCastellan(events);
+  if (state.chapter === 6) return sixDay(events);
   const clan = state.clan;
   if (state.chapter !== 2 || !clan || !state.flags.gateTaken || state.flags.corralsTaken || state.flags.chiefBeaten) return;
   if (!clan.chief) {

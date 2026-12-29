@@ -27,6 +27,11 @@
     elfWatch1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
     elfWatch2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     sorcerer: { cols: 15, rows: 11, obstacles: ['4,3', '4,7', '11,3', '11,7'], stones: ['7,1', '9,5', '7,9'] },
+    // Capítulo VI. La torre y la puerta esconden espejismos.
+    lakeBeacon: { cols: 13, rows: 9, obstacles: ['6,0', '6,1', '6,7', '6,8'] },
+    sierraBeacon: { cols: 13, rows: 9, obstacles: ['6,3', '6,4', '6,5'] },
+    mirrorGate: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], turret: 12 },
+    hydroTower: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], gateHp: 3, turret: 18 },
     towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };
   // Asedio: la puerta frena a los atacantes hasta romperla; mientras siga entera, los disparos valen la mitad.
@@ -181,6 +186,8 @@
   }
 
   function damageUnit(unit, damage) {
+    // Un espejismo no tiene vida: se deshace con el primer golpe y no deja bajas.
+    if (unit.mirage) { unit.count = 0; unit.top = 0; return 0; }
     const before = unit.count;
     const remaining = Math.max(0, totalHp(unit) - damage);
     unit.count = Math.ceil(remaining / unit.hp);
@@ -291,6 +298,74 @@
     ritual.turn += 1;
     announce(battle);
   }
+  // --- Hydro: espejismos y hechizos desde la torre ---
+  const SEER_CYCLE = ['bolt', 'slow', 'curse'], SEER_BOLT = 90, STORM_SHARE = 0.22;
+  const SPOTTERS = ['elfScouts', 'elfRangers'];
+  const ghosts = battle => living(battle, 'enemy').filter(unit => unit.mirage && !unit.revealed);
+  function reveal(battle, unit, events, how) {
+    unit.revealed = true;
+    note(battle, `${how} ${unit.name} (${unit.count}) es un espejismo.`);
+    events.push({ type: 'reveal', targetId: unit.id });
+  }
+  // Los exploradores notan lo que no está cuando se ponen al lado.
+  function spot(battle, events) {
+    if (!battle.seer) return;
+    for (const unit of ghosts(battle)) if (living(battle, 'player').some(own => SPOTTERS.includes(own.kind) && distance(own, unit) === 1)) reveal(battle, unit, events, 'Los exploradores no le encuentran rastro:');
+  }
+  // En la ronda 3, Hydro copia tus tres tropas más numerosas en vida.
+  function copyTroops(battle, events) {
+    const originals = living(battle, 'player').sort((a, b) => totalHp(b) - totalHp(a)).slice(0, 3);
+    originals.forEach((unit, index) => {
+      const free = [];
+      for (let x = WALL_COLUMN - 2; x > DEPLOY_COLUMNS; x--) for (let y = 0; y < battle.rows; y++) if (!battle.obstacles.includes(key(x, y)) && !unitAt(battle, x, y)) free.push({ x, y });
+      const cell = free[Math.floor(free.length * (index + 1) / 4)];
+      if (!cell) return;
+      const copy = { ...unit, ...cell, id: `enemy-m${index}-${unit.kind}`, order: 20 + index, side: 'enemy', mirage: true, revealed: false, abilities: [...unit.abilities], effects: {}, acted: true, waited: false, defending: false };
+      delete copy.morale;
+      battle.units.push(copy);
+      events.push({ type: 'summon', targetId: copy.id });
+    });
+    note(battle, 'Hydro levanta reflejos de tus propias tropas.');
+  }
+  function seerAnnounce(battle) {
+    const seer = battle.seer;
+    if (!seer.casts) { seer.next = null; return; }
+    const spell = SEER_CYCLE[seer.turn % SEER_CYCLE.length];
+    const size = unit => spell === 'slow' ? speedOf(unit) * 10000 + totalHp(unit) : totalHp(unit);
+    const target = living(battle, 'player').sort((a, b) => size(b) - size(a))[0];
+    seer.next = target ? { spell, targetId: target.id } : null;
+  }
+  function seerRound(battle, events) {
+    const seer = battle.seer;
+    if (!seer) return;
+    if (seer.copies && battle.round === 3) copyTroops(battle, events);
+    if (seer.storm && battle.round === seer.storm - seer.warn) note(battle, `Hydro junta las manos: en la ronda ${seer.storm} caerá una tormenta sobre todas tus tropas.`);
+    if (seer.storm && battle.round === seer.storm) {
+      note(battle, '¡La tormenta de Hydro cae sobre todas tus tropas!');
+      for (const unit of living(battle, 'player')) {
+        const damage = Math.max(1, Math.round(totalHp(unit) * STORM_SHARE * (unit.defending ? 0.5 : 1)));
+        const kills = damageUnit(unit, damage);
+        events.push({ type: 'spell', spell: 'bolt', targetId: unit.id, damage, kills, count: unit.count });
+      }
+    } else if (seer.next && seer.casts) {
+      let target = unitById(battle, seer.next.targetId);
+      if (!target?.count) target = living(battle, 'player')[0];
+      const spell = seer.next.spell;
+      if (target && spell === 'bolt') {
+        const damage = Math.min(SEER_BOLT, totalHp(target));
+        const kills = damageUnit(target, damage);
+        note(battle, `Hydro lanza Rayo sobre ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+        events.push({ type: 'spell', spell, targetId: target.id, damage, kills, count: target.count });
+      } else if (target) {
+        target.effects = { ...target.effects, [spell]: 2 };
+        note(battle, `Hydro lanza ${spells[spell].name} sobre ${target.name}.`);
+        events.push({ type: 'spell', spell, targetId: target.id, count: target.count });
+      }
+      seer.casts -= 1;
+      seer.turn += 1;
+    }
+    seerAnnounce(battle);
+  }
   // Una tropa de Mara que termina su turno sobre una piedra la apaga.
   function snuff(battle, unit, events) {
     const k = key(unit.x, unit.y);
@@ -313,6 +388,7 @@
       }
       siegeRound(battle, events);
       ritualRound(battle, events);
+      seerRound(battle, events);
       if (battle.foe?.order?.round === battle.round) note(battle, `${battle.foe.name} ordena «${battle.foe.order.name}»: su defensa sube ${battle.foe.order.defense} durante ${battle.foe.order.rounds} rondas.`);
       if (checkResult(battle)) return;
       queue = pending(living(battle).filter(u => !u.ritualist));
@@ -323,18 +399,18 @@
   function checkResult(battle) {
     // En el santuario basta con que caiga el brujo.
     const enemies = living(battle, 'enemy');
-    if (!enemies.length || (battle.ritual && !enemies.some(u => u.ritualist))) battle.result = 'victory';
+    if (enemies.every(u => u.mirage) || (battle.ritual && !enemies.some(u => u.ritualist))) battle.result = 'victory';
     else if (!living(battle, 'player').length) battle.result = 'defeat';
     if (battle.result) battle.activeId = null;
     return battle.result;
   }
 
-  function create({ scenario, army, enemies, hero, foe = null, ritual = null, returnPosition }) {
+  function create({ scenario, army, enemies, hero, foe = null, ritual = null, seer = null, returnPosition }) {
     const config = scenarios[scenario] || scenarios.quarryBandits;
     const rowFor = (index, total) => Math.min(config.rows - 1, Math.floor((index + 0.5) * config.rows / total));
     const build = (side, list, x) => list.map((troop, index) => ({
       id: `${side}-${index}-${troop.kind}`, order: index, side, kind: troop.kind, name: troop.name,
-      x: troop.x ?? x, y: troop.y ?? rowFor(index, list.length), ...(troop.ritualist ? { ritualist: true } : {}),
+      x: troop.x ?? x, y: troop.y ?? rowFor(index, list.length), ...(troop.ritualist ? { ritualist: true } : {}), ...(troop.mirage ? { mirage: true } : {}),
       count: troop.count, startCount: troop.count, hp: troop.hp, top: troop.hp,
       attack: troop.attack, defense: troop.defense, min: troop.damage[0], max: troop.damage[1],
       speed: troop.speed, shots: troop.shots || 0, ranged: Boolean(troop.shots),
@@ -363,6 +439,10 @@
       // Con el Tótem de Voz en pie, las tropas del clan dudan.
       if (ritual?.voice) for (const unit of battle.units) if (unit.side === 'player' && unit.morale != null) unit.morale = -1;
       announce(battle);
+    }
+    if (seer) {
+      battle.seer = { ...seer, turn: 0, next: null };
+      seerAnnounce(battle);
     }
     checkResult(battle);
     return battle;
@@ -398,6 +478,7 @@
     if (battle.phase !== 'setup' || battle.result) return false;
     battle.phase = 'fight';
     startNextTurn(battle);
+    spot(battle, []);
     hesitate(battle, Math.random);
     return true;
   }
@@ -407,6 +488,16 @@
     battle.log.length = Math.min(battle.log.length, 12);
   }
   function strike(battle, attacker, target, options, rng, events) {
+    if (attacker.mirage) {
+      if (!attacker.revealed) reveal(battle, attacker, events, 'El golpe atraviesa el aire:');
+      return;
+    }
+    if (target.mirage) {
+      damageUnit(target, 1);
+      note(battle, `${attacker.name} golpea ${target.name} y se deshace: era un espejismo.`);
+      events.push({ type: 'vanish', targetId: target.id, attackerId: attacker.id });
+      return;
+    }
     const rolled = rollDamage(battle, attacker, target, options, rng);
     const lucky = chance(luckOf(battle, attacker), rng);
     const damage = Math.min(lucky ? rolled * 2 : rolled, totalHp(target));
@@ -425,6 +516,12 @@
       events.push({ type: 'spell', spell: id, targetId: target.id, count: target.count });
     } else if (spell.side === 'enemy') {
       const damage = Math.min(power, totalHp(target));
+      if (target.mirage) {
+        damageUnit(target, damage);
+        note(battle, `${spell.name} atraviesa a ${target.name}: era un espejismo.`);
+        events.push({ type: 'vanish', targetId: target.id });
+        return;
+      }
       const kills = damageUnit(target, damage);
       note(battle, `${spell.name} alcanza a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
       events.push({ type: 'spell', spell: id, targetId: target.id, damage, kills, count: target.count });
@@ -458,12 +555,23 @@
   }
   function act(battle, action, rng = Math.random) {
     const events = perform(battle, action, rng);
-    if (events) hesitate(battle, rng, events);
+    if (events) {
+      spot(battle, events);
+      hesitate(battle, rng, events);
+    }
     return events;
   }
   function perform(battle, action, rng) {
     if (battle.result || battle.phase === 'setup') return null;
     const events = [];
+    // Preguntar a los animales: una vez por combate y sin gastar el turno.
+    if (action.type === 'animals') {
+      const hidden = ghosts(battle);
+      if (!battle.seer?.animals || !hidden.length || unitById(battle, battle.activeId)?.side !== 'player') return null;
+      for (const unit of hidden.slice(0, battle.seer.animals)) reveal(battle, unit, events, 'Un pájaro se posa donde no debería poder:');
+      battle.seer.animals = 0;
+      return events;
+    }
     if (action.type === 'spell') {
       const spell = spells[action.spell];
       const target = unitById(battle, action.targetId);
@@ -549,7 +657,8 @@
   // Decisión automática para la unidad activa (enemigos y combate automático).
   function aiAction(battle) {
     const unit = unitById(battle, battle.activeId);
-    const foes = enemiesOf(battle, unit).filter(foe => !warded(battle, foe));
+    // Nadie gasta un turno en un espejismo ya descubierto.
+    const foes = enemiesOf(battle, unit).filter(foe => !warded(battle, foe) && !foe.revealed);
     const average = e => (e.min + e.max) / 2;
     const standing = unit.side === 'player' ? Object.keys(battle.gates || {}).filter(k => battle.gates[k] > 0).map(k => k.split(',').map(Number)) : [];
     if (unit.kind === 'trebuchets' && canShoot(battle, unit) && standing.length && !breached(battle)) return { type: 'breach', x: standing[0][0], y: standing[0][1] };
@@ -605,7 +714,7 @@
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
     meleeSpots, engaged, litStones, warded, CHARGE_LIMIT, dischargeShare, boltDamage, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
-    create, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
+    create, ghosts, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
   };
   root.CombatRules = api;
   if (typeof module !== 'undefined') module.exports = api;

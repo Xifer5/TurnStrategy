@@ -133,23 +133,30 @@ const hunterLocation = () => ({ name: BOSSES[state.clan.chief.id].name, type: 'r
 
 // --- Confianza ---
 const five = () => state.clan.five;
-const trust = () => state.chapter === 5 ? five().trust : 0;
+const trust = () => elfChapter() ? five().trust : 0;
 const changeTrust = amount => { five().trust = Math.max(0, Math.min(5, five().trust + amount)); };
 const elfTaken = () => HOSTILE_ELF.filter(castle => state.flags[castle.flag]).length;
 // Los que dejaste ir refuerzan el siguiente castillo; con mucha confianza, parte se niega a luchar.
 function elfGarrisonFactor(scenario) {
+  // En el VI, si tardas, Hydro refuerza su torre.
+  if (state.chapter === 6) return scenario === 'hydroTower' && state.day - state.clan.six.day >= SIX_LATE_DAYS ? 1.25 : 1;
   if (state.chapter !== 5 || !elfCastle(scenario)) return 1;
   return 1 + five().reinforce - (five().trust >= 4 ? 0.2 : 0);
 }
 // Con poca confianza, el bastión aliado solo entrega las tropas básicas.
-const elfRefusal = (cityId, unit) => cityId === 'ally' && trust() <= 1 && unit.tier > 2 ? 'Con tan poca confianza, el bastión solo entrega exploradores y arqueros.' : '';
+const elfRefusal = (cityId, unit) => {
+  if (state.chapter !== 6) return cityId === 'ally' && trust() <= 1 && unit.tier > 2 ? 'Con tan poca confianza, el bastión solo entrega exploradores y arqueros.' : '';
+  // En el VI las casas dan según la confianza con la que terminó el V.
+  if (trust() <= 1 && unit.tier > 2) return 'Con tan poca confianza, las casas solo entregan exploradores y arqueros.';
+  return trust() <= 3 && unit.tier > 4 ? 'Sus lanzavirotes y dragones solo se confían con Confianza 4.' : '';
+};
 
 // --- Capitana: segundo héroe, con magia sencilla. ---
 const CAPTAIN = { name: 'Capitana Ilvane', cost: 1500, escort: { elfScouts: 14, elfArchers: 8 }, attack: 2, defense: 3, magic: 8, power: 1, schools: { vital: 1, elemental: 1 }, sprite: 'elfOakwards', title: 'Capitana del bastión', trait: ['Capitana', 'Lleva tropas donde Mara no está y lanza hechizos sencillos en combate. Si cae, se pierde.'] };
 const GORAK = { ...LIEUTENANT };
 function applyChapterHero(chapter) {
   for (const field of Object.keys(CAPTAIN)) delete LIEUTENANT[field];
-  Object.assign(LIEUTENANT, chapter === 5 ? CAPTAIN : GORAK);
+  Object.assign(LIEUTENANT, chapter >= 5 ? CAPTAIN : GORAK);
 }
 function joinCaptain() {
   const [x, y] = ELF_CASTLES[0].at.split(',').map(Number);
@@ -386,6 +393,7 @@ function openElfDecision() {
 function decideElves(choice) {
   if (!five().pending || !ELF_CHOICES[choice]) return false;
   five().choices.push(choice);
+  (five().byCastle ||= {})[five().pending] = choice;
   five().pending = null;
   state.flags.pendingEnding = false;
   five().reinforce = 0;
@@ -482,7 +490,7 @@ function startChapterFive() {
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld()
   });
   for (const castle of ELF_CASTLES) { delete state.clan.cities?.[castle.id]; delete state.garrisons[castle.id]; state.flags[castle.flag] = false; }
-  Object.assign(state.clan, { chief: null, takenDays: [], five: { trust: 2, choices: [], reinforce: 0, pending: null, letterDay: null, answered: false, hunterDay: null, beaten: [], family: null, joined: false, talks: [], confided: false } });
+  Object.assign(state.clan, { chief: null, takenDays: [], five: { trust: 2, choices: [], reinforce: 0, pending: null, letterDay: null, answered: false, hunterDay: null, beaten: [], family: null, joined: false, talks: [], confided: false, byCastle: {} } });
   state.clan.cities ||= {};
   Object.assign(state.flags, { allyTaken: true, pendingEnding: false, chapterFiveDone: false, hunterBeaten: false, elfWatch1: false, elfWatch2: false });
   for (const id of ['c5Arrive', 'c5Accuse', 'c5Answer', 'c5Records', 'c5Night', 'c5Hydro1', 'c5Hydro2', 'c5Hydro3', 'roots', 'river', 'lookout', 'hunter']) state.flags[`scene_${id}`] = false;
@@ -531,8 +539,8 @@ function openElfEnding() {
     state.bench ? 'La capitana Ilvane cabalga con Mara.' : 'La capitana Ilvane se queda guardando el bosque.',
     `Ejército: ${armyGroups().map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ') || 'nadie'}.`
   ].map(text => el('li', '', text)));
-  dialogOf('Fin del capítulo V', list, el('p', '', 'El capítulo VI todavía está en preparación.'),
-    choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
+  dialogOf('Fin del capítulo V', list, choiceButton('Partir al capítulo VI →', 'sheet-main', confirmHydroRoad),
+    choiceButton('Volver al menú principal', 'choice-again', () => { closeChamber(); showOpeningScreen(); }),
     choiceButton('Seguir en el bosque', 'choice-again', closeChamber));
 }
 function chapterFiveAction(loc) {
@@ -560,7 +568,7 @@ function renderChapterFiveObjectives() {
     row.append(check, el('span', '', goal.text));
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = five().pending ? 'Los vencidos esperan tu decisión.' : pending?.next || 'Capítulo V completado. El VI está en preparación.';
+  document.querySelector('#mission-next-copy').textContent = five().pending ? 'Los vencidos esperan tu decisión.' : pending?.next || 'Capítulo V completado. El camino de Hydro lleva al VI.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !five().pending && !pending;
   locate.textContent = five().pending ? 'Decidir sobre los vencidos' : 'Mostrar destino en el mapa';

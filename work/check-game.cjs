@@ -399,4 +399,37 @@ test('capítulo V: el castellano sale a cazar, la carta llega y perder no bloque
   assert(run("state.army.elfScouts === 10 && state.hero.x === 2 && state.hero.y === 9"));
 });
 
+test('capítulo VI: faros, espejismos, Hydro y la decisión', ({ run }) => {
+  run('startChapterSixDirect(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 6 && trust() === 3 && LIEUTENANT.name === 'Capitana Ilvane' && castleList() === ELF_CASTLES && state.flags.lookoutTaken"));
+  assert(run("battleBlocked('hydroTower').includes('Puerta') && seerFor('hydroTower').casts === 6 && seerFor('hydroTower').copies"));
+  assert(run("garrisonFor('mirrorGate').troops.some(t => t.mirage)"));
+  run("state.flags.lakeDark = true; state.flags.sierraDark = true;");
+  assert(run("!garrisonFor('mirrorGate').troops.some(t => t.mirage) && seerFor('hydroTower').casts === 3 && !seerFor('hydroTower').storm && !seerFor('hydroTower').copies"));
+  run("state.flags.lakeDark = false; state.flags.sierraDark = false; startBattle('mirrorGate'); sceneQueue.length = 0;");
+  assert(run("state.battle.units.filter(u => u.mirage).length === 2"));
+  run("CombatRules.begin(state.battle); CombatRules.act(state.battle, { type: 'animals' });");
+  assert(run("state.battle.units.filter(u => u.revealed).length === 2 && !CombatRules.act(state.battle, { type: 'animals' })"), 'los animales solo una vez');
+  run("for (const u of state.battle.units) if (u.side === 'enemy' && !u.mirage) u.count = 0; CombatRules.act(state.battle, { type: 'defend' });");
+  assert(run("state.battle.result === 'victory'"), 'los espejismos no impiden la victoria');
+  run("endBattle('victory'); sceneQueue.length = 0; showScreen('map');");
+  assert(run("state.flags.mirrorTaken && !battleBlocked('hydroTower')"));
+  run("state.flags.lakeDark = false; startBattle('hydroTower'); sceneQueue.length = 0; CombatRules.begin(state.battle); state.battle.units.filter(u => u.side === 'player').forEach(u => { u.hp = u.top = 9999; });");
+  run("for (let i = 0; i < 400 && !state.battle.result && state.battle.round < 4; i++) CombatRules.act(state.battle, { type: 'defend' });");
+  assert(run("state.battle.units.some(u => u.id.startsWith('enemy-m'))"), 'Hydro copia tus tropas');
+  run("endBattle('victory'); sceneQueue.length = 0;");
+  assert(run("state.flags.hydroBeaten && state.flags.pendingEnding"));
+  run('openStoryEnding(); sceneQueue.length = 0;');
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 6 && state.flags.hydroBeaten && !state.clan.six.fate"));
+  assert(run("decideHydro('jail') && !decideHydro('people') && trust() === 4 && state.flags.chapterSixDone && !state.flags.pendingEnding"));
+  assert(run("chronicleChapterSix().length === 2 && /Nhazir/.test(JSON.stringify(chronicleWorldNow()))"));
+  run('startChapterSixDirect(); sceneQueue.length = 0;');
+  assert(run("!state.flags.hydroBeaten && !/Nhazir/.test(JSON.stringify(chronicleWorldNow()))"));
+  run("const before = state.army.elfScouts || 0; callHouses(); globalThis.gained = state.army.elfScouts - before; closeChamber();");
+  assert(run("gained === 40 && !callHouses()"));
+  run("for (let i = 0; i < 36; i++) { state.asleep = true; endDay(); sceneQueue.length = 0; if (state.screen !== 'map') showScreen('map'); }");
+  assert(run("state.clan.six.letters === 5 && elfGarrisonFactor('hydroTower') === 1.25"), 'las cartas llegan y la torre se refuerza');
+});
+
 console.log(`${passed} pruebas del juego correctas`);

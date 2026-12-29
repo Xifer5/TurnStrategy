@@ -34,7 +34,7 @@ function loseLieutenant() {
 }
 function hireBlocked() {
   if (state.bench) return `${LIEUTENANT.name} ya está contigo.`;
-  if (!strongholdHere() || (state.chapter === 5 && strongholdHere().id !== 'ally')) return state.chapter === 5 ? 'Solo se la recluta en el Bastión del Anillo.' : 'Mara debe estar en el castillo.';
+  if (!strongholdHere() || (elfChapter() && strongholdHere().id !== 'ally')) return elfChapter() ? 'Solo se la recluta en el Bastión del Anillo.' : 'Mara debe estar en el castillo.';
   return state.resources.gold < LIEUTENANT.cost ? 'Oro insuficiente.' : '';
 }
 function hireLieutenant() {
@@ -49,6 +49,7 @@ function hireLieutenant() {
 function battleBlocked(scenario) {
   if (isLieutenant() && scenario === 'sorcerer') return 'Al santuario tiene que entrar Mara.';
   if (isLieutenant() && STRONGHOLDS.some(castle => castle.id === scenario)) return `Los castillos los asalta Mara: los clanes no reconocen una victoria de ${LIEUTENANT.name} en su nombre.`;
+  if (sixBlocked(scenario)) return sixBlocked(scenario);
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;
 }
 
@@ -145,9 +146,9 @@ function openExchange() {
 // --- Contratarlo desde un castillo del clan ---
 function renderHireButton() {
   const button = document.querySelector('#tv-lieutenant');
-  button.hidden = (state.chapter !== 2 && state.chapter !== 5) || Boolean(state.bench);
+  button.hidden = (state.chapter !== 2 && !elfChapter()) || Boolean(state.bench) || (state.chapter === 6 && state.clan?.six?.fate === 'counselor');
   if (button.hidden) return;
-  button.querySelector('span').textContent = state.chapter === 5 ? 'Capitana' : 'Lugarteniente';
+  button.querySelector('span').textContent = elfChapter() ? 'Capitana' : 'Lugarteniente';
   button.title = hireBlocked() || `${LIEUTENANT.name}: ${LIEUTENANT.cost} de oro, llega con su escolta`;
   button.setAttribute('aria-disabled', String(Boolean(hireBlocked())));
 }

@@ -117,3 +117,11 @@ Decisión propuesta, sin opción «correcta»:
 ## 11. Lo que no se toca todavía
 
 Fujur, el descenso y el plan completo del demonio (VII). El jugador no sabe todavía por qué se dejó la tercera reliquia.
+
+## Estado: programado
+
+- El nombre **Nhazir** es provisional. Se cambia en una sola línea de `prototipo/chapter6.js` (`DEMON_NAME`).
+- Apagar el Faro de la Sierra deja a Hydro con la mitad de los conjuros y sin la tormenta de la ronda 5. Apagar el del Lago quita todos los espejismos.
+- En la torre Hydro copia tus tres tropas más fuertes en la ronda 3.
+- Si tardas 35 días, la guarnición de la torre crece un 25 %.
+- Las cuatro preguntas abiertas siguen abiertas: se programó con la propuesta.

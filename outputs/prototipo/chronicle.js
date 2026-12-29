@@ -80,6 +80,9 @@ function chronicleWorldNow() {
   if (state.chapter >= 5) sections.push(['Los guardianes élficos', [
     'Un anillo no habla por todo un pueblo: cada bastión decide a quién cree.',
     'Hydro, alto elfo y mago, sostiene que Mara sirve a los demonios. Que un elfo lo diga no lo vuelve verdad, ni hace falso todo lo que teme.']]);
+  if (state.flags.hydroBeaten && state.chapter >= 6) sections.push(['El nombre que sabía el brujo', [
+    `${DEMON_NAME} (nombre provisional) no es un espíritu: es un demonio. La voz que avisó a los orcos y las visiones de Hydro lo dijeron.`,
+    'No se sabe si todo lo que anunció es falso, ni qué gana con que cada uno le crea. Los libros de la Alianza sobre los demonios ya no parecen cosa antigua.']]);
   return sections;
 }
 const CHRONICLE_MARA = [
@@ -122,6 +125,8 @@ function chronicleMaraNow() {
     ...(staff ? [`Acepta el ${staff.name.toLowerCase()}. Solo podía llevar uno, y elegirlo no es dejar de querer a quien le ofrecía el otro.`] : [])]]);
   if (state.chapter >= 5) sections.push(['Acusada', [
     'En tierra élfica la llaman sierva de demonios. Por primera vez no le basta con vencer: tiene que ser creída.']]);
+  if (state.flags.hydroBeaten && state.chapter >= 6) sections.push(['Alguien como ella', [
+    'Hydro hizo daño convencido de que era necesario, y había algo de verdad en lo que temía. Mara conoce esa forma de razonar desde dentro.']]);
   return sections;
 }
 // Hitos del capítulo I: cuándo se cumplen, qué pasó y, si hubo conversación, su escena.
@@ -177,7 +182,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro (capítulo VI, en preparación).') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
+    `Lo siguiente: ${state.chapter === 6 ? (chapterSixGoals().find(goal => !goal.done)?.next || 'bajar a por la tercera reliquia (capítulo VII, en preparación).') : state.chapter === 5 ? (chapterFiveGoals().find(goal => !goal.done)?.next || 'seguir a Hydro.') : state.chapter === 4 ? (chapterFourGoals().find(goal => !goal.done)?.next || 'los reinos élficos (capítulo V, en preparación).') : state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'los dos caminos siguen en preparación.') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -191,7 +196,7 @@ function chronicleRoad() {
     if (step.scene && flags[`scene_${step.scene}`]) item.append(chronicleScene(step.scene));
     return item;
   }));
-  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(state.chapter >= 4 ? chronicleChapterFour() : []), ...(state.chapter >= 5 ? chronicleChapterFive() : [])];
+  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : []), ...(state.chapter >= 3 ? chronicleChapterThree() : []), ...(state.chapter >= 4 ? chronicleChapterFour() : []), ...(state.chapter >= 5 ? chronicleChapterFive() : []), ...(state.chapter >= 6 ? chronicleChapterSix() : [])];
 }
 function chronicleChapterTwo() {
   const heading = document.createElement('h3');

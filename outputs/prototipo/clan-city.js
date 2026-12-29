@@ -109,7 +109,7 @@ function showStronghold(castle) {
   showScreen('castle');
   notify('');
   const learned = isLieutenant() || !cityData().present() ? [] : learnFromGuild();
-  if (learned.length) notify(`Mara aprende ${state.chapter === 5 ? 'en la fuente' : 'del chamán'}: ${learned.join(', ')}.`);
-  if (!cityData().present()) setCastleStatus(state.chapter === 5 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
+  if (learned.length) notify(`Mara aprende ${elfChapter() ? 'en la fuente' : 'del chamán'}: ${learned.join(', ')}.`);
+  if (!cityData().present()) setCastleStatus(elfChapter() ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
   saveGame(true);
 }
