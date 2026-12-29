@@ -63,7 +63,7 @@ function chronicleRoad() {
   const army = armyUnits().filter(unit => maraArmy()[unit.id] > 0).map(unit => `${maraArmy()[unit.id]} ${unit.name.toLowerCase()}`).join(', ');
   const nodes = chronicleSections([['Hoy', [
     `Día ${state.day}. Mara es de nivel ${state.heroStats.level} y la acompañan: ${army || 'nadie'}.`,
-    `Lo siguiente: ${state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
+    `Lo siguiente: ${state.chapter === 3 ? (chapterThreeGoals().find(goal => !goal.done)?.next || 'el asalto al santuario (siguiente entrega).') : state.chapter === 2 ? (chapterTwoGoals().find(goal => !goal.done)?.next || 'seguir el camino del brujo (capítulo III, en preparación).')
       : !flags.towerOneTaken ? 'preparar Cantoalba y tomar la torre de la entrada.' : !flags.towerTwoTaken ? 'tomar la torre de la salida.' : 'cruzar al capítulo II.'}`]]]);
   const heading = document.createElement('h3');
   heading.textContent = 'Capítulo I · Un bastión en ruinas';
@@ -77,7 +77,7 @@ function chronicleRoad() {
     if (step.scene && flags[`scene_${step.scene}`]) item.append(chronicleScene(step.scene));
     return item;
   }));
-  return [...nodes, heading, list, ...(state.chapter === 2 ? chronicleChapterTwo() : [])];
+  return [...nodes, heading, list, ...(state.chapter >= 2 ? chronicleChapterTwo() : [])];
 }
 function chronicleChapterTwo() {
   const heading = document.createElement('h3');

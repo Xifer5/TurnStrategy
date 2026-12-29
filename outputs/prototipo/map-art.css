@@ -243,3 +243,16 @@
   .with-portrait .portrait { width: 52px; height: 52px; }
   .chronicle-portrait { width: 80px; height: 80px; }
 }
+/* Campamento de los clanes. */
+#camp-dialog { width: min(680px, 94vw); max-height: 88dvh; margin: auto; padding: 16px; border: 2px solid #8a7444; border-radius: 12px; background: #1d2721; color: var(--on-surface); color-scheme: dark; }
+#camp-dialog::backdrop { background: #060a08aa; }
+#camp-dialog h3 { margin: 12px 0 6px; font-size: 14px; color: #f0d99c; }
+#camp-companions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.camp-companion { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px; border: 2px solid #54684f; border-radius: 8px; background: #26332a; text-align: center; font-size: 12px; }
+.camp-companion .portrait { width: 72px; height: 72px; }
+.camp-companion[aria-pressed="true"] { border-color: #ffe098; background: #3a4a30; }
+.camp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 3em auto auto; gap: 8px; align-items: center; padding: 4px 0; }
+.camp-row > :first-child { width: 40px; height: 40px; }
+.camp-row button { min-width: 48px; min-height: 36px; }
+.camp-row button:disabled { opacity: .35; }
+@media (max-width: 600px) { #camp-companions { grid-template-columns: 1fr; } .camp-companion .portrait { width: 48px; height: 48px; } .camp-row button { min-height: 44px; } }

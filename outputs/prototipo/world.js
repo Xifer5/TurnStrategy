@@ -106,7 +106,7 @@ function endDay() {
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${state.chapter === 2 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter >= 2 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
@@ -132,6 +132,7 @@ function endDay() {
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
   moveRaid(events);
   moveChief(events);
+  if (state.chapter === 3 && ritualLevel() > 1 && (state.day - state.clan.ch3Day) % 7 === 0 && state.day - state.clan.ch3Day <= 14) events.lines.push(`El ritual avanza: nivel ${ritualLevel()} de 3.`);
   spawnRaid(events);
   revealAround(state.hero.x, state.hero.y);
   renderMap(); saveGame(true);

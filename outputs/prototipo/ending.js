@@ -52,11 +52,11 @@ function openChapterTwoEnding() {
     eyebrow: 'CAPÍTULO II · CIERRE',
     title: 'Señora de clan',
     text: 'El consejero vive, cautivo con los elfos en manos del brujo. Mara tiene ahora ejército y nombre para ir a buscarlo, pero todavía no sabe para qué los quiere el brujo. Tus tropas del clan obedecen: su moral sube. Ya puedes ordenar obras en tus castillos sin estar allí.',
-    label: 'PRÓXIMO CAPÍTULO · EN PREPARACIÓN', next: 'La voz que queda', button: 'Volver al mapa'
+    label: 'SIGUIENTE CAPÍTULO · AL FINAL DEL CAMINO DEL BRUJO', next: 'La voz que queda', button: 'Volver al mapa'
   });
   for (const scene of ['recognition', 'revelation', 'monologue']) playScene(scene);
 }
 function syncEnding() {
   if (state.chapter !== 2 || !state.flags.chapterTwoComplete) return;
-  locations['23,4'] = { name: 'Camino del brujo', type: 'closed', description: 'Por aquí se llevaron a los cautivos. Seguirlos es el capítulo III, todavía en preparación.' };
+  locations['23,4'] = { name: 'Camino del brujo', type: 'sorcererRoad', description: 'Por aquí se llevaron a los cautivos.' };
 }

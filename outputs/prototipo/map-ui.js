@@ -9,6 +9,11 @@ const mapCamera = { x: 0, y: 0, mode: 'near' };
 const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
   stronghold: { atlas: 8, label: 'Castillo de clan' },
+  camp: { atlas: 8, label: 'Campamento' },
+  totem: { atlas: 4, label: 'Tótem' },
+  ruins: { atlas: 6, label: 'Rastro' },
+  lair: { atlas: 4, label: 'Santuario del brujo' },
+  sorcererRoad: { atlas: 6, label: 'Camino' },
   closed: { atlas: 7, label: 'Aún cerrado' },
   bridge: { atlas: 7, label: 'Puente' },
   stone: { atlas: 1, label: 'Cantera' },
@@ -102,8 +107,8 @@ function renderMap() {
   syncBridge();
   syncEnding();
   hideEnemyPreview();
-  document.querySelector('#map-region-label').textContent = state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
-  document.querySelector('#map-region-title').textContent = state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
+  document.querySelector('#map-region-label').textContent = state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
+  document.querySelector('#map-region-title').textContent = state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
   mapGrid.innerHTML = '';
   tileRefs.clear();
   const view = mapViewport();
@@ -282,6 +287,7 @@ function selectTile(x, y) {
     const loc = tileLocation(x, y);
     if (loc?.type === 'castle') openCastle();
     if (loc?.type === 'stronghold') openStronghold();
+    if (loc?.type === 'camp') openCamp();
   }
   saveGame(true);
 }
@@ -438,6 +444,10 @@ function renderLocation() {
     action.textContent = 'Combatir'; action.onclick = () => startBattle(encounter);
   } else if (loc.type === 'stronghold') {
     action.textContent = 'Entrar al castillo →'; action.onclick = openStronghold;
+  } else if (loc.type === 'camp') {
+    action.textContent = 'Entrar al campamento →'; action.onclick = openCamp;
+  } else if (loc.type === 'sorcererRoad') {
+    action.textContent = 'Seguir al brujo · capítulo III →'; action.onclick = confirmSorcererRoad;
   } else if (loc.type === 'frontier' && state.flags.chapterComplete) {
     action.textContent = 'Cruzar al capítulo II →'; action.onclick = confirmCrossing;
   } else if (resourceSites[loc.type]) {
@@ -507,6 +517,7 @@ function builtWorks() {
 }
 function renderObjectives() {
   if (state.chapter === 2) { renderChapterTwoObjectives(); return; }
+  if (state.chapter === 3) { renderChapterThreeObjectives(); return; }
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
   // El ejército está listo cuando puede con la primera torre, no por número de soldados.
@@ -585,14 +596,14 @@ function showScreen(screen) {
   document.querySelector('#end-day').hidden = screen !== 'map';
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.querySelector(`#${screen}-screen`).classList.add('active');
-  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
+  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
   if (screen === 'castle') renderCastle();
   if (screen === 'battle' && state.battle) renderBattle();
 }
 
 let lastCityWork = null;
 function castleIncome() {
-  if (state.chapter === 2) return strongholdIncome();
+  if (state.chapter >= 2) return strongholdIncome();
   return Math.max(...contentData.factions.human.buildings.filter(item => state.buildings.has(item.id)).map(item => item.effects?.income || 0), 0);
 }
 function openCastle() {

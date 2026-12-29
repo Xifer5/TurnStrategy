@@ -239,4 +239,18 @@ test('los jefes mandan sus castillos y la Jefa sale a cazar hasta que la vencen'
   assert.strictEqual(run("[state.flags.chiefBeaten, Boolean(state.clan.chief), foeFor('corrals')?.name, state.battle.scenario, state.battle.result].join()"), 'true,false,Jefa de los Corrales,chief,victory');
 });
 
+test('el capítulo III recluta en el campamento, lleva un jefe y derriba tótems', ({ run }) => {
+  run("startChapterThreeDirect();");
+  assert(run("state.chapter === 3 && state.clan.title && castleIncome() > 0 && ritualLevel() === 1 && !recruitAtCamp('clanRaiders', 1)"));
+  const before = run("state.army.clanRaiders"), stock = run("campStock('clanRaiders')");
+  assert(run("state.hero = { x: 7, y: 7 }; recruitAtCamp('clanRaiders', 5) === 5"));
+  assert(run("state.army.clanRaiders") === before + 5 && run("campStock('clanRaiders')") === stock - 5);
+  run("state.clan.companion = 'forge'; startBattle('totemBone');");
+  assert(run("state.battle.hero.defense === effectiveHeroStat('defense') + 2 && !state.battle.foe"));
+  run("endBattle('victory'); state.day += 7;");
+  assert(run("state.flags.totemBone && ritualLevel() === 2"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("state.chapter === 3 && state.flags.totemBone && locations['7,7'].type === 'camp' && state.clan.companion === 'forge'"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

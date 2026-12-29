@@ -42,7 +42,7 @@ function itemButton(itemId, label) {
 
 function renderHeroSheet() {
   const stats = state.heroStats;
-  document.querySelector('#hs-level').textContent = `Nivel ${stats.level} · ${maraProfile.class}${state.chapter === 2 && state.clan?.title ? ' · Señora de clan' : ''}`;
+  document.querySelector('#hs-level').textContent = `Nivel ${stats.level} · ${maraProfile.class}${state.chapter >= 2 && state.clan?.title ? ' · Señora de clan' : ''}`;
 
   document.querySelector('#hs-primary').replaceChildren(...HERO_STATS.map(([id, name, icon, text]) => {
     const box = document.createElement('div');

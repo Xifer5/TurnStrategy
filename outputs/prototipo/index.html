@@ -126,6 +126,12 @@
         </dialog>
       </section>
 
+      <dialog id="camp-dialog" aria-labelledby="camp-title">
+        <div class="tv-window-head"><h2 id="camp-title">Campamento de los clanes</h2><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form></div>
+        <h3>Un jefe camina contigo</h3><div id="camp-companions"></div>
+        <h3>Reclutas de tus castillos</h3><div id="camp-recruits"></div>
+      </dialog>
+
       <dialog id="exchange-dialog" aria-labelledby="exchange-title">
         <div class="tv-window-head"><h2 id="exchange-title"></h2><form method="dialog"><button class="close-modal" aria-label="Cerrar">×</button></form></div>
         <div id="exchange-list"></div>
@@ -276,7 +282,7 @@
       <p class="opening-subtitle">Un bastión en ruinas</p>
       <div class="opening-rule"></div>
       <p class="opening-copy">El rey está en estasis y la corte busca un antídoto. Mara, aprendiz de hechicera, recibe pocos hombres y el bastión más pobre del reino. Su única pista está al otro lado de dos torres orcas.</p>
-      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button><button id="start-chapter-two" class="opening-secondary">Empezar en el capítulo II</button></div>
+      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button><button id="start-chapter-two" class="opening-secondary">Empezar en el capítulo II</button><button id="start-chapter-three" class="opening-secondary">Empezar en el capítulo III</button></div>
       <small id="opening-save-hint">Explora, fortalece el bastión y descubre qué está despertando bajo la montaña.</small>
     </section>
   </div>
@@ -302,6 +308,7 @@
   <script src="lieutenant.js"></script>
   <script src="bosses.js"></script>
   <script src="portraits.js"></script>
+  <script src="chapter3.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
