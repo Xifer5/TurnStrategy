@@ -8,7 +8,7 @@ function returnBenchItems() { state.inventory.push(...Object.values(state.bench?
 const leaderName = () => isLieutenant() ? LIEUTENANT.name : 'Mara';
 const benchName = () => isLieutenant() ? 'Mara' : LIEUTENANT.name;
 const leaderSprite = lieutenant => unitSprite(lieutenant ? LIEUTENANT.sprite || 'clanBreakers' : 'hero');
-const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: LIEUTENANT.magic || 0, power: LIEUTENANT.power || 1, schools: { ...LIEUTENANT.schools }, morale: 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
+const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: LIEUTENANT.magic || 0, power: LIEUTENANT.power || 1, schools: { ...LIEUTENANT.schools }, morale: LIEUTENANT.morale || 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
 const maraArmy = () => isLieutenant() ? state.bench.army : state.army;
 const benchAt = k => Boolean(state.bench && key(state.bench.hero.x, state.bench.hero.y) === k);
 const heroesTogether = () => Boolean(state.bench && Math.abs(state.hero.x - state.bench.hero.x) + Math.abs(state.hero.y - state.bench.hero.y) <= 1);
@@ -50,6 +50,7 @@ function battleBlocked(scenario) {
   if (isLieutenant() && scenario === 'sorcerer') return 'Al santuario tiene que entrar Mara.';
   if (isLieutenant() && STRONGHOLDS.some(castle => castle.id === scenario)) return `Los castillos los asalta Mara: los clanes no reconocen una victoria de ${LIEUTENANT.name} en su nombre.`;
   if (sixBlocked(scenario)) return sixBlocked(scenario);
+  if (sevenBlocked(scenario)) return sevenBlocked(scenario);
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;
 }
 

@@ -2,7 +2,7 @@
 // Se carga después de game.js y usa sus datos y reglas.
 const castleUi = { selected: null, split: false, window: null, city: null };
 const ARMY_SLOTS = 8;
-const clanChapter = () => [0, 2, 3, 5, 6].includes(state.chapter);
+const clanChapter = () => [0, 2, 3, 5, 6, 7].includes(state.chapter);
 const q = selector => document.querySelector(selector);
 
 function make(tag, className, html) {

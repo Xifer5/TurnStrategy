@@ -13,6 +13,7 @@
   border-radius: var(--radius-m);
   background: linear-gradient(color-mix(in srgb, var(--ink-900) 20%, transparent), color-mix(in srgb, var(--ink-900) 33%, transparent)), url("art/ruta-norte.webp") center / cover;
 }
+:is(.bf-stage[data-scenario="rift"], .bf-stage[data-scenario="emberRoad"], .bf-stage[data-scenario="chainRoad"], .bf-stage[data-scenario="ember"], .bf-stage[data-scenario="chains"], .bf-stage[data-scenario="sunken"]) { background-image: linear-gradient(rgba(60, 8, 4, .2), rgba(20, 4, 4, .35)), url("art/bastion-ceniza.webp"); }
 .bf-stage[data-scenario="crystals"] { background-image: linear-gradient(color-mix(in srgb, var(--ink-900) 20%, transparent), color-mix(in srgb, var(--ink-900) 33%, transparent)), url("art/ruinas.webp"); }
 .bf-stage[data-scenario^="tower"] { background-image: linear-gradient(color-mix(in srgb, var(--ink-900) 20%, transparent), color-mix(in srgb, var(--ink-900) 33%, transparent)), url("art/bastion-ceniza.webp"); }
 

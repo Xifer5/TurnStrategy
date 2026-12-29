@@ -35,6 +35,7 @@ function syncChief() {
 function moveChief(events) {
   if (state.chapter === 5) return moveCastellan(events);
   if (state.chapter === 6) return sixDay(events);
+  if (state.chapter === 7) return sevenDay(events);
   if (state.chapter === 0) return rivalTurn(events);
   const clan = state.clan;
   if (state.chapter !== 2 || !clan || !state.flags.gateTaken || state.flags.corralsTaken || state.flags.chiefBeaten) return;

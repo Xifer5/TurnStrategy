@@ -432,6 +432,28 @@ test('capítulo VI: faros, espejismos, Hydro y la decisión', ({ run }) => {
   assert(run("state.clan.six.letters === 5 && elfGarrisonFactor('hydroTower') === 1.25"), 'las cartas llegan y la torre se refuerza');
 });
 
+test('capítulo VII: reparto, Fujur, fortaleza sellada y tercera reliquia', ({ run }) => {
+  run('startChapterSevenDirect(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 7 && LIEUTENANT.name === 'Fujur' && !state.bench && state.move === 0 && battleBlocked('rift').includes('repartir')"));
+  assert(run("chooseCommand('elf') && !chooseCommand('human')"));
+  assert(run("state.hero.x === 16 && state.bench.hero.x === 3 && state.army.elfScouts === 40 && state.bench.army.spearmen === 40 && takenStrongholds().length === 2"));
+  assert(run("clanCity('sevenHuman').units.some(u => u.id === 'spearmen') && clanCity('sevenElf').stock.elfScouts === 30"));
+  assert(run("Boolean(pathTo(9, 2, 99)) && battleBlocked('sunken').includes('sellada')"));
+  run('switchHero();');
+  assert(run("isLieutenant() && lieutenantCombat().morale === 2 && lieutenantCombat().magic === 0 && lieutenantCombat().attack >= 5"));
+  run("startBattle('rift'); sceneQueue.length = 0; endBattle('defeat');");
+  assert(run("state.bench && isLieutenant() && state.army.spearmen === 10 && state.hero.x === 3 && state.hero.y === 1"), 'Fujur no se pierde');
+  run("showScreen('map'); switchHero(); state.flags.emberTaken = true; state.flags.chainsTaken = true;");
+  assert(run("!battleBlocked('sunken')"));
+  run("startBattle('sunken'); sceneQueue.length = 0; endBattle('victory'); showScreen('map');");
+  assert(run("state.flags.relicTaken && state.flags.pendingEnding"));
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 7 && state.flags.chapterSevenDone && !state.flags.pendingEnding && state.clan.seven.command === 'elf' && LIEUTENANT.name === 'Fujur'"));
+  assert(run("chronicleChapterSeven().length === 2"));
+  run("for (let i = 0; i < 30; i++) { state.asleep = true; if (state.bench) state.bench.asleep = true; endDay(); sceneQueue.length = 0; if (state.screen !== 'map') showScreen('map'); }");
+  assert(run("state.clan.seven.letters === 4 && !state.world.raid"));
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));

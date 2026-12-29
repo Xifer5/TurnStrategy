@@ -138,6 +138,7 @@ function endBattle(result) {
     else state.flags[encounterFlags[b.scenario]] = true;
     if (b.scenario === 'chief') state.clan.chief = null;
     if (state.chapter === 5) afterElfBattle(b.scenario);
+    if (state.chapter === 7) afterSevenBattle(b.scenario);
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
@@ -155,6 +156,11 @@ function endBattle(result) {
     if ((b.scenario === 'chief' || b.scenario === 'hunter') && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
+    else if (state.chapter === 7) {
+      for (const kind of Object.keys(state.army)) state.army[kind] = 0;
+      state.army[home.x < W / 2 ? 'spearmen' : 'elfScouts'] = 10;
+      state.move = 0;
+    }
     else if (!isLieutenant()) {
       // Perder cuesta el ejército entero; una escolta mínima evita quedar sin salida.
       for (const kind of Object.keys(state.army)) state.army[kind] = 0;
@@ -166,13 +172,14 @@ function endBattle(result) {
       else state.army.spearmen = 3;
       state.move = 0;
     }
-    const fallen = result !== 'retreat' && isLieutenant();
+    const fallen = result !== 'retreat' && isLieutenant() && state.chapter !== 7;
     if (!fallen) state.hero = { ...home };
     state.selected = { ...home };
     if (!fallen) state.lastSafePosition = { ...home };
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
+      : state.chapter === 7 ? `${leaderName()} vuelve a su castillo con 10 soldados. El enemigo sigue en su puesto.`
       : state.chapter === 0 ? `${b.fallen ? `${b.fallen} cae en manos del enemigo. ` : ''}${takenStrongholds().length ? 'Mara se reagrupa con una pequeña escolta.' : 'No te queda nada: has perdido la escaramuza.'}`
       : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'

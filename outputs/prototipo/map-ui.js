@@ -67,7 +67,7 @@ function mapPlaceStatus(loc, id) {
   return ['castle', 'tower', 'stronghold'].includes(loc.type) || state.ownedSites.has(id) ? 'owned' : '';
 }
 function mapPlaceLabel(loc, status) {
-  return [state.chapter === 0 && loc.type === 'orcCamp' ? 'Guardianes' : state.chapter === 0 && loc.type === 'stronghold' ? 'Castillo' : elfChapter() && loc.type === 'stronghold' ? 'Castillo élfico' : state.chapter === 6 && loc.type === 'tower' ? 'Posición de Hydro' : mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : '', state.chapter === 0 && state.skirmish.rival?.sites.includes(key(state.selected.x, state.selected.y)) ? 'Del rival' : ''].filter(Boolean).join(' · ');
+  return [state.chapter === 0 && loc.type === 'orcCamp' ? 'Guardianes' : state.chapter === 0 && loc.type === 'stronghold' ? 'Castillo' : elfChapter() && loc.type === 'stronghold' ? 'Castillo élfico' : state.chapter === 6 && loc.type === 'tower' ? 'Posición de Hydro' : state.chapter === 7 && loc.type === 'tower' ? 'Fortaleza demoníaca' : state.chapter === 7 && loc.type === 'stronghold' ? 'Castillo aliado' : mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : '', state.chapter === 0 && state.skirmish.rival?.sites.includes(key(state.selected.x, state.selected.y)) ? 'Del rival' : ''].filter(Boolean).join(' · ');
 }
 function hideEnemyPreview() {
   document.querySelector('#enemy-preview').hidden = true;
@@ -128,8 +128,8 @@ function renderMap() {
   syncBridge();
   syncEnding();
   hideEnemyPreview();
-  document.querySelector('#map-region-label').textContent = state.chapter === 0 ? 'ESCARAMUZA' : state.chapter === 6 ? 'CAPÍTULO VI' : state.chapter === 5 ? 'CAPÍTULO V' : state.chapter === 4 ? 'CAPÍTULO IV' : state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
-  document.querySelector('#map-region-title').textContent = state.chapter === 0 ? state.skirmish.map.nombre : elfChapter() ? 'El bosque élfico' : state.chapter === 4 ? 'La ciudadela' : state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
+  document.querySelector('#map-region-label').textContent = state.chapter === 0 ? 'ESCARAMUZA' : state.chapter === 7 ? 'CAPÍTULO VII' : state.chapter === 6 ? 'CAPÍTULO VI' : state.chapter === 5 ? 'CAPÍTULO V' : state.chapter === 4 ? 'CAPÍTULO IV' : state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
+  document.querySelector('#map-region-title').textContent = state.chapter === 0 ? state.skirmish.map.nombre : state.chapter === 7 ? 'La grieta' : elfChapter() ? 'El bosque élfico' : state.chapter === 4 ? 'La ciudadela' : state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
   mapGrid.innerHTML = '';
   tileRefs.clear();
   const view = mapViewport();
@@ -149,7 +149,7 @@ function renderMap() {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.dataset.x = x; tile.dataset.y = y;
-    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}`;
+    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}${state.chapter === 7 && y > SEVEN_ROCK_ROW ? ' under' : ''}`;
     tile.setAttribute('role', 'gridcell');
     tile.setAttribute('aria-label', known ? `${terrainName(terrain)}, columna ${x + 1}, fila ${y + 1}` : 'Terreno cubierto por niebla');
     if (known) {
@@ -190,6 +190,7 @@ function renderMap() {
       if (state.visited.has(k)) tile.classList.add('visited');
       if (state.ownedSites.has(k)) tile.classList.add('controlled');
       if (loc?.type === 'castle' || loc?.type === 'stronghold') tile.classList.add('castle-tile');
+      if (state.chapter === 7 && loc?.type === 'tower') tile.classList.add('fortress-tile');
       if (x === state.hero.x && y === state.hero.y) {
         tile.classList.add('hero-tile');
         tile.append(leaderSprite(isLieutenant()));
@@ -461,7 +462,7 @@ function renderLocation() {
     action.onclick = travelToSelection;
     return;
   }
-  const court = state.chapter === 4 ? chapterFourAction(loc) : state.chapter === 5 ? chapterFiveAction(loc) : state.chapter === 6 ? chapterSixAction(loc) : null;
+  const court = state.chapter === 4 ? chapterFourAction(loc) : state.chapter === 5 ? chapterFiveAction(loc) : state.chapter === 6 ? chapterSixAction(loc) : state.chapter === 7 ? chapterSevenAction(loc) : null;
   if (court) {
     action.textContent = court.text; action.disabled = Boolean(court.disabled); action.onclick = court.run;
   } else if (loc.type === 'castle') {
@@ -551,6 +552,7 @@ function renderObjectives() {
   if (state.chapter === 4) { renderChapterFourObjectives(); return; }
   if (state.chapter === 5) { renderChapterFiveObjectives(); return; }
   if (state.chapter === 6) { renderChapterSixObjectives(); return; }
+  if (state.chapter === 7) { renderChapterSevenObjectives(); return; }
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
   // El ejército está listo cuando puede con la primera torre, no por número de soldados.
@@ -629,7 +631,7 @@ function showScreen(screen) {
   document.querySelector('#end-day').hidden = screen !== 'map';
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.querySelector(`#${screen}-screen`).classList.add('active');
-  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 0 ? 'Escaramuza' : state.chapter === 6 ? 'Las visiones de Hydro' : state.chapter === 5 ? 'El anillo y la acusación' : state.chapter === 4 ? 'Lo que el tiempo no cura' : state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
+  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 0 ? 'Escaramuza' : state.chapter === 7 ? 'Los castillos que quedaron' : state.chapter === 6 ? 'Las visiones de Hydro' : state.chapter === 5 ? 'El anillo y la acusación' : state.chapter === 4 ? 'Lo que el tiempo no cura' : state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
   if (screen === 'castle') renderCastle();
   if (screen === 'battle' && state.battle) renderBattle();
 }

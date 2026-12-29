@@ -810,7 +810,13 @@ function renderBattle() {
     watch3: ['ENCUENTRO · CENIZA', 'Vigías de la ceniza'],
     pass3: ['ENCUENTRO · DESFILADERO', 'Guardia del desfiladero'],
     lesson: ['LECCIÓN DE PRUEBA · NO CUENTA', 'Muñecos y espíritus'],
-    sorcerer: ['COMBATE FINAL · SANTUARIO', 'El santuario de Ozag']
+    sorcerer: ['COMBATE FINAL · SANTUARIO', 'El santuario de Ozag'],
+    rift: ['ENCUENTRO · LA GRIETA', 'La grieta'],
+    emberRoad: ['ENCUENTRO · DOMINIOS', 'Guardia de la calzada oeste'],
+    chainRoad: ['ENCUENTRO · DOMINIOS', 'Guardia de la calzada este'],
+    ember: ['ASEDIO · DOMINIOS', 'Fortaleza de la Brasa'],
+    chains: ['ASEDIO · DOMINIOS', 'Fortaleza de los Grilletes'],
+    sunken: ['COMBATE FINAL · DOMINIOS', 'Fortaleza Hundida']
   };
   $('#screen-title').textContent = (titles[battle.scenario] || skirmishTitle(battle.scenario) || titles.quarryBandits)[1];
   updateScreen();

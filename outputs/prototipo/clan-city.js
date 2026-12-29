@@ -67,7 +67,7 @@ function foundClanCity(id) {
 }
 function clanCity(id) {
   const castle = castleList().find(entry => entry.id === id);
-  const culture = castle.city || { catalog: clanBuildings, units: clanRecruits, evolutions: clanEvolutions, hall: 'orcHall', fort: 'orcFort', training: 'orcDrill', look: 'clan' };
+  const culture = castle.city || (castle.culture === 'human' ? HUMAN_CITY : castle.culture === 'elf' ? ELF_CITY : null) || { catalog: clanBuildings, units: clanRecruits, evolutions: clanEvolutions, hall: 'orcHall', fort: 'orcFort', training: 'orcDrill', look: 'clan' };
   normalizeClan();
   const data = foundClanCity(id), built = listAsSet(data.built);
   const effects = () => culture.catalog.filter(item => built.has(item.id)).map(item => item.effects || {});
@@ -110,6 +110,6 @@ function showStronghold(castle) {
   notify('');
   const learned = isLieutenant() || !cityData().present() ? [] : learnFromGuild();
   if (learned.length) notify(`Mara aprende ${state.chapter === 0 ? 'en el gremio' : elfChapter() ? 'en la fuente' : 'del chamán'}: ${learned.join(', ')}.`);
-  if (!cityData().present()) setCastleStatus(elfChapter() || state.chapter === 0 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
+  if (!cityData().present()) setCastleStatus(elfChapter() || state.chapter === 0 || state.chapter === 7 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
   saveGame(true);
 }

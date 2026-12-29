@@ -229,8 +229,8 @@ function openSixEnding() {
     `Faros apagados: ${[state.flags.lakeDark, state.flags.sierraDark].filter(Boolean).length} de 2.`,
     `Ejército: ${armyGroups().map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ') || 'nadie'}.`
   ].map(text => el('li', '', text)));
-  dialogOf('Fin del capítulo VI', list, el('p', '', 'El capítulo VII todavía está en preparación.'),
-    choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
+  dialogOf('Fin del capítulo VI', list, choiceButton('Partir al capítulo VII →', 'sheet-main', confirmDescent),
+    choiceButton('Volver al menú principal', 'choice-again', () => { closeChamber(); showOpeningScreen(); }),
     choiceButton('Seguir en el bosque', 'choice-again', closeChamber));
 }
 function chapterSixAction(loc) {
@@ -258,7 +258,7 @@ function renderChapterSixObjectives() {
     row.append(check, el('span', '', goal.text));
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo VI completado. El VII está en preparación.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo VI completado. La tercera reliquia está abajo: capítulo VII.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending;
   locate.textContent = 'Mostrar destino en el mapa';
