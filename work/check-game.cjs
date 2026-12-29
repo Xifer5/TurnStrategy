@@ -530,4 +530,9 @@ test('las tropas élficas usan su propio dibujo', ({ run }) => {
   assert(require('fs').readdirSync('outputs/prototipo/art/elfos').length === 12);
 });
 
+test('cada edificio élfico tiene su dibujo', ({ run }) => {
+  assert(run('elfBuildings.length === 25 && elfBuildings.every(item => item.artFile === `art/elfos-edificios/${item.id}.webp`)'));
+  for (const id of run("elfBuildings.map(item => item.id).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/art/elfos-edificios/${id}.webp`), id);
+});
+
 console.log(`${passed} pruebas del juego correctas`);

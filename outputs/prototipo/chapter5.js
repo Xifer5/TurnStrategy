@@ -33,42 +33,43 @@ const elfEvolutions = ELF_EVOLVED.map(([id, name, from, , perUnit]) => ({
   from, to: id, perUnit, fromName: elfUnits.find(unit => unit.id === from).name, toName: name, desc: '+iniciativa, vida y daño'
 }));
 
-// --- Edificios. Cada uno toma prestado el dibujo de un edificio humano. ---
-function elfChain(arts, levels, needs = [], always = false) {
+// --- Edificios. Cada uno tiene su dibujo en art/elfos-edificios (work/make-building-art.py). ---
+const elfBuildingArt = id => `art/elfos-edificios/${id}.webp`;
+function elfChain(levels, needs = [], always = false) {
   return levels.map(([id, name, desc, cost, effects, extra], index) => ({
-    id, name, desc, cost, effects, artFrom: arts[index],
+    id, name, desc, cost, effects, artFile: elfBuildingArt(id),
     ...(index ? { upgradeOf: levels[index - 1][0], needs: [levels[index - 1][0], ...(extra || [])] } : { needs, always })
   }));
 }
-const elfDwelling = (arts, id, name, desc, cost, upgrade, unit, extra, upgradeCost, needs, always) => elfChain(arts, [
+const elfDwelling = (id, name, desc, cost, upgrade, unit, extra, upgradeCost, needs, always) => elfChain([
   [id, name, desc, cost],
   [`${id}2`, upgrade, `+${extra} por semana.`, upgradeCost, { weeklyGrowth: { [unit]: extra } }]
 ], needs, always);
 const elfBuildings = [
-  ...elfChain(['townHall', 'civicHall', 'councilPalace', 'capitol'], [
+  ...elfChain([
     ['elfHall', 'Casa del consejo', 'Nivel 1: 500 de oro al día.', {}, { income: 500 }],
     ['elfHall2', 'Salón de las hojas', 'Nivel 2: 750 de oro al día.', { gold: 500, wood: 2, stone: 2 }, { income: 750 }],
     ['elfHall3', 'Corte del roble', 'Nivel 3: 1000 de oro al día.', { gold: 1200, wood: 4, stone: 5 }, { income: 1000 }],
     ['elfHall4', 'Árbol del trono', 'Nivel 4: 1500 de oro al día.', { gold: 2800, wood: 6, stone: 8, essence: 2 }, { income: 1500 }, ['elfFort3']]
   ], [], true),
-  ...elfChain(['fort', 'citadel', 'stoneCastle', 'royalKeep'], [
+  ...elfChain([
     ['elfFort', 'Cerca viva', 'Nivel 1: las tropas crecen a su ritmo.', {}, { growthMultiplier: 1 }],
     ['elfFort2', 'Muro de espinos', 'Nivel 2: +25% de tropas cada semana.', { gold: 500, wood: 2, stone: 4 }, { growthMultiplier: 1.25 }],
     ['elfFort3', 'Bastión de raíces', 'Nivel 3: +50% de tropas cada semana.', { gold: 1000, wood: 4, stone: 6 }, { growthMultiplier: 1.5 }],
     ['elfFort4', 'Ciudad del dosel', 'Nivel 4: el doble de tropas cada semana.', { gold: 2000, wood: 6, stone: 8, essence: 1 }, { growthMultiplier: 2 }]
   ], [], true),
-  ...elfDwelling(['barracks', 'royalBarracks'], 'scoutLodge', 'Refugio de exploradores', 'Recluta exploradores.', {}, 'Refugio alto', 'elfScouts', 4, { gold: 320, wood: 3, stone: 3 }, [], true),
-  ...elfDwelling(['gallery', 'watchGallery'], 'bowGrove', 'Arboleda de arqueros', 'Recluta arqueros de dosel.', { gold: 260, wood: 3 }, 'Arboleda alta', 'elfArchers', 3, { gold: 350, wood: 4, stone: 2 }, ['scoutLodge']),
-  ...elfDwelling(['citadel', 'stoneCastle'], 'oakGuard', 'Ronda del robledal', 'Recluta guardianes.', { gold: 340, wood: 3, stone: 2 }, 'Ronda antigua', 'elfGuards', 2, { gold: 450, wood: 4, stone: 4 }, ['scoutLodge']),
-  ...elfDwelling(['stables', 'royalStables'], 'stagGlade', 'Claro de los ciervos', 'Recluta jinetes ciervo.', { gold: 420, wood: 5, stone: 2 }, 'Gran claro', 'elfStags', 1, { gold: 450, wood: 4, stone: 3 }, ['bowGrove']),
-  ...elfDwelling(['workshop', 'siegeFoundry'], 'rootWorks', 'Vivero de madera viva', 'Hace crecer lanzavirotes.', { gold: 360, wood: 4, stone: 4 }, 'Gran vivero', 'elfBallista', 1, { gold: 450, wood: 5, stone: 4 }, ['oakGuard']),
-  ...elfDwelling(['aerie', 'griffinAerie'], 'dragonCrown', 'Copa del dragón', 'Atrae al dragón del bosque.', { gold: 600, wood: 5, stone: 3, essence: 2 }, 'Copa antigua', 'elfDragon', 1, { gold: 650, wood: 4, stone: 5, essence: 2 }, ['stagGlade']),
-  ...elfChain(['training', 'warAcademy'], [
+  ...elfDwelling('scoutLodge', 'Refugio de exploradores', 'Recluta exploradores.', {}, 'Refugio alto', 'elfScouts', 4, { gold: 320, wood: 3, stone: 3 }, [], true),
+  ...elfDwelling('bowGrove', 'Arboleda de arqueros', 'Recluta arqueros de dosel.', { gold: 260, wood: 3 }, 'Arboleda alta', 'elfArchers', 3, { gold: 350, wood: 4, stone: 2 }, ['scoutLodge']),
+  ...elfDwelling('oakGuard', 'Ronda del robledal', 'Recluta guardianes.', { gold: 340, wood: 3, stone: 2 }, 'Ronda antigua', 'elfGuards', 2, { gold: 450, wood: 4, stone: 4 }, ['scoutLodge']),
+  ...elfDwelling('stagGlade', 'Claro de los ciervos', 'Recluta jinetes ciervo.', { gold: 420, wood: 5, stone: 2 }, 'Gran claro', 'elfStags', 1, { gold: 450, wood: 4, stone: 3 }, ['bowGrove']),
+  ...elfDwelling('rootWorks', 'Vivero de madera viva', 'Hace crecer lanzavirotes.', { gold: 360, wood: 4, stone: 4 }, 'Gran vivero', 'elfBallista', 1, { gold: 450, wood: 5, stone: 4 }, ['oakGuard']),
+  ...elfDwelling('dragonCrown', 'Copa del dragón', 'Atrae al dragón del bosque.', { gold: 600, wood: 5, stone: 3, essence: 2 }, 'Copa antigua', 'elfDragon', 1, { gold: 650, wood: 4, stone: 5, essence: 2 }, ['stagGlade']),
+  ...elfChain([
     ['elfDrill', 'Círculo de maestros', 'Permite mejorar las tropas élficas.', { gold: 400, wood: 4, stone: 3 }],
     ['elfDrill2', 'Gran círculo de maestros', 'Mejorar tropas cuesta un 20% menos.', { gold: 450, wood: 3, stone: 4 }, { evolutionDiscount: 0.2 }]
   ], ['scoutLodge']),
-  { id: 'market', name: 'Mercado', desc: 'Compra y vende madera, piedra y esencia.', cost: { gold: 400, wood: 3 }, needs: ['elfHall'], artFrom: 'market' },
-  ...elfChain(['mageGuild', 'mageGuild2'], [
+  { id: 'market', name: 'Mercado', desc: 'Compra y vende madera, piedra y esencia.', cost: { gold: 400, wood: 3 }, needs: ['elfHall'], artFile: elfBuildingArt('market') },
+  ...elfChain([
     ['mageGuild', 'Fuente de los cantos', 'Enseña Lentitud, Bendición y Visión.', { gold: 500, wood: 3, stone: 3 }],
     ['mageGuild2', 'Fuente profunda', 'Enseña Rayo, Maldición y Marcha a quien tenga Erudición.', { gold: 900, stone: 4, essence: 2 }]
   ], ['elfHall'])
