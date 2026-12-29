@@ -146,6 +146,7 @@ const unitSpriteOrder = [
 
 // Tropas sin dibujo propio todavía: toman prestado otro, teñido.
 const spriteAliases = {};
+const spriteArt = {}; // tropas con imagen propia
 function unitSprite(kind) {
   const alias = spriteAliases[kind];
   if (alias) { const borrowed = unitSprite(alias.base); borrowed.style.filter = alias.filter; return borrowed; }
@@ -160,6 +161,7 @@ function unitSprite(kind) {
   // Arietes y rocs del clan tienen dibujo propio.
   const own = { clanRam: 'ariete', clanAssaultRam: 'ariete-2', clanRoc: 'roc', clanAncientRoc: 'roc-2' }[kind];
   if (own) Object.assign(sprite.style, { backgroundImage: `url("art/orc/${own}.webp")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
+  if (spriteArt[kind]) Object.assign(sprite.style, { backgroundImage: `url("${spriteArt[kind]}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });
   sprite.setAttribute('aria-hidden', 'true');
   return sprite;
 }

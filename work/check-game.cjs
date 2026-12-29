@@ -525,4 +525,9 @@ test('capítulo IV: Cantoalba repone tropas cada semana', ({ run }) => {
   assert(run("state.recruitStock.spearmen === before + weeklyGrowth(recruitData.find(unit => unit.id === 'spearmen'))"));
 });
 
+test('las tropas élficas usan su propio dibujo', ({ run }) => {
+  assert(run("elfUnits.every(unit => unitSprite(unit.id).style.backgroundImage === `url(\"art/elfos/${unit.id}.webp\")`)"));
+  assert(require('fs').readdirSync('outputs/prototipo/art/elfos').length === 12);
+});
+
 console.log(`${passed} pruebas del juego correctas`);

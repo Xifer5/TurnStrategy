@@ -1,8 +1,8 @@
 // Capítulo V: el anillo y la acusación. Diseño en outputs/diseno-capitulo-05.md.
 // Los castillos élficos usan el mismo sistema que los de los clanes (chapter2.js y clan-city.js).
 
-// --- Tropas élficas. Arte provisional: un dibujo humano teñido de verde. ---
-// [clave, nombre, nivel, coste, por semana, base del dibujo, papel, combate]
+// --- Tropas élficas. Cada una tiene su dibujo en art/elfos (work/make-unit-art.py). ---
+// [clave, nombre, nivel, coste, por semana, silueta humana equivalente, papel, combate]
 const ELF_REGULAR = [
   ['elfScouts', 'Exploradores', 1, { gold: 45 }, 14, 'spearmen', 'Rápidos y frágiles', { hp: 7, attack: 5, defense: 3, damage: [1, 3], speed: 7 }],
   ['elfArchers', 'Arqueros de dosel', 2, { gold: 80 }, 8, 'archers', 'Muy buen alcance', { hp: 6, attack: 6, defense: 3, damage: [2, 4], speed: 5, shots: 16 }],
@@ -26,8 +26,7 @@ const elfUnits = [
 ];
 extraUnits.push(...elfUnits);
 for (const unit of elfUnits) unitNameById.set(unit.id, unit.name);
-for (const [id, , , , , base] of ELF_REGULAR) spriteAliases[id] = { base, filter: 'hue-rotate(70deg) saturate(1.3)' };
-for (const [id, , , base] of ELF_EVOLVED) spriteAliases[id] = { base, filter: 'hue-rotate(120deg) saturate(1.5) brightness(1.1)' };
+for (const unit of elfUnits) spriteArt[unit.id] = `art/elfos/${unit.id}.webp`;
 const ELF_DWELLING = { elfScouts: 'scoutLodge', elfArchers: 'bowGrove', elfGuards: 'oakGuard', elfStags: 'stagGlade', elfBallista: 'rootWorks', elfDragon: 'dragonCrown' };
 const elfRecruits = ELF_REGULAR.map(([id, name, tier, cost, growth]) => ({ id, name, tier, cost, growth, building: ELF_DWELLING[id] }));
 const elfEvolutions = ELF_EVOLVED.map(([id, name, from, , perUnit]) => ({
