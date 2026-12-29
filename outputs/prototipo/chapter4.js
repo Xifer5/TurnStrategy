@@ -178,6 +178,7 @@ function chapterFourAction(loc) {
 // --- Cómo se llega ---
 function startChapterFour() {
   if (isLieutenant()) swapHeroes();
+  returnBenchItems();
   setChapterMap(4);
   const entry = { x: 10, y: 5 };
   Object.assign(state, {

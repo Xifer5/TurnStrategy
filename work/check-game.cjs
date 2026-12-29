@@ -301,4 +301,14 @@ test('cada héroe tiene su ficha', ({ run }) => {
   assert(run("!isLieutenant() && document.querySelector('#hs-name').textContent === 'Mara'"));
 });
 
+test('cada héroe lleva sus objetos y la mochila es común', ({ run }) => {
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 7 }; state.resources.gold = 2000; hireLieutenant();");
+  run("state.inventory = ['mason_helmet', 'road_boots']; switchHero(); openHeroSheet(); toggleItem('helmet', 'mason_helmet'); toggleItem('boots', 'road_boots');");
+  assert(run("lieutenantCombat().defense === LIEUTENANT.defense + 1 && maxMove() === MAX_MOVE + 2 && state.inventory.length === 0"));
+  run("switchHero();");
+  assert(run("!state.equipment.helmet && state.bench.equipment.helmet === 'mason_helmet' && giveItem('mason_helmet') === ''"));
+  run("switchHero(); loseLieutenant();");
+  assert(run("state.leader === 'mara' && !state.bench && state.inventory.includes('mason_helmet') && state.inventory.includes('road_boots')"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

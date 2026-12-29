@@ -104,6 +104,11 @@ function loadGame(storageKey = SAVE_KEY) {
     if (!state.inventory) state.inventory = [];
     state.heroStats = { power: 1, knowledge: 1, ...state.heroStats };
     if (!state.equipment) state.equipment = { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null };
+    // Partidas anteriores: había un solo juego de objetos, el de Mara.
+    if (state.bench && !state.bench.equipment) {
+      if (isLieutenant()) { state.bench.equipment = state.equipment; state.equipment = emptyEquipment(); }
+      else state.bench.equipment = emptyEquipment();
+    }
     if (!state.magicSchools) state.magicSchools = { elemental: 1, vital: 1, umbral: 0, arcane: 0 };
     state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
     state.world = { ...initialWorld(), ...saved.world };

@@ -102,7 +102,7 @@ const itemCatalog = {
   tower_blade: { name: 'Daga del alcaide', slot: 'rightWeapon', icon: '🗡', description: '+1 Ataque', bonuses: { attack: 1 } }
 };
 function giveItem(id) {
-  if (state.inventory.includes(id) || Object.values(state.equipment).includes(id)) return '';
+  if (state.inventory.includes(id) || [state.equipment, state.bench?.equipment].some(worn => Object.values(worn || {}).includes(id))) return '';
   state.inventory.push(id);
   return ` Encuentras: ${itemCatalog[id].name}.`;
 }
@@ -166,13 +166,17 @@ function hostileEncounter(location) {
 }
 
 function skillRank(id) { return state.skills?.[id] || 0; }
-function equipmentBonus(stat) {
-  return Object.values(state.equipment || {}).reduce((sum, itemId) => sum + (itemCatalog[itemId]?.bonuses?.[stat] || 0), 0);
+// Cada héroe lleva sus objetos: state.equipment son los del héroe activo; la mochila es común.
+function equipmentBonus(stat, equipment = state.equipment) {
+  return Object.values(equipment || {}).reduce((sum, itemId) => sum + (itemCatalog[itemId]?.bonuses?.[stat] || 0), 0);
 }
 function effectiveHeroStat(stat) { return (state.heroStats[stat] ?? 1) + equipmentBonus(stat); }
-function maxMagic() { return state.heroMaxMagic + 3 * (effectiveHeroStat('knowledge') - 1) + 3 * skillRank('scholar'); }
+const maraEquipment = () => isLieutenant() ? state.bench.equipment : state.equipment;
+// La magia es de Mara aunque en ese momento se esté moviendo el otro héroe.
+function maxMagic() { return state.heroMaxMagic + 3 * ((state.heroStats.knowledge ?? 1) + equipmentBonus('knowledge', maraEquipment()) - 1) + 3 * skillRank('scholar'); }
 const isLieutenant = () => state.leader === 'lieutenant';
-function maxMove() { return isLieutenant() ? MAX_MOVE : MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics'); }
+function moveLimit(lieutenant, equipment) { return MAX_MOVE + equipmentBonus('move', equipment) + (lieutenant ? 0 : 2 * skillRank('logistics')); }
+function maxMove() { return moveLimit(isLieutenant(), state.equipment); }
 function heroMorale() { return (state.flags.bastionReady ? 1 : 0) + skillRank('leadership'); }
 function heroLuck() { return (state.flags.villageHelped ? 1 : 0) + skillRank('luck'); }
 

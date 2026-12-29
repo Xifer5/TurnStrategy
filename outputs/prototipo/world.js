@@ -113,7 +113,7 @@ function endDay() {
   const previousWeek = Math.floor((state.day - 1) / 7);
   state.day += 1;
   state.move = maxMove();
-  if (state.bench) state.bench.move = isLieutenant() ? MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics') : MAX_MOVE;
+  if (state.bench) state.bench.move = moveLimit(!isLieutenant(), state.bench.equipment);
   for (const [resource, amount] of Object.entries(production)) state.resources[resource] += amount;
   const newWeek = Math.floor((state.day - 1) / 7) > previousWeek;
   const events = { lines: [], fight: false };

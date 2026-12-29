@@ -1,11 +1,14 @@
 // El lugarteniente orco: segundo héroe del capítulo II.
 // El héroe activo ocupa state.hero, army, move…; el otro espera en state.bench y al alternar se intercambian.
 const LIEUTENANT = { name: 'Gorak', cost: 1500, escort: { clanRaiders: 8 }, attack: 3, defense: 2 };
-const BENCH_FIELDS = ['hero', 'army', 'move', 'asleep', 'destination', 'lastSafePosition'];
+const BENCH_FIELDS = ['hero', 'army', 'move', 'asleep', 'destination', 'lastSafePosition', 'equipment'];
+const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [slot, null]));
+// Lo que llevaba puesto un héroe que deja la expedición vuelve a la mochila común.
+function returnBenchItems() { state.inventory.push(...Object.values(state.bench?.equipment || {}).filter(Boolean)); }
 const leaderName = () => isLieutenant() ? LIEUTENANT.name : 'Mara';
 const benchName = () => isLieutenant() ? 'Mara' : LIEUTENANT.name;
 const leaderSprite = lieutenant => unitSprite(lieutenant ? 'clanBreakers' : 'hero');
-const lieutenantCombat = () => ({ attack: LIEUTENANT.attack, defense: LIEUTENANT.defense, magic: 0, power: 1, schools: {}, morale: 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
+const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: 0, power: 1, schools: {}, morale: 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
 const maraArmy = () => isLieutenant() ? state.bench.army : state.army;
 const benchAt = k => Boolean(state.bench && key(state.bench.hero.x, state.bench.hero.y) === k);
 const heroesTogether = () => Boolean(state.bench && Math.abs(state.hero.x - state.bench.hero.x) + Math.abs(state.hero.y - state.bench.hero.y) <= 1);
@@ -25,6 +28,7 @@ function switchHero() {
 // Si cae, se pierde: habrá que pagar otro.
 function loseLieutenant() {
   swapHeroes();
+  returnBenchItems();
   state.bench = null;
   state.selected = { ...state.hero };
 }
@@ -37,7 +41,7 @@ function hireLieutenant() {
   if (hireBlocked()) return false;
   state.resources.gold -= LIEUTENANT.cost;
   const army = Object.fromEntries(Object.keys(state.army).map(kind => [kind, 0]));
-  state.bench = { hero: { ...state.hero }, army: { ...army, ...LIEUTENANT.escort }, move: MAX_MOVE, asleep: false, destination: null, lastSafePosition: { ...state.hero } };
+  state.bench = { hero: { ...state.hero }, army: { ...army, ...LIEUTENANT.escort }, move: MAX_MOVE, asleep: false, destination: null, lastSafePosition: { ...state.hero }, equipment: emptyEquipment() };
   saveGame(true);
   return true;
 }
@@ -63,7 +67,7 @@ function visitCastle(castle) {
 function renderHeroRoster() {
   const maraSlot = document.querySelector('.hero-selector'), slots = document.querySelector('#lieutenant-roster');
   const moves = isLieutenant() ? state.bench.move : state.move;
-  const most = MAX_MOVE + equipmentBonus('move') + 2 * skillRank('logistics');
+  const most = moveLimit(false, maraEquipment());
   document.querySelector('#movement-left').textContent = moves;
   document.querySelector('#movement-max').textContent = most;
   document.querySelector('#movement-bar').style.width = `${Math.min(100, moves / most * 100)}%`;
@@ -79,7 +83,7 @@ function renderHeroRoster() {
   art.className = 'roster-portrait';
   art.append(portraitImg(LIEUTENANT.name));
   info.className = 'roster-info';
-  info.innerHTML = `<span class="roster-name">${LIEUTENANT.name}</span><span class="move-count">➤ ${left}/${MAX_MOVE}</span>`;
+  info.innerHTML = `<span class="roster-name">${LIEUTENANT.name}</span><span class="move-count">➤ ${left}/${moveLimit(true, isLieutenant() ? state.equipment : state.bench.equipment)}</span>`;
   slot.append(art, info);
   slot.onclick = () => isLieutenant() ? openHeroSheet() : switchHero();
   slots.append(slot);
