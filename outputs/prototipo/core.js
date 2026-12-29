@@ -113,6 +113,8 @@ function pathTo(tx, ty, budget = state.move) {
 }
 function tileLocation(x, y) {
   const raid = state.world.raid;
+  const enemy = rivalLocation(x, y);
+  if (enemy) return enemy;
   if (chiefAt(key(x, y))) return chiefLocation();
   return raid && raid.x === x && raid.y === y ? raidLocation() : locations[key(x, y)];
 }

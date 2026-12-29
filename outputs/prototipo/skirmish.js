@@ -1,8 +1,8 @@
 // Escaramuza: un mapa en el formato de mapa, sin historia. Etapa 2 del editor.
-// Se juega como «capítulo 0». El rival todavía no se mueve: eso es la etapa 3.
+// Se juega como «capítulo 0». El rival está en rival.js.
 const SKIRMISH_TIERS = {
   humano: ['spearmen', 'archers', 'swordsmen', 'knights', 'griffins'],
-  orco: ['raiders', 'warArchers', 'bonebreakers', 'boarRiders', 'stormRoc'],
+  orco: ['clanRaiders', 'clanArchers', 'clanBreakers', 'clanBoars', 'clanRoc'],
   elfo: ['elfScouts', 'elfArchers', 'elfGuards', 'elfStags', 'elfDragon']
 };
 // Cuántas unidades de cada nivel tiene una guarnición según su fuerza.
@@ -24,17 +24,13 @@ function skirmishCastles() {
   });
 }
 const skirmishOwner = castle => skirmish().owners[castle.id];
-const skirmishTargets = () => skirmishCastles().filter(castle => castle.initialOwner && castle.initialOwner !== skirmishPlayer().id);
-const skirmishWon = () => skirmishTargets().every(castle => skirmishOwner(castle) === skirmishPlayer().id);
+// Los castillos que hay que quitarle al rival: los suyos ahora y los que tenía al empezar.
+const skirmishTargets = () => skirmishCastles().filter(castle => skirmishOwner(castle) === rival().id || (castle.initialOwner && castle.initialOwner !== skirmishPlayer().id));
+const skirmishWon = () => skirmishCastles().every(castle => skirmishOwner(castle) !== rival().id);
 
 function strengthGarrison(faction, strength) {
   const counts = SKIRMISH_STRENGTH[strength], ids = SKIRMISH_TIERS[faction].slice(0, counts.length);
-  if (faction === 'orco') return factionEncounter('orc', ids.map((id, index) => [id, counts[index]]));
-  if (faction === 'elfo') return elfTroops(ids.map((id, index) => [id, counts[index]]));
-  const troops = ids.map((id, index) => {
-    const unit = humanFactionData.units.find(entry => entry.id === id);
-    return { ...unit.battle, kind: id, name: unit.name, count: counts[index] };
-  });
+  const troops = skirmishTroops(Object.fromEntries(ids.map((id, index) => [id, counts[index]])));
   return { avatar: troops[0].kind, troops };
 }
 // Da de alta las guarniciones del mapa. Se repite al cargar una partida: es lo mismo cada vez.
@@ -45,6 +41,7 @@ function registerSkirmish() {
     rewards[id] = { gold: SKIRMISH_REWARD[strength], text: `${text} Ganas ${SKIRMISH_REWARD[strength]} de oro.` };
     CombatRules.addScenario(id, layout);
   };
+  CombatRules.addScenario('rival', 'orcScouts');
   for (const castle of skirmishCastles()) {
     CLAN_PREBUILT[castle.id] = SKIRMISH_FACTIONS[castle.faction].built;
     CLAN_START_STOCK[castle.id] = SKIRMISH_FACTIONS[castle.faction].stock;
@@ -60,12 +57,13 @@ function skirmishMap() {
   const map = MapFormat.read(skirmish().map);
   for (const castle of skirmishCastles()) {
     const mine = castle.initialOwner === skirmishPlayer().id;
-    map.locations[castle.at] = { name: castle.name, type: 'stronghold', art: castle.art, description: mine ? 'Tu castillo.' : castle.initialOwner ? 'Un castillo enemigo.' : 'Un castillo sin señor. Quien lo tome, se lo queda.', ...(mine ? {} : { guard: castle.id }) };
+    map.locations[castle.at] = { name: castle.name, type: 'stronghold', art: castle.art, description: mine ? 'Tu castillo de partida.' : castle.initialOwner ? 'El castillo del enemigo.' : 'Un castillo sin señor. Quien lo tome, se lo queda.', guard: castle.id };
   }
   for (const piece of skirmish().map.piezas) if (piece.tipo === 'guardian') map.locations[piece.en.join(',')].guard = `g:${piece.en.join(',')}`;
   return map;
 }
 function skirmishTitle(scenario) {
+  if (scenario === 'rival') return ['CAMPO ABIERTO', BOSSES.rival.name];
   if (!/^[cg]:/.test(scenario) || !skirmish()) return null;
   return [scenario.startsWith('c:') ? 'ASEDIO' : 'ENCUENTRO', locations[scenario.slice(2)]?.name || 'Combate'];
 }
@@ -85,6 +83,7 @@ function startSkirmish(data) {
     state.skirmish.owners[castle.id] = castle.initialOwner;
     if (castle.initialOwner === player.id) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
   }
+  setupRival();
   lastCityWork = null;
   revealAround(x, y);
   state.visited.add(key(x, y));
@@ -96,13 +95,17 @@ function startSkirmish(data) {
 function regroupSkirmish() {
   state.army[{ humano: 'spearmen', orco: 'clanRaiders', elfo: 'elfScouts' }[skirmishPlayer().faccion]] = 8;
 }
-const skirmishHome = () => { const [x, y] = skirmishPlayer().heroeEn; return { x, y }; };
+// Vuelve a su primer castillo; sin ninguno, al punto de partida.
+const skirmishHome = () => {
+  const own = takenStrongholds()[0], [x, y] = own ? own.at.split(',').map(Number) : skirmishPlayer().heroeEn;
+  return { x, y };
+};
 
 function renderSkirmishObjectives() {
   const targets = skirmishTargets(), pending = targets.find(castle => skirmishOwner(castle) !== skirmishPlayer().id);
   document.querySelector('.chapter-tag').textContent = '⚔';
   document.querySelector('#mission-name').textContent = skirmish().map.nombre;
-  document.querySelector('#mission-copy').textContent = 'Escaramuza sin historia. Toma todos los castillos enemigos.';
+  document.querySelector('#mission-copy').textContent = `Quítale a ${BOSSES.rival.name} todos sus castillos. No pierdas los tuyos.`;
   document.querySelector('#objective-list').replaceChildren(...targets.map(castle => {
     const done = skirmishOwner(castle) === skirmishPlayer().id, row = el('div', `objective${done ? ' done' : ''}`);
     row.setAttribute('aria-label', `${done ? 'Completado' : 'Pendiente'}: tomar ${castle.name}`);
@@ -117,6 +120,7 @@ function renderSkirmishObjectives() {
   document.querySelector('#optional-objective').replaceChildren(el('span', '', 'CASTILLOS'), el('p', '', `${takenStrongholds().length} de ${skirmishCastles().length} son tuyos.`));
 }
 function openSkirmishEnding() {
+  if (state.skirmish.over === 'lost') { state.flags.pendingEnding = false; openSkirmishDefeat(); return; }
   if (!skirmishWon()) return;
   state.flags.pendingEnding = false;
   saveGame(true);

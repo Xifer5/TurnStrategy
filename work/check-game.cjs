@@ -451,13 +451,13 @@ test('escaramuza: dueños de castillo, guardianes por fuerza y varios castillos 
   run('startSkirmish(SKIRMISH_ONE_DATA); sceneQueue.length = 0;');
   assert(run("state.chapter === 0 && W === 20 && castleList().length === 4 && takenStrongholds().length === 1 && strongholdHere().name === 'Villa del Oeste'"));
   assert(run("cityData().hall === 'townHall' && cityData().stock.spearmen === 12 && castleIncome() === 100 && state.army.spearmen === 40"));
-  assert(run("hostileEncounter(locations['5,9']) === 'c:5,9' && garrisonFor('c:17,5').troops.length === 5 && garrisonFor('g:13,8').troops.length === 2"));
+  assert(run("hostileEncounter(locations['5,9']) === 'c:5,9' && garrisonFor('c:17,5').troops.length === 4 && garrisonFor('g:13,8').troops.length === 2"));
   // Tomar un segundo castillo humano: ciudad propia, con su reserva y sus obras.
   run("Object.assign(state.hero, { x: 5, y: 9 }); startBattle('c:5,9'); endBattle('victory'); showScreen('map');");
   assert(run("takenStrongholds().length === 2 && state.skirmish.owners['c:5,9'] === 'j1' && strongholdHere().name === 'Fuerte del Molino' && castleIncome() === 200"));
   run("openStronghold(); const city = cityData(); construct(city.id, city.catalog.find(item => item.id === 'gallery'));");
   assert(run("state.clan.cities['c:5,9'].built.includes('gallery') && !state.clan.cities['c:2,5'].built.includes('gallery')"));
-  run("showScreen('map'); for (let i = 0; i < 7; i++) { state.asleep = true; endDay(); if (state.screen !== 'map') showScreen('map'); }");
+  run("state.skirmish.rival.rest = 999; showScreen('map'); for (let i = 0; i < 7; i++) { state.asleep = true; endDay(); if (state.screen !== 'map') showScreen('map'); }");
   assert(run("state.clan.cities['c:2,5'].stock.spearmen > 12"));
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
   assert(run("state.chapter === 0 && takenStrongholds().length === 2 && locations['13,2'].guard === 'g:13,2'"));
@@ -468,6 +468,29 @@ test('escaramuza: dueños de castillo, guardianes por fuerza y varios castillos 
   assert(run('!state.flags.pendingEnding'));
   run("Object.assign(state.hero, { x: 10, y: 1 }); startBattle('c:10,1'); endBattle('defeat');");
   assert(run("state.hero.x === 2 && state.army.spearmen === 8"));
+});
+
+test('escaramuza: el rival recluta, toma minas y castillos, se le vence y puede ganar', ({ run }) => {
+  run('startSkirmish(SKIRMISH_ONE_DATA); sceneQueue.length = 0; globalThis.turn = () => { const events = { lines: [], fight: false }; state.day += 1; rivalTurn(events); return events; };');
+  assert(run("rivalAlive() && state.skirmish.guard['c:17,5'].clanRaiders > 0 && tileLocation(17, 5).guard === 'c:17,5'"));
+  run('for (let i = 0; i < 14; i++) turn();');
+  assert(run('skirmishCastles().filter(rivalOwns).length >= 2 && state.skirmish.rival.sites.length >= 1'), 'sale de casa y conquista');
+  // Fuera de un castillo se le puede atacar, y al vencerle vuelve a la semana.
+  run("state.skirmish.over = null; Object.assign(state.skirmish.rival, { x: 3, y: 5, army: { clanRaiders: 5 } }); Object.assign(state.hero, { x: 3, y: 5 });");
+  assert(run("tileLocation(3, 5).guard === 'rival' && garrisonFor('rival').troops[0].count === 5 && foeFor('rival').name === 'Caudillo Urzag'"));
+  run("startBattle('rival'); endBattle('victory'); showScreen('map');");
+  assert(run('!rivalAlive() && state.skirmish.rival.returnDay === state.day + 7'));
+  run('for (let i = 0; i < 7; i++) turn();');
+  assert(run('rivalAlive()'), 'reúne un ejército nuevo');
+  // Perder dentro de tu último castillo acaba la partida.
+  run("startSkirmish(SKIRMISH_ONE_DATA); sceneQueue.length = 0; Object.assign(state.skirmish.rival, { x: 2, y: 5, army: { clanRaiders: 200 } }); startBattle('rival'); endBattle('defeat');");
+  assert(run("takenStrongholds().length === 0 && state.skirmish.over === 'lost' && state.flags.pendingEnding && state.battle.summary.includes('Villa del Oeste cae')"));
+  // Un rival muy superior toma un castillo vacío; sin castillos hay una semana de plazo.
+  run("startSkirmish(SKIRMISH_ONE_DATA); sceneQueue.length = 0; Object.assign(state.hero, { x: 9, y: 5 }); Object.assign(state.skirmish.rival, { x: 3, y: 5, army: { clanRaiders: 200 } });");
+  run('for (let i = 0; i < 3 && takenStrongholds().length; i++) turn();');
+  assert(run('takenStrongholds().length === 0 && !state.skirmish.over'));
+  run('state.skirmish.rival.rest = 999; for (let i = 0; i < 7; i++) turn();');
+  assert(run("state.skirmish.over === 'lost'"));
 });
 
 console.log(`${passed} pruebas del juego correctas`);

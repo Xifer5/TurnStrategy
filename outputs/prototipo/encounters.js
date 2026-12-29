@@ -133,6 +133,7 @@ function endBattle(result) {
   };
   if (result === 'victory') {
     const reward = rewards[b.scenario];
+    if (state.chapter === 0) skirmishAfterBattle(b, result);
     if (b.scenario === 'raid') state.world.raid = null;
     else state.flags[encounterFlags[b.scenario]] = true;
     if (b.scenario === 'chief') state.clan.chief = null;
@@ -149,6 +150,7 @@ function endBattle(result) {
     if (b.scenario === 'sorcerer' || b.scenario === 'hydroTower') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
+    if (state.chapter === 0) skirmishAfterBattle(b, result);
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
     if ((b.scenario === 'chief' || b.scenario === 'hunter') && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();
@@ -160,7 +162,7 @@ function endBattle(result) {
       if (state.chapter === 2 && !state.flags.gateTaken) regroupExpedition();
       else if (state.chapter === 3) state.army.clanRaiders = 8;
       else if (elfChapter()) state.army.elfScouts = 10;
-      else if (state.chapter === 0) regroupSkirmish();
+      else if (state.chapter === 0) { regroupSkirmish(); if (!takenStrongholds().length) loseSkirmish(); }
       else state.army.spearmen = 3;
       state.move = 0;
     }
@@ -171,7 +173,7 @@ function endBattle(result) {
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
-      : state.chapter === 0 ? 'Mara regresa al punto de partida con una pequeña escolta. El enemigo sigue en su puesto.'
+      : state.chapter === 0 ? `${b.fallen ? `${b.fallen} cae en manos del enemigo. ` : ''}${takenStrongholds().length ? 'Mara se reagrupa con una pequeña escolta.' : 'No te queda nada: has perdido la escaramuza.'}`
       : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'

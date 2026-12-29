@@ -51,7 +51,7 @@ function mapPlaceStatus(loc, id) {
   return ['castle', 'tower', 'stronghold'].includes(loc.type) || state.ownedSites.has(id) ? 'owned' : '';
 }
 function mapPlaceLabel(loc, status) {
-  return [state.chapter === 0 && loc.type === 'orcCamp' ? 'Guardianes' : state.chapter === 0 && loc.type === 'stronghold' ? 'Castillo' : elfChapter() && loc.type === 'stronghold' ? 'Castillo élfico' : state.chapter === 6 && loc.type === 'tower' ? 'Posición de Hydro' : mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : ''].filter(Boolean).join(' · ');
+  return [state.chapter === 0 && loc.type === 'orcCamp' ? 'Guardianes' : state.chapter === 0 && loc.type === 'stronghold' ? 'Castillo' : elfChapter() && loc.type === 'stronghold' ? 'Castillo élfico' : state.chapter === 6 && loc.type === 'tower' ? 'Posición de Hydro' : mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : '', state.chapter === 0 && state.skirmish.rival?.sites.includes(key(state.selected.x, state.selected.y)) ? 'Del rival' : ''].filter(Boolean).join(' · ');
 }
 function hideEnemyPreview() {
   document.querySelector('#enemy-preview').hidden = true;
@@ -518,6 +518,7 @@ function claimSite(k) {
   const loc = locations[k], site = resourceSites[loc?.type];
   if (!site || state.ownedSites.has(k) || key(state.hero.x, state.hero.y) !== k || !state.revealed.has(k)) return false;
   const retaken = state.world.lostSites.includes(k);
+  if (state.chapter === 0 && state.skirmish.rival) state.skirmish.rival.sites = state.skirmish.rival.sites.filter(at => at !== k);
   state.ownedSites.add(k); state.visited.add(k); if (!retaken) state.resources[loc.type] += site.initial;
   renderMap(); saveGame(true); notify(`Controlado: +${site.daily} ${site.label}/día.${retaken ? '' : ` Recibes ${site.initial}.`}`);
   return true;

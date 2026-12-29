@@ -26,7 +26,7 @@ const SKIRMISH_ONE_DATA = {
     { tipo: 'castillo', en: [2, 5], faccion: 'humano', dueno: 'j1', nombre: 'Villa del Oeste' },
     { tipo: 'castillo', en: [5, 9], faccion: 'humano', fuerza: 'media', nombre: 'Fuerte del Molino' },
     { tipo: 'castillo', en: [10, 1], faccion: 'elfo', fuerza: 'fuerte', nombre: 'Claro Alto' },
-    { tipo: 'castillo', en: [17, 5], faccion: 'orco', dueno: 'j2', fuerza: 'muy-fuerte', nombre: 'Colmillo del Este' },
+    { tipo: 'castillo', en: [17, 5], faccion: 'orco', dueno: 'j2', fuerza: 'fuerte', nombre: 'Colmillo del Este' },
     { tipo: 'guardian', en: [13, 2], faccion: 'orco', fuerza: 'media', nombre: 'Guardia del paso norte' },
     { tipo: 'guardian', en: [13, 8], faccion: 'orco', fuerza: 'debil', nombre: 'Guardia del paso sur' },
     { tipo: 'guardian', en: [6, 3], faccion: 'humano', fuerza: 'debil', nombre: 'Salteadores' },

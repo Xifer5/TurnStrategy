@@ -6,6 +6,8 @@ const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 
 
 // Guarnición actual: la base más el crecimiento acumulado mientras siga en pie.
 function garrisonFor(scenario) {
+  const fielded = skirmishGarrison(scenario);
+  if (fielded) return fielded;
   if (scenario === 'raid') {
     const troops = state.world.raid?.troops || [];
     return { avatar: troops[0]?.kind || 'raiders', troops };
@@ -103,6 +105,7 @@ function spawnRaid(events) {
 
 function endDay() {
   if (state.battle && !state.battle.result) return;
+  if (state.chapter === 0 && state.skirmish.over) { openSkirmishDefeat(); return; }
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
@@ -154,6 +157,11 @@ function showDayReport(newWeek, lines, fight, chief) {
   dialog.showModal();
 }
 document.querySelector('#day-report').addEventListener('close', event => {
+  if (state.chapter === 0) {
+    if (state.skirmish.over) openSkirmishDefeat();
+    else if (event.target.dataset.chief === 'true') { event.target.dataset.chief = 'false'; startBattle('rival', state.lastSafePosition); }
+    return;
+  }
   if (event.target.dataset.chief === 'true' && state.clan?.chief) { event.target.dataset.chief = 'false'; startBattle('chief', state.lastSafePosition); return; }
   if (event.target.dataset.fight === 'true' && state.world.raid) startBattle('raid', state.lastSafePosition);
 });

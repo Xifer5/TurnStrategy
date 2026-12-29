@@ -1,6 +1,6 @@
 # Editor de mapas · diseño
 
-Estado: **etapas 1 y 2 programadas**; el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
+Estado: **etapas 1, 2 y 3 programadas**; el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
 
 ## 1. Qué es
 
@@ -125,7 +125,16 @@ Reglas del formato:
 - Un castillo tiene `dueno` (un jugador o nadie) y, si quiere, `fuerza` para su guarnición.
 - Hay varios castillos humanos: usan la misma pantalla y reglas de ciudad que orcos y elfos. Cantoalba sigue como estaba en la campaña.
 - Se gana al tomar los castillos del rival. Sin ejército no se pierde: se vuelve al punto de partida con una escolta.
-- El rival no recluta ni se mueve (etapa 3). El héroe sigue siendo Mara; los héroes genéricos están pendientes.
+- El héroe sigue siendo Mara; los héroes genéricos están pendientes.
+
+### Lo programado en la etapa 3
+
+- El rival está en `prototipo/rival.js`: un héroe (Caudillo Urzag, nombre y retrato provisionales) que construye, recluta en su castillo, recoge, toma minas y castillos, defiende y ataca.
+- Sus combates contra guardianes y castillos sin ti se resuelven con las mismas reglas de combate.
+- Vencido, vuelve a los 7 días con un ejército pequeño mientras le quede un castillo.
+- Ganas cuando no le queda ningún castillo. Pierdes si caes sin castillos, o si pasas 7 días sin ninguno.
+- Simulado: sin moverte, pierdes hacia el día 17; yendo directo a sus castillos se gana el día 16.
+- Fuera: hechizos del rival, más de un rival y niveles de dificultad.
 
 ## 4. Pantallas
 

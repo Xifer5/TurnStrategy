@@ -7,6 +7,7 @@ const BOSSES = {
 const CHIEF_HOME = { x: 10, y: 11 }, CHIEF_SPEED = 3, CHIEF_SIGHT = 7, CHIEF_DELAY = 2, CHIEF_REST = 2;
 // Quién manda la defensa de un combate. Si la Jefa está fuera, los Corrales se quedan sin ella.
 function foeFor(scenario) {
+  if (state.chapter === 0) return skirmishFoe(scenario);
   if (scenario === 'hunter') return BOSSES[state.clan?.chief?.id] || null;
   if (state.chapter === 5 && state.clan.chief?.id === scenario) return null;
   if (scenario === 'chief') return BOSSES.corrals;
@@ -34,6 +35,7 @@ function syncChief() {
 function moveChief(events) {
   if (state.chapter === 5) return moveCastellan(events);
   if (state.chapter === 6) return sixDay(events);
+  if (state.chapter === 0) return rivalTurn(events);
   const clan = state.clan;
   if (state.chapter !== 2 || !clan || !state.flags.gateTaken || state.flags.corralsTaken || state.flags.chiefBeaten) return;
   if (!clan.chief) {
