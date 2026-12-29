@@ -6,7 +6,9 @@ const PORTRAITS = {
   'Vecina del Vado': 'vecina', 'Jefe disidente': 'disidente',
   'Castellano Torvel': 'torvel', 'Castellana Nerys': 'nerys', 'Castellano Aelar': 'aelar',
   'Caudillo Urzag': 'urzag', 'Señor Aldemar': 'aldemar', 'Dama Saelin': 'saelin',
-  'El rey': 'rey', Nhazir: 'nhazir' // No hablan: solo salen en la crónica.
+  'El rey': 'rey', Nhazir: 'nhazir', // No hablan: solo salen en la crónica.
+  Fujur: 'fujur', Ardan: 'ardan', 'El Azuzador': 'azuzador', 'El Cortacaminos': 'cortacaminos', 'El Portero': 'portero',
+  'Capitán del rey demonio': 'capitan'
 };
 function portraitImg(name) {
   const img = document.createElement('img');

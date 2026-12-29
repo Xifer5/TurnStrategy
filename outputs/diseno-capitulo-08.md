@@ -43,4 +43,4 @@ La risa y el silencio de los tres. No se explica nada más: ni la risa, ni el es
 
 ## Provisional
 
-Nombres del bastión, de Ardan y de los tres héroes demoníacos; sus retratos son iniciales.
+Nombres del bastión, de Ardan y de los tres héroes demoníacos.

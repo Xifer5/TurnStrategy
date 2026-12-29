@@ -82,9 +82,6 @@ const eightBlocked = scenario => {
 
 // --- Mapa ---
 function chapterEightMap() {
-  PORTRAITS.Fujur ||= initialPortrait('F', '#7a4a24');
-  PORTRAITS[ELF_HERO] ||= initialPortrait(ELF_HERO[0], '#2f5a3a');
-  for (const id of ['eSupply', 'eCorridor', 'ePass', 'captain']) PORTRAITS[BOSSES[id].name] ||= initialPortrait(id === 'captain' ? 'C' : BOSSES[id].name[3], '#6e2016');
   const w = 22, h = 14, terrain = {};
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
   const box = (kind, x0, y0, x1, y1) => {
@@ -104,7 +101,7 @@ function chapterEightMap() {
     '15,3': site('El Cortacaminos', 'tower', 'Un héroe demoníaco cierra el corredor.', 'eCorridor'),
     '9,10': site('El Azuzador', 'tower', 'Desde aquí saquea los carros del sur.', 'eSupply'),
     '16,10': site('El Portero', 'tower', 'Guarda el paso a la catacumba.', 'ePass'),
-    '19,12': { ...site('La catacumba', 'tower', 'Una fortaleza bajo tierra. De aquí salen.', 'captain'), art: 'art/demonios/fortaleza.svg' },
+    '19,12': { ...site('La catacumba', 'tower', 'Una fortaleza bajo tierra. De aquí salen.', 'captain'), art: 'art/demonios/fortaleza.webp' },
     '6,10': site('Mina de Cantoalba', 'gold', 'La misma de la primera vez.'),
     '7,3': site('Aserradero del Paso', 'wood', 'Trabaja de noche desde que empezó el ataque.'),
     '3,7': site('Cantera real', 'stone', 'Piedra para las murallas.'),

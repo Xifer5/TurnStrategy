@@ -35,5 +35,5 @@ La Fortaleza Hundida queda sellada hasta que caigan las otras dos.
 ## Provisional
 
 - Nombres de castillos y fortalezas, y los tres jefes (capataz, carcelera y general).
-- Dibujos de los demonios y de su fortaleza (`work/make-demon-art.py`).
+- Dibujos de los demonios y de su fortaleza: los pintó el autor (`work/make-demon-paint.py`).
 - Retrato de Fujur: una inicial.

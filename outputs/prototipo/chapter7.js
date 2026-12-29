@@ -41,7 +41,7 @@ function sevenHome() {
   return { x, y };
 }
 
-// --- Demonios. Dibujos provisionales en art/demonios (work/make-demon-art.py). ---
+// --- Demonios. Dibujos en art/demonios (work/make-demon-paint.py). ---
 const DEMONS = {
   demonImp: ['Diablillos de brasa', 'diablillo', { hp: 8, attack: 6, defense: 4, damage: [2, 4], speed: 5, shots: 14 }],
   demonBrute: ['Brutos del pozo', 'bruto', { hp: 32, attack: 10, defense: 10, damage: [5, 8], speed: 4 }],
@@ -49,7 +49,7 @@ const DEMONS = {
   demonWing: ['Alados', 'alado', { hp: 40, attack: 11, defense: 9, damage: [7, 10], speed: 8, abilities: ['flying'] }],
   demonGeneral: ['General de segundo rango', 'general', { hp: 320, attack: 14, defense: 13, damage: [22, 30], speed: 5 }]
 };
-for (const [kind, [name, art]] of Object.entries(DEMONS)) { spriteArt[kind] = `art/demonios/${art}.svg`; unitNameById.set(kind, name); }
+for (const [kind, [name, art]] of Object.entries(DEMONS)) { spriteArt[kind] = `art/demonios/${art}.webp`; unitNameById.set(kind, name); }
 const demonTroops = list => ({ avatar: list[0][0], troops: list.map(([kind, count]) => ({ kind, name: DEMONS[kind][0], count, ...DEMONS[kind][2] })) });
 
 Object.assign(enemyGarrisons, {
@@ -88,7 +88,6 @@ const sevenBlocked = scenario => {
 
 // --- Mapa ---
 function chapterSevenMap() {
-  PORTRAITS.Fujur ||= initialPortrait('F', '#7a4a24');
   for (const name of [BOSSES.ember.name, BOSSES.chains.name, BOSSES.sunken.name]) PORTRAITS[name] ||= initialPortrait(name[0], '#6e2016');
   const w = 20, h = 13, terrain = {};
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
@@ -104,7 +103,7 @@ function chapterSevenMap() {
   [[1,11,4,12],[15,11,18,12]].forEach(a => box('water', ...a));
   [[3,2,16,2],[9,3,9,10],[3,8,16,8],[3,9,3,9],[16,9,16,9]].forEach(a => box('road', ...a));
   terrain['9,4'] = 'road';
-  const fortress = (name, at, guard, description) => ({ [at]: { ...site(name, 'tower', description, guard), art: 'art/demonios/fortaleza.svg' } });
+  const fortress = (name, at, guard, description) => ({ [at]: { ...site(name, 'tower', description, guard), art: 'art/demonios/fortaleza.webp' } });
   const places = {
     ...Object.fromEntries(SEVEN_CASTLES.map(castle => [castle.at, { ...site(castle.name, 'stronghold', 'Un castillo aliado junto al acceso. Recluta antes de bajar.'), art: castle.art }])),
     '9,4': site('La grieta', 'orcCamp', 'El único paso hacia abajo. Algo lo vigila.', 'rift'),

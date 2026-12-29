@@ -58,11 +58,13 @@ function battleBlocked(scenario) {
 // --- Castillos lejanos ---
 // Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
 const remoteOrders = () => (state.chapter === 2 || state.chapter === 3) && Boolean(state.clan?.title);
+// Los castillos humanos obedecen sin héroe.
+const obeysFromAfar = castle => castle?.culture === 'human' || castle?.city?.look === 'human';
 const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} ${state.chapter === 3 ? 'en el campamento, nadie entrega reclutas' : 'delante, aquí nadie mueve una piedra'}.`;
 function visitCastle(castle) {
   if (strongholdHere() === castle) openStronghold();
   else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
-  else if (remoteOrders() || castle.culture === 'human' || castle.city?.look === 'human') showStronghold(castle);
+  else if (remoteOrders() || obeysFromAfar(castle)) showStronghold(castle);
   else { focusMissionTarget(castle.at); notify(farWarning()); }
 }
 

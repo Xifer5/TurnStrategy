@@ -421,7 +421,7 @@ function renderLocation() {
   }
   name.textContent = loc.name;
   desc.textContent = loc.description;
-  if (loc.type === 'stronghold' && !hostileEncounter(loc) && !atHero && !benchAt(k)) desc.textContent += remoteOrders() ? ' Puedes ordenar obras desde el panel Castillos.' : ` ${farWarning()}`;
+  if (loc.type === 'stronghold' && !hostileEncounter(loc) && !atHero && !benchAt(k)) desc.textContent += obeysFromAfar(castleList().find(castle => castle.at === k)) ? ' Puedes construir y reclutar desde el panel Castillos.' : remoteOrders() ? ' Puedes ordenar obras desde el panel Castillos.' : ` ${farWarning()}`;
   const site = resourceSites[loc.type];
   if (site) desc.textContent += state.ownedSites.has(k) ? ` Bajo tu control: +${site.daily} ${site.label} al día.` : ` Al reclamar: +${site.initial} ${site.label}; después +${site.daily} al día.`;
   action.disabled = false;
