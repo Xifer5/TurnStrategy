@@ -1,0 +1,19 @@
+/* La paleta, las fuentes y las medidas del juego. Cualquier color nuevo sale de aquí. */
+:root {
+  /* Bosque: fondos y superficies */
+  --ink-900: #0d1310; --ink-800: #141d18; --ink-700: #1d2721; --ink-600: #2a362c; --ink-500: #3b4935;
+  /* Musgo y pergamino: bordes y texto */
+  --moss-400: #54684f; --moss-300: #788571; --sage-200: #a8b2a1; --parchment-100: #d8dccd; --parchment-50: #f4eedb;
+  /* Oro: acciones y títulos */
+  --gold-700: #54421f; --gold-600: #8a7444; --gold-500: #b29a61; --gold-400: #e5c885; --gold-300: #fce3a3; --on-gold: #261d0e;
+  /* Cuero: ficha del héroe y menú */
+  --leather-800: #231a12; --leather-700: #3a2c1f;
+  /* Significado */
+  --danger-700: #5e241c; --danger-500: #9a4334; --danger-300: #e0897a;
+  --success-400: #93b47a; --arcane-700: #4a2d5c; --arcane-300: #b9a2e0; --water-400: #7fa9c0;
+
+  --font-title: 'Cenizas Iconos', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-body: 'Cenizas Iconos', 'Segoe UI', system-ui, Roboto, sans-serif;
+  --text-xs: 11px; --text-s: 12px; --text-m: 14px; --text-l: 16px; --text-xl: 20px; --text-xxl: 26px;
+  --radius-s: 4px; --radius-m: 8px; --radius-l: 12px;
+}

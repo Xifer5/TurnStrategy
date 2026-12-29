@@ -1,0 +1,51 @@
+/* Tres botones para todo el juego. Se carga el último para mandar sobre las hojas de cada pantalla. */
+
+/* Principal: la acción que hace avanzar. */
+.end-day, .primary-action:not(:disabled), .story-continue, .battle-result button, .bf-close, .bf-result-card button,
+.hs-actions form button, #map-editor button.editor-main,
+.title-menu button.primary, .intro-actions button.primary, dialog button.primary {
+  background: linear-gradient(var(--gold-300), var(--gold-400) 45%, var(--gold-500));
+  border: 1px solid var(--gold-600);
+  color: var(--on-gold);
+  font-weight: 700;
+}
+.end-day:hover:not(:disabled), .primary-action:not(:disabled):hover, .story-continue:hover, .bf-close:hover,
+.bf-result-card button:hover, #map-editor button.editor-main:hover:not(:disabled),
+.title-menu button.primary:hover, .intro-actions button.primary:hover, dialog button.primary:hover:not(:disabled) {
+  background: var(--gold-300);
+}
+
+/* Secundario: el resto de órdenes. */
+.save-controls button, .panel-switch button, .map-roster button, .map-camera-controls button, .map-orders button,
+.mission-next-step button, .choice-questions button, .choice-again, .close-modal, .level-options button,
+.tv-actions button, .bf-actions button, .bf-corner button, #bf-hero-button, .hs-actions button,
+.title-menu button:not(.primary), .intro-actions button:not(.primary), dialog.sheet button:not(.primary),
+#map-editor button:not(.tile):not(.editor-main), .quantity-bar button {
+  background: var(--ink-700);
+  border: 1px solid var(--gold-600);
+  color: var(--parchment-50);
+}
+.save-controls button:hover, .panel-switch button:hover, .map-roster button:hover, .map-camera-controls button:hover,
+.map-orders button:hover:not(:disabled), .level-options button:hover, .tv-actions button:hover:not(:disabled),
+.bf-actions button:hover:not(:disabled), .bf-corner button:hover, #bf-hero-button:hover, .hs-actions button:hover:not(:disabled),
+.title-menu button:not(.primary):hover, dialog.sheet button:not(.primary):hover:not(:disabled) {
+  background: var(--ink-500);
+  border-color: var(--gold-400);
+}
+
+/* Elegido: se ve igual en pestañas, órdenes y selectores. */
+.panel-switch button[aria-pressed="true"], .map-roster button[aria-pressed="true"], .map-camera-controls button[aria-pressed="true"],
+.map-orders button[aria-pressed="true"], .tv-actions button[aria-pressed="true"], .bf-actions button[aria-pressed="true"],
+dialog.sheet .chronicle-tabs button[aria-pressed="true"], #spell-tabs button[aria-selected="true"] {
+  background: var(--gold-700);
+  border-color: var(--gold-300);
+  color: var(--parchment-50);
+}
+
+button:disabled, .primary-action:disabled { opacity: .5; cursor: default; }
+
+/* En el móvil la barra de arriba pasa a dos líneas antes que taparse. */
+@media (max-width: 600px) {
+  .topbar-right { grid-template-columns: 1fr auto; }
+  .topbar-right .save-controls { grid-column: 1 / -1; flex-wrap: wrap; }
+}

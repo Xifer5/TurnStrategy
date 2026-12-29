@@ -1,14 +1,14 @@
 /* Ventanas del mundo: resumen del día, cofres, mercado, guardado y escenas. */
-dialog.sheet { margin: auto; width: min(480px, 94vw); max-height: 92vh; overflow: auto; padding: 18px; border: 2px solid #8a7444; border-radius: 12px; background: #1f261d; color: var(--on-surface); color-scheme: dark; }
-dialog.sheet::backdrop { background: #060a08b3; }
-dialog.sheet h2 { margin: 0 0 8px; color: #f0d99c; }
+dialog.sheet { margin: auto; width: min(480px, 94vw); max-height: 92vh; overflow: auto; padding: 18px; border: 2px solid var(--gold-600); border-radius: var(--radius-l); background: var(--ink-700); color: var(--on-surface); color-scheme: dark; }
+dialog.sheet::backdrop { background: color-mix(in srgb, var(--ink-900) 70%, transparent); }
+dialog.sheet h2 { margin: 0 0 8px; color: var(--gold-300); }
 dialog.sheet li { margin: 4px 0; line-height: 1.4; }
-dialog.sheet button { min-height: 44px; padding: 8px 14px; border: 1px solid #8a7444; border-radius: 8px; background: #2c3528; color: inherit; font: inherit; }
+dialog.sheet button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--gold-600); border-radius: var(--radius-m); background: var(--ink-600); color: inherit; font: inherit; }
 dialog.sheet button:disabled { opacity: .45; cursor: default; }
-dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; color: #261d0e; font-weight: 700; }
+dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: var(--gold-400); color: var(--on-gold); font-weight: 700; }
 .sheet-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sheet-choices button { display: grid; justify-items: center; gap: 6px; padding: 14px; }
-.sheet-choices b { font-size: 30px; color: #e5c885; }
+.sheet-choices b { font-size: 30px; color: var(--gold-400); }
 
 .map-place-chest, .map-place-pile, .map-place-raid { background-size: contain !important; background-position: center !important; background-repeat: no-repeat; }
 .map-place-chest { background-image: url("art/mapa/cofre.webp") !important; }
@@ -17,18 +17,18 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .market-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin: 8px 0; text-transform: capitalize; }
 #guild-list { padding-left: 4px; list-style: none; }
 
-.outlook { margin: 6px 0; padding: 6px 8px; border-left: 4px solid currentColor; border-radius: 4px; background: #0003; font-weight: 700; }
-.outlook.bad { color: #ff9a85; }
-.outlook.even { color: #f0d27a; }
-.outlook.good { color: #a8dc8c; }
+.outlook { margin: 6px 0; padding: 6px 8px; border-left: 4px solid currentColor; border-radius: var(--radius-s); background: #0003; font-weight: 700; }
+.outlook.bad { color: var(--danger-300); }
+.outlook.even { color: var(--gold-400); }
+.outlook.good { color: var(--success-400); }
 .enemy-preview .outlook { max-width: 220px; }
 
 /* Mapa: estado de ruta, barra de movimiento de Mara y mapa grande. */
-.map-toolbar .route-status { max-width: 46%; margin: 0; text-align: right; font-size: 13px; }
+.map-toolbar .route-status { max-width: 46%; margin: 0; text-align: right; font-size: var(--text-m); }
 .roster-info { display: grid; gap: 2px; text-align: left; }
-.move-bar { display: block; width: 62px; height: 7px; border-radius: 4px; background: #0008; overflow: hidden; }
-.move-bar i { display: block; height: 100%; background: #8fd07a; }
-.move-count { font-size: 12px; color: var(--on-surface-variant); }
+.move-bar { display: block; width: 62px; height: 7px; border-radius: var(--radius-s); background: #0008; overflow: hidden; }
+.move-bar i { display: block; height: 100%; background: var(--success-400); }
+.move-count { font-size: var(--text-s); color: var(--on-surface-variant); }
 #big-minimap { display: block; width: 100%; padding: 4px; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 #big-minimap-grid { display: grid; grid-template: repeat(var(--world-rows, 12), 1fr) / repeat(var(--world-columns, 20), 1fr); aspect-ratio: var(--world-columns, 20) / var(--world-rows, 12); }
@@ -37,7 +37,7 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 .map-roster .roster-slot.hero-selector { min-width: 74px; }
 .map-roster .hero-selector .roster-info { justify-items: center; text-align: center; }
 #scene-lines p { line-height: 1.5; margin: 10px 0; }
-#scene-lines b { display: block; color: #f0d99c; font-size: 13px; }
+#scene-lines b { display: block; color: var(--gold-300); font-size: var(--text-m); }
 @media (max-width: 599px) {
   .day-chip > div > small:first-child { display: none; }
   .save-controls button { min-width: 0; padding-inline: 8px; }
@@ -45,15 +45,15 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: #e5c885; c
 /* Crónica */
 #chronicle-dialog { width: min(640px, 94vw); }
 .chronicle-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-dialog.sheet .chronicle-tabs button[aria-pressed="true"] { background: #e5c885; color: #261d0e; font-weight: 700; }
+dialog.sheet .chronicle-tabs button[aria-pressed="true"] { background: var(--gold-400); color: var(--on-gold); font-weight: 700; }
 #chronicle-body { max-height: 56vh; overflow: auto; padding-right: 6px; line-height: 1.55; }
-#chronicle-body h3 { margin: 14px 0 4px; color: #f0d99c; font-size: 16px; }
+#chronicle-body h3 { margin: 14px 0 4px; color: var(--gold-300); font-size: var(--text-l); }
 #chronicle-body p { margin: 4px 0 8px; }
 #chronicle-body ol { padding-left: 20px; }
 .chronicle-index { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-dialog.sheet #chronicle-body .chronicle-index button { width: auto; min-height: 32px; margin: 0; padding: 4px 10px; font-size: 13px; }
-#chronicle-body summary { cursor: pointer; color: #e5c885; min-height: 32px; }
-#chronicle-body details { margin-bottom: 8px; padding-left: 8px; border-left: 3px solid #8a7444; }
+dialog.sheet #chronicle-body .chronicle-index button { width: auto; min-height: 32px; margin: 0; padding: 4px 10px; font-size: var(--text-m); }
+#chronicle-body summary { cursor: pointer; color: var(--gold-400); min-height: 32px; }
+#chronicle-body details { margin-bottom: 8px; padding-left: 8px; border-left: 3px solid var(--gold-600); }
 @media (max-width: 599px) { #open-chronicle span { display: none; } }
 @media (max-width: 599px) {
   .day-chip .week-label { display: none; }
