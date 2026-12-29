@@ -62,7 +62,7 @@ const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Ma
 function visitCastle(castle) {
   if (strongholdHere() === castle) openStronghold();
   else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
-  else if (remoteOrders()) showStronghold(castle);
+  else if (remoteOrders() || castle.culture === 'human' || castle.city?.look === 'human') showStronghold(castle);
   else { focusMissionTarget(castle.at); notify(farWarning()); }
 }
 

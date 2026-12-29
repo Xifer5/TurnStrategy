@@ -13,7 +13,8 @@ function make(tag, className, html) {
 }
 // La pantalla sirve a cualquier ciudad: Cantoalba (capítulos I y IV) y las de los clanes (II y III).
 function cityData() {
-  if (clanChapter()) return clanCity(strongholdHere()?.id || castleUi.city);
+  // En la pantalla de castillo manda el que se está mirando, aunque el héroe esté en otro.
+  if (clanChapter()) return clanCity(state.screen === 'castle' && castleUi.city || strongholdHere()?.id || castleUi.city);
   return {
     id: 'cantoalba', name: 'Bastión de Cantoalba', catalog: buildingData, built: state.buildings,
     stock: state.recruitStock, garrison: state.garrisons.cantoalba, units: recruitData,
@@ -91,8 +92,8 @@ function recruit(kind) {
   const built = city.built.has(unit.building);
   const stock = city.stock[kind] || 0;
   const max = Math.min(stock, affordableCount(unit.cost));
-  // En los castillos de los clanes solo se recluta con un héroe delante.
-  const away = clanChapter() && !city.present();
+  // En los castillos de los clanes y élficos solo se recluta con un héroe delante.
+  const away = clanChapter() && !city.present() && !city.remote;
   const refused = city.refusal?.(unit) || '';
   const reason = !built ? `Construye ${dwelling.name} para reclutar ${unit.name.toLowerCase()}.`
     : away ? farWarning()

@@ -485,6 +485,15 @@ test('capítulo VIII: las partidas salen de la catacumba', ({ run }) => {
   assert(run("state.clan.eight.letters === 2 && state.resources.gold > 12000"));
 });
 
+test('los castillos humanos construyen y reclutan sin héroe', ({ run }) => {
+  run("startChapterEightDirect(); sceneQueue.length = 0; state.hero = { x: 6, y: 10 }; state.bench.hero = { x: 7, y: 10 }; visitCastle(EIGHT_CASTLES[1]);");
+  assert(run("state.screen === 'castle' && cityData().id === 'pass8' && !cityData().present() && cityData().remote"));
+  run("showScreen('map'); state.hero = { x: 3, y: 10 }; visitCastle(EIGHT_CASTLES[1]);");
+  assert(run("cityData().id === 'pass8'"), 'se ve el castillo pedido aunque el héroe esté en otro');
+  run("showScreen('map'); state.flags.eightElfOwned = true; takeStronghold('linde8'); visitCastle(EIGHT_CASTLES[2]);");
+  assert(run("state.screen === 'map'"), 'el élfico sigue pidiendo un héroe');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));

@@ -78,6 +78,8 @@ function clanCity(id) {
     builtToday: state.lastBuildDay[id] === state.day,
     // En el III los cuatro castillos entregan sus tropas en el campamento.
     present: () => strongholdHere()?.id === id || heroAtCamp(),
+    // Los castillos humanos obedecen sin héroe: se construye y se recluta a la guarnición, como en Cantoalba.
+    remote: culture.look === 'human',
     income: () => Math.max(0, ...effects().map(effect => effect.income || 0)),
     growth: unit => {
       const extra = effects().reduce((sum, effect) => sum + (effect.weeklyGrowth?.[unit.id] || 0), 0);
@@ -110,6 +112,6 @@ function showStronghold(castle) {
   notify('');
   const learned = isLieutenant() || !cityData().present() ? [] : learnFromGuild();
   if (learned.length) notify(`Mara aprende ${state.chapter === 0 ? 'en el gremio' : elfChapter() ? 'en la fuente' : 'del chamán'}: ${learned.join(', ')}.`);
-  if (!cityData().present()) setCastleStatus(elfChapter() || state.chapter === 0 || state.chapter >= 7 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
+  if (!cityData().present()) setCastleStatus(cityData().remote ? 'Puedes construir y reclutar. Lo reclutado queda en la guarnición hasta que llegue un héroe.' : elfChapter() || state.chapter === 0 || state.chapter >= 7 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
   saveGame(true);
 }
