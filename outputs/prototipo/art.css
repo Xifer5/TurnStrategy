@@ -44,10 +44,5 @@
 
 
 
-.opening-modal {
-  max-height: 92vh;
-  overflow: auto;
-  background: linear-gradient(0deg, #19231c 46%, #121a17b8 85%), url("art/cantoalba.webp") center top / 100% auto no-repeat, #19231c;
-}
 
 

@@ -268,6 +268,6 @@ document.querySelector('#start-chapter-four').addEventListener('click', () => {
   let hasSave = false;
   try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
   if (hasSave && !window.confirm('Empezar en el capítulo IV reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return;
-  document.querySelector('#opening-modal').hidden = true;
+  setTitleOpen(false);
   startChapterFourDirect();
 });

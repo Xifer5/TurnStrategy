@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="map-art.css">
   <link rel="stylesheet" href="hero.css">
   <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="title.css">
 </head>
 <body>
   <div class="app-shell">
@@ -20,7 +21,7 @@
       <header class="topbar">
         <div class="campaign-mark"><span class="eyebrow">CAMPAÑA · LAS CENIZAS DEL UMBRAL</span><h1 id="screen-title">Un bastión en ruinas</h1></div>
         <div class="topbar-right">
-          <div class="save-controls"><button type="button" id="open-chronicle" title="Crónica: la historia hasta hoy (J)" aria-label="Crónica">📜 <span>Crónica</span></button><button type="button" id="sound-toggle" aria-label="Sonido">🔊</button><button id="save-game" title="Guardar partida">Guardar</button><button id="load-game" title="Cargar última partida">Cargar</button><small id="save-status">Sin guardado</small></div>
+          <div class="save-controls"><button type="button" id="open-menu" title="Menú principal" aria-label="Menú principal">☰ <span>Menú</span></button><button type="button" id="open-chronicle" title="Crónica: la historia hasta hoy (J)" aria-label="Crónica">📜 <span>Crónica</span></button><button type="button" id="sound-toggle" aria-label="Sonido">🔊</button><button id="save-game" title="Guardar partida">Guardar</button><button id="load-game" title="Cargar última partida">Cargar</button><small id="save-status">Sin guardado</small></div>
           <div class="day-chip"><span class="day-icon" aria-hidden="true">☼</span><div><small>DÍA DE CAMPAÑA</small><strong id="day-number">01</strong><small class="week-label" id="week-label">SEMANA 1 · DÍA 1</small></div></div>
           <button class="end-day" id="end-day">Terminar día <span>→</span></button>
         </div>
@@ -284,16 +285,45 @@
     </section>
   </div>
   <div class="modal-backdrop" id="opening-modal" hidden>
-    <section class="opening-modal" role="dialog" aria-modal="true" aria-labelledby="opening-title">
-      <div class="opening-sigil">✦</div><span class="eyebrow">CAMPAÑA · FANTASÍA MEDIEVAL</span>
-      <h2 id="opening-title">Las Cenizas<br>del Umbral</h2>
-      <p class="opening-subtitle">Un bastión en ruinas</p>
-      <div class="opening-rule"></div>
-      <p class="opening-copy">El rey está en estasis y la corte busca un antídoto. Mara, aprendiz de hechicera, recibe pocos hombres y el bastión más pobre del reino. Su única pista está al otro lado de dos torres orcas.</p>
-      <div class="opening-actions"><button id="start-new-campaign" class="story-continue">Comenzar campaña <span>→</span></button><button id="continue-campaign" class="opening-secondary" hidden>Continuar partida guardada</button><button id="start-chapter-two" class="opening-secondary">Empezar en el capítulo II</button><button id="start-chapter-three" class="opening-secondary">Empezar en el capítulo III</button><button id="start-chapter-four" class="opening-secondary">Empezar en el capítulo IV</button></div>
-      <small id="opening-save-hint">Explora, fortalece el bastión y descubre qué está despertando bajo la montaña.</small>
+    <section class="title-screen" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+      <header>
+        <span class="eyebrow">ESTRATEGIA POR TURNOS · FANTASÍA MEDIEVAL</span>
+        <h2 id="opening-title">Las Cenizas del Umbral</h2>
+        <p>Un reino al borde de la guerra. Una aprendiz, un bastión en ruinas y una cura que encontrar.</p>
+      </header>
+      <nav class="title-menu" data-menu="main" aria-label="Menú principal">
+        <button type="button" id="continue-campaign" class="primary" hidden>Continuar</button>
+        <button type="button" data-open-menu="new">Juego nuevo</button>
+        <button type="button" id="title-load">Cargar partida</button>
+        <button type="button" data-open-menu="options">Opciones</button>
+        <button type="button" id="title-intro">Ver la introducción</button>
+      </nav>
+      <nav class="title-menu" data-menu="new" aria-label="Juego nuevo" hidden>
+        <button type="button" id="start-new-campaign" class="primary">Comenzar campaña</button>
+        <span>Saltar a un capítulo, con un ejército de ejemplo</span>
+        <button type="button" id="start-chapter-two">Empezar en el capítulo II</button>
+        <button type="button" id="start-chapter-three">Empezar en el capítulo III</button>
+        <button type="button" id="start-chapter-four">Empezar en el capítulo IV</button>
+        <button type="button" data-open-menu="main">← Volver</button>
+      </nav>
+      <div class="title-menu" data-menu="options" role="group" aria-label="Opciones" hidden>
+        <label>Música <output id="music-value"></output><input type="range" id="music-volume" min="0" max="100" step="10"></label>
+        <label>Efectos <output id="effects-value"></output><input type="range" id="effects-volume" min="0" max="100" step="10"></label>
+        <button type="button" id="title-fullscreen">Pantalla completa</button>
+        <button type="button" data-open-menu="main">← Volver</button>
+      </div>
+      <small id="opening-save-hint"></small>
     </section>
   </div>
+  <dialog id="intro-dialog" aria-labelledby="intro-title">
+    <div id="intro-art" aria-hidden="true"></div>
+    <div class="intro-body">
+      <span class="eyebrow" id="intro-count"></span>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <div class="intro-actions"><button type="button" id="intro-skip">Saltar</button><button type="button" id="intro-back">← Atrás</button><button type="button" id="intro-next" class="primary"></button></div>
+    </div>
+  </dialog>
   <script src="faction-data.js"></script>
   <script src="combat-rules.js"></script>
   <script src="core.js"></script>
@@ -319,6 +349,7 @@
   <script src="chapter3.js"></script>
   <script src="ending3.js"></script>
   <script src="chapter4.js"></script>
+  <script src="title.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

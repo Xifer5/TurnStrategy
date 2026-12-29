@@ -39,7 +39,7 @@ body { overflow: hidden; color: var(--on-surface); font-size: 14px; line-height:
 .save-controls small { display: none; }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .panel-switch button, .save-controls button, .end-day, .primary-action, .battle-result button, .close-modal,
-.opening-actions button, .story-continue, .level-options button{
+.story-continue, .level-options button{
   min-height: var(--target);
   min-width: var(--target);
   border-radius: 12px;

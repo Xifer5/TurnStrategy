@@ -1,6 +1,8 @@
 // Sonido sintetizado con WebAudio: una melodía por pantalla y efectos cortos.
 const SOUND_KEY = 'cantoalba-sound';
-const audio = { context: null, master: null, timer: null, track: null, step: 0,
+const LEVELS_KEY = 'cantoalba-volume';
+const soundLevels = (() => { try { return { music: 100, effects: 100, ...JSON.parse(localStorage.getItem(LEVELS_KEY)) }; } catch { return { music: 100, effects: 100 }; } })();
+const audio = { context: null, master: null, buses: {}, timer: null, track: null, step: 0,
   muted: (() => { try { return localStorage.getItem(SOUND_KEY) === 'off'; } catch { return false; } })() };
 // Notas como semitonos sobre La 220; null es silencio. Cada pista: tempo, melodía y bajo.
 const TRACKS = {
@@ -8,7 +10,7 @@ const TRACKS = {
   castle: { beat: 0.48, melody: [3, 7, 10, 12, 10, 7, 8, null, 5, 8, 12, 15, 12, 10, 7, null], bass: [-9, -7, -4, -9] },
   battle: { beat: 0.24, melody: [0, 0, 7, 0, 8, 7, 3, 5, 0, 0, 10, 0, 8, 7, 5, 2], bass: [-12, -12, -16, -14] }
 };
-function tone(frequency, start, length, { type = 'triangle', volume = 0.2, slide = 0 } = {}) {
+function tone(frequency, start, length, { type = 'triangle', volume = 0.2, slide = 0, bus = 'effects' } = {}) {
   const { context, master } = audio;
   const oscillator = context.createOscillator(), gain = context.createGain();
   oscillator.type = type;
@@ -17,7 +19,7 @@ function tone(frequency, start, length, { type = 'triangle', volume = 0.2, slide
   gain.gain.setValueAtTime(0.0001, start);
   gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  oscillator.connect(gain).connect(master);
+  oscillator.connect(gain).connect(audio.buses[bus] || master);
   oscillator.start(start);
   oscillator.stop(start + length + 0.05);
 }
@@ -27,9 +29,9 @@ function playBeat() {
   const name = state.screen in TRACKS ? state.screen : 'map', track = TRACKS[name];
   if (name !== audio.track) { audio.track = name; audio.step = 0; restartMusic(); return; }
   const now = audio.context.currentTime + 0.05, note = track.melody[audio.step % track.melody.length];
-  if (note !== null) tone(pitch(note), now, track.beat * 1.6, { volume: 0.05 });
-  if (audio.step % 4 === 0) tone(pitch(track.bass[audio.step / 4 % track.bass.length]), now, track.beat * 3.6, { type: 'sine', volume: 0.09 });
-  if (name === 'battle' && audio.step % 2 === 0) tone(70, now, 0.12, { type: 'sine', volume: 0.16, slide: -35 });
+  if (note !== null) tone(pitch(note), now, track.beat * 1.6, { volume: 0.05, bus: 'music' });
+  if (audio.step % 4 === 0) tone(pitch(track.bass[audio.step / 4 % track.bass.length]), now, track.beat * 3.6, { type: 'sine', volume: 0.09, bus: 'music' });
+  if (name === 'battle' && audio.step % 2 === 0) tone(70, now, 0.12, { type: 'sine', volume: 0.16, slide: -35, bus: 'music' });
   audio.step++;
 }
 function restartMusic() {
@@ -63,9 +65,19 @@ function startAudio() {
     audio.context = new Context();
     audio.master = audio.context.createGain();
     audio.master.connect(audio.context.destination);
+    for (const bus of ['music', 'effects']) {
+      audio.buses[bus] = audio.context.createGain();
+      audio.buses[bus].gain.value = soundLevels[bus] / 100;
+      audio.buses[bus].connect(audio.master);
+    }
     restartMusic();
   }
   if (audio.context.state === 'suspended') audio.context.resume();
+}
+function setSoundLevel(bus, value) {
+  soundLevels[bus] = value;
+  if (audio.buses[bus]) audio.buses[bus].gain.value = value / 100;
+  try { localStorage.setItem(LEVELS_KEY, JSON.stringify(soundLevels)); } catch { /* preferencia opcional */ }
 }
 function renderSoundButton() {
   const button = document.querySelector('#sound-toggle');

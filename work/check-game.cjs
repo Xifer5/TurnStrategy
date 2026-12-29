@@ -311,4 +311,12 @@ test('cada héroe lleva sus objetos y la mochila es común', ({ run }) => {
   assert(run("state.leader === 'mara' && !state.bench && state.inventory.includes('mason_helmet') && state.inventory.includes('road_boots')"));
 });
 
+test('la portada se abre al arrancar y cargar una partida la cierra', ({ run, node }) => {
+  assert(node('#opening-modal').hidden === false);
+  run("saveGame(true, `${SAVE_KEY}-slot2`);");
+  assert(run("loadGame(`${SAVE_KEY}-slot2`) === true && loadGame('no-existe') === false"));
+  run('openIntro(); setTitleOpen(false);');
+  assert(node('#opening-modal').hidden === true && node('#intro-dialog').open);
+});
+
 console.log(`${passed} pruebas del juego correctas`);

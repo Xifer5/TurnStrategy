@@ -40,7 +40,7 @@ function openSlots(mode) {
     button.disabled = mode === 'load' && !summary;
     button.addEventListener('click', () => {
       dialog.close();
-      if (mode === 'load') { loadGame(storageKey); saveGame(true); }
+      if (mode === 'load') { if (loadGame(storageKey)) { setTitleOpen(false); saveGame(true); } }
       else if (saveGame(true, storageKey)) notify(`Guardado en ${name}.`);
     });
     row.append(label, button);
@@ -66,9 +66,9 @@ function saveGame(quiet = false, storageKey = SAVE_KEY) {
 function loadGame(storageKey = SAVE_KEY) {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (!raw) { notify('Todavía no hay una partida guardada.'); return; }
+    if (!raw) { notify('Todavía no hay una partida guardada.'); return false; }
     const payload = JSON.parse(raw);
-    if (![1, 2, 3, 4].includes(payload.version) || !payload.state) { notify('Ese guardado no coincide con esta versión del prototipo.'); return; }
+    if (![1, 2, 3, 4].includes(payload.version) || !payload.state) { notify('Ese guardado no coincide con esta versión del prototipo.'); return false; }
     const saved = payload.state;
     Object.assign(state, saved, {
       revealed: new Set(saved.revealed || []), visited: new Set(saved.visited || []), gathered: new Set(saved.gathered || []), ownedSites: new Set(saved.ownedSites || []), buildings: new Set([...(saved.buildings || []), 'fort'])
@@ -128,20 +128,22 @@ function loadGame(storageKey = SAVE_KEY) {
     if (state.flags.pendingEnding) openStoryEnding(); else openLevelUp();
     maybeIncident();
     refreshSaveStatus(); notify('Partida cargada.');
+    return true;
   } catch {
     notify('No se pudo cargar la partida guardada.');
+    return false;
   }
 }
 function showOpeningScreen() {
   let hasSave = false;
   try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* storage may be unavailable */ }
-  const continueButton = document.querySelector('#continue-campaign');
-  continueButton.hidden = !hasSave;
-  document.querySelector('#start-new-campaign').textContent = hasSave ? 'Nueva campaña' : 'Comenzar campaña';
-  document.querySelector('#opening-save-hint').textContent = hasSave
-    ? 'Hay una partida guardada en este navegador. Puedes continuarla o empezar otra.'
-    : 'Reconstruye Cantoalba, forma un ejército y abre el paso hacia territorio orco.';
-  document.querySelector('#opening-modal').hidden = false;
+  document.querySelector('#continue-campaign').hidden = !hasSave && !state.campaignStarted;
+  document.querySelector('#title-load').disabled = !hasAnySave();
+  document.querySelector('#opening-save-hint').textContent = hasSave || state.campaignStarted
+    ? 'La partida se guarda sola en este navegador.'
+    : 'Empieza con «Juego nuevo».';
+  showTitleMenu('main');
+  setTitleOpen(true);
 }
 document.querySelector('#start-new-campaign').addEventListener('click', () => {
   let hasSave = false;
@@ -154,19 +156,20 @@ document.querySelector('#start-new-campaign').addEventListener('click', () => {
   mapCamera.mode = 'near'; centerMapAt(state.hero.x, state.hero.y);
   revealAround(state.hero.x, state.hero.y);
   state.visited.add(key(state.hero.x, state.hero.y));
-  document.querySelector('#opening-modal').hidden = true;
-  renderMap(); showScreen('map'); saveGame(true); openStoryIntro();
+  setTitleOpen(false);
+  renderMap(); showScreen('map'); saveGame(true); openIntro(openStoryIntro);
 });
 document.querySelector('#start-chapter-two').addEventListener('click', () => {
   let hasSave = false;
   try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* start is still allowed */ }
   if (hasSave && !window.confirm('Empezar en el capítulo II reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return;
-  document.querySelector('#opening-modal').hidden = true;
+  setTitleOpen(false);
   startChapterTwoDirect();
 });
 document.querySelector('#continue-campaign').addEventListener('click', () => {
-  document.querySelector('#opening-modal').hidden = true;
-  loadGame();
+  // Si se volvió al menú en mitad de una partida, sigue donde estaba.
+  if (!state.campaignStarted && !loadGame()) return;
+  setTitleOpen(false);
 });
 
 document.querySelector('#save-game').addEventListener('click', () => openSlots('save'));
