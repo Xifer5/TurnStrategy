@@ -463,7 +463,9 @@ test('capítulo VIII: alianza por la escolta, órdenes finales y la risa', ({ ru
   assert(run("deliverEscort() && state.flags.eightElfOwned && takenStrongholds().length === 3 && clanCity('linde8').stock.elfDragon === 2"));
   run("state.flags.passFree = true; state.flags.supplyFree = true; state.hero = { x: 19, y: 11 };");
   assert(run("battleBlocked('captain').includes('Fujur')"));
-  run("state.bench.hero = { x: 19, y: 10 }; globalThis.mine = JSON.stringify(state.army); startBattle('captain'); sceneQueue.length = 0;");
+  run("state.bench.hero = { x: 19, y: 10 }; state.hero = { x: 19, y: 12 };");
+  assert(run("battleBlocked('captain') === ''"), 'Mara ya en la puerta y Fujur dos casillas detrás');
+  run("state.hero = { x: 19, y: 11 }; globalThis.mine = JSON.stringify(state.army); startBattle('captain'); sceneQueue.length = 0;");
   assert(run("state.battle.units.some(u => u.kind === 'elfAncient') && state.battle.units.some(u => u.kind === 'pikes') && state.battle.allies.fujur"));
   assert(run("new Set(state.battle.units.map(u => u.x + ',' + u.y)).size === state.battle.units.length"), 'nadie se pisa');
   run("CombatRules.begin(state.battle); for (let i = 0; i < 200 && state.battle.units.find(u => u.id === state.battle.activeId).side !== 'player'; i++) CombatRules.act(state.battle, { type: 'defend' });");

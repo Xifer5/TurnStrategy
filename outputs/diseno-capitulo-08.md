@@ -25,7 +25,7 @@ Se llama **Ardan** (provisional). No se mueve por el mapa: baja con los protagon
 - Tres héroes demoníacos: el Azuzador (suministros), el Cortacaminos (corredor) y el Portero (entrada).
 - Hay desertores humanos y algunos orcos entre sus filas; no se les asigna reino ni motivo.
 - Cada seis días sale una partida de la catacumba hasta que cae el Portero. Si llega, arrasa una mina o quema almacenes.
-- El ejército del capitán crece un 30 % por semana, hasta un 90 % (**decisión mía**).
+- El ejército del capitán crece un 15 % por semana, hasta un 45 % (**decisión mía**).
 
 ## La batalla final
 

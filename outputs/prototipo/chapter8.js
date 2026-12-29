@@ -43,7 +43,7 @@ Object.assign(enemyGarrisons, {
   eSupply: horde([['demonHound', 40], ['demonImp', 56]], [['raiders', 55]], 34),
   eCorridor: horde([['demonBrute', 26], ['demonImp', 64], ['demonWing', 11]], [['warArchers', 32]]),
   ePass: horde([['demonBrute', 22], ['demonHound', 26], ['demonWing', 10]], [['bonebreakers', 20]], 24),
-  captain: horde([['demonBrute', 70], ['demonImp', 140], ['demonHound', 70], ['demonWing', 36], ['demonGeneral', 2]], [['bonebreakers', 50], ['warArchers', 50]], 60)
+  captain: horde([['demonBrute', 56], ['demonImp', 112], ['demonHound', 56], ['demonWing', 28], ['demonGeneral', 2]], [['bonebreakers', 40], ['warArchers', 40]], 48)
 });
 Object.assign(encounterFlags, { eSupply: 'supplyFree', eCorridor: 'corridorFree', ePass: 'passFree', captain: 'captainDown' });
 Object.assign(rewards, {
@@ -72,11 +72,13 @@ function captainArmy() {
 const armyFor = scenario => state.chapter === 8 && scenario === 'captain' ? captainArmy() : battleArmy();
 // Con los tres juntos: la moral de Fujur y el ojo de Ardan.
 const eightHero = (scenario, hero) => state.chapter === 8 && scenario === 'captain' ? { ...hero, attack: hero.attack + 1, defense: hero.defense + 1, morale: (hero.morale || 0) + FUJUR.morale } : hero;
+const fujurAtGate = () => Boolean(state.bench) && Math.abs(state.bench.hero.x - 19) + Math.abs(state.bench.hero.y - 12) <= 2;
 const eightBlocked = scenario => {
   if (state.chapter !== 8 || scenario !== 'captain') return '';
   if (!state.flags.eightElfOwned) return `Solos no basta. Falta la fuerza del ${LINDE.name}.`;
   if (!state.flags.passFree || !state.flags.supplyFree) return 'La ofensiva todavía tiene las espaldas cubiertas: caen antes el Azuzador y el Portero.';
-  if (isLieutenant() || !heroesTogether()) return 'Mara quiere a Fujur a su lado antes de bajar.';
+  // Se mide desde la entrada: Mara ya la ha pisado cuando se comprueba.
+  if (isLieutenant() || !fujurAtGate()) return 'Mara quiere a Fujur a su lado antes de bajar.';
   return '';
 };
 
@@ -256,7 +258,7 @@ function chapterEightAction(loc) {
   return null;
 }
 
-const captainGrowth = () => 1 + Math.min(0.9, Math.floor((state.day - eight().day) / 7) * 0.3);
+const captainGrowth = () => 1 + Math.min(0.45, Math.floor((state.day - eight().day) / 7) * 0.15);
 
 // --- Cada semana, partes del reino. Cada seis días, una partida enemiga sale de la catacumba. ---
 const EIGHT_REPORTS = [
