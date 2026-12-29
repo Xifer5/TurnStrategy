@@ -10,6 +10,11 @@ const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
   stronghold: { atlas: 8, label: 'Castillo de clan' },
   camp: { atlas: 8, label: 'Campamento' },
+  chamber: { atlas: 0, label: 'La corte' },
+  archive: { atlas: 4, label: 'Archivo' },
+  glade: { atlas: 2, label: 'Maestro' },
+  spire: { atlas: 3, label: 'Maestro' },
+  home: { atlas: 0, label: 'Bastión' },
   totem: { atlas: 4, label: 'Tótem' },
   ruins: { atlas: 6, label: 'Rastro' },
   lair: { atlas: 4, label: 'Santuario del brujo' },
@@ -107,8 +112,8 @@ function renderMap() {
   syncBridge();
   syncEnding();
   hideEnemyPreview();
-  document.querySelector('#map-region-label').textContent = state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
-  document.querySelector('#map-region-title').textContent = state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
+  document.querySelector('#map-region-label').textContent = state.chapter === 4 ? 'CAPÍTULO IV' : state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
+  document.querySelector('#map-region-title').textContent = state.chapter === 4 ? 'La ciudadela' : state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
   mapGrid.innerHTML = '';
   tileRefs.clear();
   const view = mapViewport();
@@ -288,6 +293,7 @@ function selectTile(x, y) {
     if (loc?.type === 'castle') openCastle();
     if (loc?.type === 'stronghold') openStronghold();
     if (loc?.type === 'camp') openCamp();
+    if (state.chapter === 4 && loc?.type === 'chamber' && !state.flags.curseKnown) openChamber();
   }
   saveGame(true);
 }
@@ -438,7 +444,10 @@ function renderLocation() {
     action.onclick = travelToSelection;
     return;
   }
-  if (loc.type === 'castle') {
+  const court = state.chapter === 4 ? chapterFourAction(loc) : null;
+  if (court) {
+    action.textContent = court.text; action.disabled = Boolean(court.disabled); action.onclick = court.run;
+  } else if (loc.type === 'castle') {
     action.textContent = 'Entrar al castillo →'; action.onclick = () => openCastle();
   } else if (encounter) {
     action.textContent = 'Combatir'; action.onclick = () => startBattle(encounter);
@@ -520,6 +529,7 @@ function builtWorks() {
 function renderObjectives() {
   if (state.chapter === 2) { renderChapterTwoObjectives(); return; }
   if (state.chapter === 3) { renderChapterThreeObjectives(); return; }
+  if (state.chapter === 4) { renderChapterFourObjectives(); return; }
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
   // El ejército está listo cuando puede con la primera torre, no por número de soldados.
@@ -598,14 +608,14 @@ function showScreen(screen) {
   document.querySelector('#end-day').hidden = screen !== 'map';
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.querySelector(`#${screen}-screen`).classList.add('active');
-  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
+  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 4 ? 'Lo que el tiempo no cura' : state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
   if (screen === 'castle') renderCastle();
   if (screen === 'battle' && state.battle) renderBattle();
 }
 
 let lastCityWork = null;
 function castleIncome() {
-  if (state.chapter >= 2) return strongholdIncome();
+  if (state.chapter === 2 || state.chapter === 3) return strongholdIncome();
   return Math.max(...contentData.factions.human.buildings.filter(item => state.buildings.has(item.id)).map(item => item.effects?.income || 0), 0);
 }
 function openCastle() {

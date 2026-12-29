@@ -280,4 +280,16 @@ test('tras vencer al brujo hay escenas, una decisión y se puede volver a ella',
   assert(run("!state.flags.choseReturn && !state.flags.scene_c3Ask && !state.flags.sorcererBeaten"));
 });
 
+test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }) => {
+  run("startChapterFourDirect();");
+  assert(run("state.chapter === 4 && !state.army.clanRaiders && !state.bench && state.resources.gold <= 1500 && !spendVisit === false"));
+  assert(run("locations['7,5'].type === 'chamber' && daysLeft() === 3 && chapterFourAction(locations['2,2']).disabled"));
+  run("state.flags.curseKnown = true; openChamber();");
+  assert(run("state.flags.ringGiven && state.inventory.includes('left_hand_ring')"));
+  run("openMaster('druid'); state.clan.four.told.druid = 'part'; openMaster('druid'); visitPlace('archive', 'c4Archive'); openMaster('mage'); visitPlace('home', 'c4Home');");
+  assert(run("daysLeft() === 0 && !state.clan.four.visits.includes('home') && state.clan.four.visits.length === 3"));
+  run("endDay(); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("state.chapter === 4 && state.flags.ringGiven && state.clan.four.told.druid === 'part' && chronicleChapterFour().length === 2"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

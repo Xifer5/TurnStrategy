@@ -4,6 +4,7 @@ const ITEM_ART = (() => {
   return {
     apprentice_robe: icon('<path d="M17 6h14l11 9-5 7-4-3 4 23H11l4-23-4 3-5-7z" fill="#5a4a9e"/><path d="M17 6l7 12 7-12" fill="#39306b"/><path d="M14 30h20" stroke="#e8c55a" stroke-width="3"/>'),
     watcher_ring: icon('<circle cx="24" cy="30" r="12" fill="none" stroke="#e8c55a" stroke-width="6"/><path d="M24 6l8 8-8 9-8-9z" fill="#c4412f"/>'),
+    left_hand_ring: icon('<circle cx="24" cy="30" r="12" fill="none" stroke="#cfd8d2" stroke-width="6"/><path d="M24 6c9 4 9 14 0 18-9-4-9-14 0-18z" fill="#6fae58"/>'),
     mason_helmet: icon('<path d="M9 31c0-14 7-22 15-22s15 8 15 22z" fill="#a9b0ad"/><path d="M6 31h36v7H6z" fill="#7d8583"/><path d="M24 9v22" stroke="#e8c55a" stroke-width="4"/>'),
     elven_brooch: icon('<path d="M10 38C9 17 22 7 41 8c1 19-10 32-31 30z" fill="#6fae58"/><path d="M11 37L34 15M19 29l1-10M25 23l10 1" fill="none"/><circle cx="14" cy="34" r="4" fill="#e8c55a"/>'),
     road_boots: icon('<path d="M15 7h14v22l13 7v7H15z" fill="#8a5a2c"/><path d="M15 38h27v5H15z" fill="#4a2e14"/><path d="M15 14h14M15 20h14" stroke="#e8c55a"/>'),

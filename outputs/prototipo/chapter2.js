@@ -68,14 +68,15 @@ function chapterTwoMap() {
   return { w, h, locations: places, terrain };
 }
 function setChapterMap(chapter) {
-  const map = chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
+  const map = chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
   W = map.w; H = map.h;
-  document.querySelector('#map-dialog-title').textContent = chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
+  document.querySelector('#map-dialog-title').textContent = chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
   for (const target of [locations, terrainOverrides]) for (const k of Object.keys(target)) delete target[k];
   Object.assign(locations, map.locations);
   Object.assign(terrainOverrides, map.terrain);
 }
 function homeBase() {
+  if (state.chapter === 4) return { x: 10, y: 5 };
   if (state.chapter === 3) return { x: 7, y: 7 };
   if (state.chapter !== 2) return { x: 2, y: 4 };
   return state.flags.gateTaken ? { x: 6, y: 7 } : { x: 1, y: 7 };
@@ -209,6 +210,15 @@ const cantoalbaSlot = document.querySelector('[data-castle]');
 function renderCastleRoster() {
   const list = document.querySelector('#owned-castles');
   if (state.chapter === 1) { list.replaceChildren(cantoalbaSlot); return; }
+  if (state.chapter === 4) {
+    const court = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
+    court.type = 'button'; court.className = 'roster-slot';
+    art.className = 'roster-portrait castle-portrait'; name.className = 'roster-name'; name.textContent = 'Cámara';
+    court.append(art, name);
+    court.onclick = () => focusMissionTarget('7,5');
+    list.replaceChildren(court);
+    return;
+  }
   if (state.chapter === 3) {
     const camp = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
     camp.type = 'button'; camp.className = 'roster-slot';

@@ -281,3 +281,8 @@
 .choice-risk { color: #ffc9a8; font-size: 14px; }
 .choice-ending { line-height: 1.5; }
 @media (max-width: 560px) { .choice-cards { grid-template-columns: 1fr; } }
+
+/* Ciudadela: diálogo con los maestros. */
+#chamber-body p { margin: 0 0 10px; line-height: 1.45; }
+#chamber-body p b { display: block; color: #f0d99c; }
+#chamber-body .choice-again, #chamber-body .sheet-main { width: 100%; margin-top: 8px; }

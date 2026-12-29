@@ -10,7 +10,7 @@ function chapterFlags() {
   return {
     bastionReady: false, armyReady: false, villageAsked: false, villageHelped: false, trailFound: false,
     banditsDefeated: false, goldGuardDefeated: false, crystalGuardDefeated: false, orcScoutsDefeated: false,
-    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, chiefBeaten: false, sorcererBeaten: false, choseReturn: false, choseStay: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
+    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, chiefBeaten: false, sorcererBeaten: false, curseKnown: false, ringGiven: false, choseReturn: false, choseStay: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
   };
 }
 function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }

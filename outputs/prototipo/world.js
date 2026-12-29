@@ -106,7 +106,7 @@ function endDay() {
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${state.chapter >= 2 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter === 2 || state.chapter === 3 ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
@@ -120,11 +120,11 @@ function endDay() {
   if (newWeek) {
     const before = { ...state.recruitStock };
     if (state.chapter === 1) replenishRecruitStock();
-    else if (growClanStock()) events.lines.push('Los clanes envían nuevos reclutas a tus castillos.');
+    else if (state.chapter < 4 && growClanStock()) events.lines.push('Los clanes envían nuevos reclutas a tus castillos.');
     const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
       .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
     if (state.chapter === 1) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);
-    if (state.world.growth < GROWTH_CAP) {
+    if (state.chapter < 4 && state.world.growth < GROWTH_CAP) {
       state.world.growth = Math.min(GROWTH_CAP, state.world.growth + WEEKLY_GROWTH);
       events.lines.push(`Las guarniciones orcas reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
     }
