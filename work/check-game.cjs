@@ -266,4 +266,18 @@ test('el brujo está protegido hasta apagar las tres piedras y los tótems cambi
   assert(run("state.flags.sorcererBeaten"));
 });
 
+test('tras vencer al brujo hay escenas, una decisión y se puede volver a ella', ({ run }) => {
+  run("startChapterThreeDirect(); sceneQueue.length = 0; document.querySelector('#scene-dialog').close(); window.confirm = () => true; startBattle('sorcerer'); endBattle('victory');");
+  assert(run("state.flags.pendingEnding && decisionPending()"));
+  run("openStoryEnding()");
+  assert(run("!state.flags.pendingEnding && state.flags.scene_c3Ask && SCENES.c3Night.lines.length === 7"));
+  assert(run("choosePath('choseStay') && !decisionPending() && !choosePath('choseReturn')"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("state.flags.choseStay && chosenPath().title === 'Quedarse con la horda'"));
+  run("state.flags.choseStay = false;");
+  assert(run("decisionPending() && choosePath('choseReturn') && chronicleChapterThree().length === 2"));
+  run("startChapterThreeDirect();");
+  assert(run("!state.flags.choseReturn && !state.flags.scene_c3Ask && !state.flags.sorcererBeaten"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

@@ -266,3 +266,18 @@
 .camp-row button { min-width: 48px; min-height: 36px; }
 .camp-row button:disabled { opacity: .35; }
 @media (max-width: 600px) { #camp-companions { grid-template-columns: 1fr; } .camp-companion .portrait { width: 48px; height: 48px; } .camp-row button { min-height: 44px; } }
+
+/* La bifurcación. */
+#choice-dialog { width: min(640px, 94vw); max-height: 90dvh; }
+.choice-label { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; color: #c9b77d; }
+.choice-questions { display: grid; gap: 6px; }
+.choice-questions button, .choice-again { min-height: 40px; padding: 8px 12px; border: 1px solid #8a7444; border-radius: 8px; background: #26332a; color: #f0e6c8; font: inherit; text-align: left; cursor: pointer; }
+.choice-again { text-align: center; width: 100%; margin-top: 10px; }
+.choice-answer { min-height: 3em; margin: 10px 0; }
+.choice-answer b { margin-right: 8px; color: #f0d99c; }
+.choice-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice-card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 12px; border: 2px solid #8a7444; border-radius: 10px; background: #1f2b23; }
+.choice-card h3, .choice-card p { margin: 0; }
+.choice-risk { color: #ffc9a8; font-size: 14px; }
+.choice-ending { line-height: 1.5; }
+@media (max-width: 560px) { .choice-cards { grid-template-columns: 1fr; } }

@@ -444,6 +444,8 @@ function renderLocation() {
     action.textContent = 'Combatir'; action.onclick = () => startBattle(encounter);
   } else if (loc.type === 'stronghold') {
     action.textContent = 'Entrar al castillo →'; action.onclick = openStronghold;
+  } else if (loc.type === 'lair' && state.flags.sorcererBeaten) {
+    action.textContent = chosenPath() ? 'Ver la decisión →' : 'Decidir el camino →'; action.onclick = openChoice;
   } else if (loc.type === 'camp') {
     action.textContent = 'Entrar al campamento →'; action.onclick = openCamp;
   } else if (loc.type === 'sorcererRoad') {

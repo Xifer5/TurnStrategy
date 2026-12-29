@@ -1,5 +1,5 @@
 // Capítulo III: las Tierras Calladas, el campamento, los tres tótems y el santuario del brujo.
-// La liberación y la bifurcación llegan en el siguiente tramo.
+// El cierre y la bifurcación están en ending3.js.
 const SORCERER = 'Ozag'; // nombre provisional
 const CAMP = { x: 7, y: 7 };
 
@@ -79,7 +79,7 @@ Object.assign(rewards, {
   totemSmoke: { gold: 500, text: 'El Tótem de Humo se apaga. Tus tiradores verán con claridad en el santuario.' },
   totemVoice: { gold: 500, text: 'El Tótem de Voz cae. Los clanes que te siguen no dudarán ante el brujo.' },
   watch3: { gold: 250, text: 'Los vigías se dispersan. Ganas 250 de oro.' },
-  sorcerer: { gold: 800, text: `${SORCERER} cae de rodillas. Está vencido, no muerto: las ataduras de los cautivos se apagan. La liberación llega en el siguiente tramo.` },
+  sorcerer: { gold: 800, text: `${SORCERER} cae de rodillas. Está vencido, no muerto: las ataduras de los cautivos se apagan. Dentro esperan los cautivos.` },
   pass3: { gold: 350, text: 'El desfiladero queda abierto. Ganas 350 de oro.' }
 });
 Object.assign(SCENES, {
@@ -117,7 +117,8 @@ function startChapterThree() {
   });
   if (state.bench) Object.assign(state.bench, { hero: { ...entry }, lastSafePosition: { ...entry }, destination: null, move: MAX_MOVE });
   Object.assign(state.clan, { ch3Day: state.day, companion: null, chief: null });
-  Object.assign(state.flags, { pendingEnding: false, sorcererBeaten: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false });
+  for (const id of ['quietArrival', 'sorcerer', 'totemBone', 'totemSmoke', 'totemVoice', ...CHAPTER_THREE_SCENES]) state.flags[`scene_${id}`] = false;
+  Object.assign(state.flags, { pendingEnding: false, sorcererBeaten: false, choseReturn: false, choseStay: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false });
   state.move = maxMove();
   state.heroMagic = maxMagic();
   revealAround(entry.x, entry.y);
@@ -136,7 +137,7 @@ function startChapterThreeDirect() {
   for (const castle of STRONGHOLDS) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
   crownMara();
   // Las escenas del capítulo II quedan vistas: no deben asomar en el III.
-  for (const id of Object.keys(SCENES)) if (!id.startsWith('totem') && !['quietArrival', 'sorcerer'].includes(id)) state.flags[`scene_${id}`] = true;
+  for (const id of Object.keys(SCENES)) if (!id.startsWith('totem') && !id.startsWith('c3') && !['quietArrival', 'sorcerer'].includes(id)) state.flags[`scene_${id}`] = true;
   sceneQueue.length = 0;
   document.querySelector('#scene-dialog').close();
   Object.assign(state.army, { spearmen: 18, archers: 14, swordsmen: 6, clanRaiders: 34, clanArchers: 22, clanBoars: 8, clanBreakers: 10 });
@@ -198,15 +199,16 @@ function chapterThreeGoals() {
     { done: seen(key(CAMP.x, CAMP.y)), text: 'Llega al campamento', next: 'Sigue el camino hasta el campamento de los clanes.', target: key(CAMP.x, CAMP.y) },
     { done: down === 3, text: `Opcional: derriba los tótems (${down}/3)`, next: 'Cada tótem caído quita una ventaja al brujo.', target: '7,11' },
     { done: proofs === 3, text: `Opcional: examina los puestos abandonados (${proofs}/3)`, next: 'Busca qué pasó en estas tierras.', target: '2,2' },
-    { done: flags.sorcererBeaten, text: `Vence a ${SORCERER} en su santuario`, next: 'Cruza el desfiladero hacia el este y apaga las tres piedras.', target: '21,7' }
+    { done: flags.sorcererBeaten, text: `Vence a ${SORCERER} en su santuario`, next: 'Cruza el desfiladero hacia el este y apaga las tres piedras.', target: '21,7' },
+    { done: Boolean(chosenPath()), text: 'Decide el camino', next: 'Vuelve al santuario y decide: el rey o la horda.', target: '21,7' }
   ];
 }
 function renderChapterThreeObjectives() {
   const goals = chapterThreeGoals(), level = ritualLevel();
-  const pending = !goals[0].done ? goals[0] : !goals[3].done ? goals[3] : null;
+  const pending = !goals[0].done ? goals[0] : !goals[3].done ? goals[3] : !goals[4].done ? goals[4] : null;
   document.querySelector('.chapter-tag').textContent = '03';
   document.querySelector('#mission-name').textContent = 'La voz que queda';
-  document.querySelector('#mission-copy').textContent = `El brujo ${SORCERER} retiene a los cautivos. El ritual avanza: nivel ${level} de 3${level < 3 ? ', sube cada semana' : ''}.`;
+  document.querySelector('#mission-copy').textContent = state.flags.sorcererBeaten ? 'Los cautivos están libres. Dos peticiones esperan respuesta.' : `El brujo ${SORCERER} retiene a los cautivos. El ritual avanza: nivel ${level} de 3${level < 3 ? ', sube cada semana' : ''}.`;
   document.querySelector('#objective-list').replaceChildren(...goals.map(goal => {
     const row = document.createElement('div'), check = document.createElement('span'), text = document.createElement('span');
     row.className = `objective${goal.done ? ' done' : ''}`;
@@ -216,7 +218,7 @@ function renderChapterThreeObjectives() {
     row.append(check, text);
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'El brujo está vencido. La liberación y la decisión de Mara llegan en la siguiente entrega.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo III completado.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending || !state.revealed.has(pending.target);
   locate.textContent = 'Mostrar destino en el mapa';

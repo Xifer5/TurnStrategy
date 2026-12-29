@@ -130,6 +130,7 @@ function endBattle(result) {
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
     if (STRONGHOLDS.some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
     if (b.scenario === 'council') crownMara();
+    if (b.scenario === 'sorcerer') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.

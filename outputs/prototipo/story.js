@@ -19,6 +19,7 @@ function openStoryIntro() {
 }
 function openStoryEnding() {
   if (state.chapter === 2) return openChapterTwoEnding();
+  if (state.chapter === 3) return openChapterThreeEnding();
   if (!state.flags.pendingEnding) return;
   // La expedición que cruza: lo que sobreviva es con lo que empezará el capítulo II.
   state.expedition = { army: { ...state.army }, level: state.heroStats.level, day: state.day };

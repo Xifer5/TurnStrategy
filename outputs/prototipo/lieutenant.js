@@ -43,6 +43,7 @@ function hireLieutenant() {
 }
 // Motivo por el que el héroe activo no puede entrar en combate.
 function battleBlocked(scenario) {
+  if (isLieutenant() && scenario === 'sorcerer') return 'Al santuario tiene que entrar Mara.';
   if (isLieutenant() && STRONGHOLDS.some(castle => castle.id === scenario)) return `Los castillos los asalta Mara: los clanes no reconocen una victoria de ${LIEUTENANT.name} en su nombre.`;
   return armyGroups().length ? '' : `${leaderName()} no lleva tropas: no puede combatir.`;
 }
