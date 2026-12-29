@@ -10,7 +10,7 @@ function chapterFlags() {
   return {
     bastionReady: false, armyReady: false, villageAsked: false, villageHelped: false, trailFound: false,
     banditsDefeated: false, goldGuardDefeated: false, crystalGuardDefeated: false, orcScoutsDefeated: false,
-    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, chiefBeaten: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
+    towerOneTaken: false, lomasCleared: false, dawnCleared: false, towerTwoTaken: false, gateTaken: false, corralsTaken: false, forgeTaken: false, councilTaken: false, chapterTwoComplete: false, chiefBeaten: false, sorcererBeaten: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false, studiedElemental: false, pendingEnding: false, chapterComplete: false
   };
 }
 function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
@@ -191,6 +191,7 @@ function unitSprite(kind) {
   // Las tropas orcas tienen su propia lámina.
   const orc = ['orcRaider', 'orcArcher', 'orcBreaker', 'orcBoar'].indexOf({ clanRaiders: 'orcRaider', clanArchers: 'orcArcher', clanBoars: 'orcBoar', clanBreakers: 'orcBreaker', clanDevastators: 'orcRaider', clanStalkers: 'orcArcher', clanLinebreakers: 'orcBreaker', clanStormRiders: 'orcBoar' }[kind] || kind);
   if (orc >= 0) Object.assign(sprite.style, { backgroundImage: 'url("art/orcos.webp")', backgroundSize: '400% 100%', backgroundPosition: `${orc * 100 / 3}% 0` });
+  if (kind === 'sorcerer') Object.assign(sprite.style, { backgroundImage: 'url("art/orc/shaman-2.webp")', backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '50%' });
   // Arietes y rocs del clan tienen dibujo propio.
   const own = { clanRam: 'ariete', clanAssaultRam: 'ariete-2', clanRoc: 'roc', clanAncientRoc: 'roc-2' }[kind];
   if (own) Object.assign(sprite.style, { backgroundImage: `url("art/orc/${own}.webp")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' });

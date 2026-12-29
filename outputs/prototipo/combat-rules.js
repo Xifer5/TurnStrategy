@@ -17,6 +17,8 @@
     clanRoad2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
     clanRoad4: { cols: 13, rows: 9, obstacles: ['6,0', '6,1', '6,7', '6,8'] },
+    // Santuario: tres piedras rituales que protegen al brujo.
+    sorcerer: { cols: 15, rows: 11, obstacles: ['4,3', '4,7', '11,3', '11,7'], stones: ['7,1', '9,5', '7,9'] },
     towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };
   // Asedio: la puerta frena a los atacantes hasta romperla; mientras siga entera, los disparos valen la mitad.
@@ -34,6 +36,12 @@
     bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', base: 35, step: 15, side: 'enemy' }
   };
   const RANGE_LIMIT = 8;
+  // Canalización: cada ronda con piedras encendidas suma una carga; a la tercera descarga sobre todos.
+  const CHARGE_LIMIT = 3, SPELL_CYCLE = ['bolt', 'slow', 'bolt', 'curse'];
+  const litStones = battle => Object.keys(battle.ritual?.stones || {}).filter(k => battle.ritual.stones[k]);
+  const warded = (battle, unit) => Boolean(unit?.ritualist && litStones(battle).length);
+  const dischargeShare = level => 0.08 + 0.03 * level;
+  const boltDamage = level => 40 + 15 * level;
   const HASTE = 3, SHIELD = 0.3, EFFECT_ROUNDS = 3, DEPLOY_COLUMNS = 2;
 
   const key = (x, y) => `${x},${y}`;
@@ -121,6 +129,7 @@
     let value = edge >= 0 ? 1 + Math.min(3, edge * 0.05) : 1 - Math.min(0.7, -edge * 0.025);
     if (ranged && distance(attacker, target) > RANGE_LIMIT && !has(attacker, 'noRangePenalty')) value *= 0.5;
     if (!ranged && attacker.ranged) value *= 0.5;
+    if (ranged && attacker.side === 'player' && battle.ritual?.smoke && battle.round <= 2) value *= 0.5;
     if (ranged && attacker.side === 'player' && !breached(battle) && attacker.x < WALL_COLUMN && target.x > WALL_COLUMN) value *= 0.5;
     if (!ranged && has(attacker, 'charge')) value *= 1 + steps * 0.05;
     if (target.effects?.shield) value *= 1 - SHIELD;
@@ -178,6 +187,7 @@
   function canTarget(battle, id, unit) {
     const spell = spells[id];
     if (!unit?.count || unit.side !== spell.side) return false;
+    if (spell.side === 'enemy' && unit.ritualist) return !spell.effect && !litStones(battle).length;
     if (spell.effect) return !unit.effects?.[id];
     return id !== 'heal' || healable(unit) > 0;
   }
@@ -191,8 +201,8 @@
     return [...fresh, ...later];
   }
   function upcoming(battle, limit = 14) {
-    const list = pending(living(battle).filter(u => !u.acted)).map(unit => ({ unit, round: battle.round }));
-    const next = living(battle).map(u => ({ ...u, waited: false }));
+    const list = pending(living(battle).filter(u => !u.acted && !u.ritualist)).map(unit => ({ unit, round: battle.round }));
+    const next = living(battle).filter(u => !u.ritualist).map(u => ({ ...u, waited: false }));
     for (let round = battle.round + 1; list.length < limit && next.length; round++) {
       list.push(...pending(next).map(u => ({ unit: unitById(battle, u.id), round })));
     }
@@ -215,8 +225,73 @@
     note(battle, `La torre dispara a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
     events.push({ type: 'tower', targetId: target.id, damage, kills, count: target.count });
   }
+  // El conjuro siguiente se decide y se anuncia antes, para que el jugador pueda responder.
+  function announce(battle) {
+    const ritual = battle.ritual, spell = SPELL_CYCLE[ritual.turn % SPELL_CYCLE.length];
+    const size = unit => spell === 'slow' ? speedOf(unit) * 10000 + totalHp(unit) : totalHp(unit);
+    const target = living(battle, 'player').sort((a, b) => size(b) - size(a))[0];
+    ritual.next = target ? { spell, targetId: target.id } : null;
+  }
+  function raiseFallen(battle, events) {
+    const ritual = battle.ritual;
+    if (!ritual.raise) return;
+    const lost = u => (u.startCount - u.count) / u.startCount;
+    const fallen = battle.units.filter(u => u.side === 'enemy' && !u.ritualist && lost(u) >= 0.5).sort((a, b) => lost(b) - lost(a))[0];
+    if (!fallen) return;
+    if (!fallen.count && unitAt(battle, fallen.x, fallen.y)) {
+      const free = neighbors(battle, fallen.x, fallen.y).find(p => !battle.obstacles.includes(key(p.x, p.y)) && !unitAt(battle, p.x, p.y));
+      if (!free) return;
+      Object.assign(fallen, free);
+    }
+    const { revived } = healUnit(fallen, Math.ceil(fallen.startCount / 2) * fallen.hp);
+    ritual.raise = false;
+    note(battle, `El Tótem de Hueso responde: se levantan ${revived} de ${fallen.name}.`);
+    events.push({ type: 'spell', spell: 'heal', targetId: fallen.id, restored: revived * fallen.hp, revived, count: fallen.count });
+  }
+  function ritualRound(battle, events) {
+    const ritual = battle.ritual;
+    if (!ritual || !litStones(battle).length) return;
+    raiseFallen(battle, events);
+    ritual.charge += 1;
+    if (ritual.charge >= CHARGE_LIMIT) {
+      ritual.charge = 0;
+      note(battle, '¡Canalización! La descarga golpea a todas tus tropas.');
+      for (const unit of living(battle, 'player')) {
+        const damage = Math.max(1, Math.round(totalHp(unit) * dischargeShare(ritual.level)));
+        const kills = damageUnit(unit, damage);
+        events.push({ type: 'spell', spell: 'bolt', targetId: unit.id, damage, kills, count: unit.count });
+      }
+    } else if (ritual.next) {
+      let target = unitById(battle, ritual.next.targetId);
+      if (!target?.count) target = living(battle, 'player')[0];
+      const spell = ritual.next.spell;
+      if (target && spell === 'bolt') {
+        const damage = Math.min(boltDamage(ritual.level), totalHp(target));
+        const kills = damageUnit(target, damage);
+        note(battle, `El brujo lanza Rayo sobre ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+        events.push({ type: 'spell', spell, targetId: target.id, damage, kills, count: target.count });
+      } else if (target) {
+        target.effects = { ...target.effects, [spell]: 2 };
+        note(battle, `El brujo lanza ${spells[spell].name} sobre ${target.name}.`);
+        events.push({ type: 'spell', spell, targetId: target.id, count: target.count });
+      }
+    }
+    ritual.turn += 1;
+    announce(battle);
+  }
+  // Una tropa de Mara que termina su turno sobre una piedra la apaga.
+  function snuff(battle, unit, events) {
+    const k = key(unit.x, unit.y);
+    if (unit.side !== 'player' || !unit.count || !battle.ritual?.stones[k]) return;
+    battle.ritual.stones[k] = false;
+    battle.ritual.charge = Math.max(0, battle.ritual.charge - 1);
+    const left = litStones(battle).length;
+    note(battle, left ? `${unit.name} apaga una piedra: un cautivo queda libre. Quedan ${left}.` : '¡Las tres piedras están apagadas! El brujo ha perdido la magia y puede ser alcanzado.');
+    if (!left) battle.ritual.next = null;
+    events.push({ type: 'stone', cell: k, left });
+  }
   function startNextTurn(battle, events = []) {
-    let queue = pending(living(battle).filter(u => !u.acted));
+    let queue = pending(living(battle).filter(u => !u.acted && !u.ritualist));
     if (!queue.length) {
       battle.round += 1;
       battle.spellUsed = false;
@@ -225,26 +300,29 @@
         for (const name of Object.keys(unit.effects || {})) if (--unit.effects[name] <= 0) delete unit.effects[name];
       }
       siegeRound(battle, events);
+      ritualRound(battle, events);
       if (battle.foe?.order?.round === battle.round) note(battle, `${battle.foe.name} ordena «${battle.foe.order.name}»: su defensa sube ${battle.foe.order.defense} durante ${battle.foe.order.rounds} rondas.`);
       if (checkResult(battle)) return;
-      queue = pending(living(battle));
+      queue = pending(living(battle).filter(u => !u.ritualist));
     }
     battle.activeId = queue[0]?.id || null;
     if (queue[0]) queue[0].defending = false;
   }
   function checkResult(battle) {
-    if (!living(battle, 'enemy').length) battle.result = 'victory';
+    // En el santuario basta con que caiga el brujo.
+    const enemies = living(battle, 'enemy');
+    if (!enemies.length || (battle.ritual && !enemies.some(u => u.ritualist))) battle.result = 'victory';
     else if (!living(battle, 'player').length) battle.result = 'defeat';
     if (battle.result) battle.activeId = null;
     return battle.result;
   }
 
-  function create({ scenario, army, enemies, hero, foe = null, returnPosition }) {
+  function create({ scenario, army, enemies, hero, foe = null, ritual = null, returnPosition }) {
     const config = scenarios[scenario] || scenarios.quarryBandits;
     const rowFor = (index, total) => Math.min(config.rows - 1, Math.floor((index + 0.5) * config.rows / total));
     const build = (side, list, x) => list.map((troop, index) => ({
       id: `${side}-${index}-${troop.kind}`, order: index, side, kind: troop.kind, name: troop.name,
-      x: troop.x ?? x, y: rowFor(index, list.length),
+      x: troop.x ?? x, y: troop.y ?? rowFor(index, list.length), ...(troop.ritualist ? { ritualist: true } : {}),
       count: troop.count, startCount: troop.count, hp: troop.hp, top: troop.hp,
       attack: troop.attack, defense: troop.defense, min: troop.damage[0], max: troop.damage[1],
       speed: troop.speed, shots: troop.shots || 0, ranged: Boolean(troop.shots),
@@ -264,6 +342,15 @@
       battle.foe = { ...foe };
       for (const unit of battle.units) if (unit.side === 'enemy' && foe.fast?.includes(unit.kind)) unit.speed += foe.haste;
       for (const k in battle.gates || {}) battle.gates[k] += foe.gateHp || 0;
+    }
+    if (config.stones) {
+      battle.ritual = {
+        stones: Object.fromEntries(config.stones.map(k => [k, true])), charge: 0, turn: 0, next: null,
+        level: ritual?.level || 1, raise: Boolean(ritual?.bone), smoke: Boolean(ritual?.smoke)
+      };
+      // Con el Tótem de Voz en pie, las tropas del clan dudan.
+      if (ritual?.voice) for (const unit of battle.units) if (unit.side === 'player' && unit.morale != null) unit.morale = -1;
+      announce(battle);
     }
     checkResult(battle);
     return battle;
@@ -403,21 +490,22 @@
       note(battle, `${unit.name} se defiende.`);
     } else if (action.type === 'shoot') {
       const target = unitById(battle, action.targetId);
-      if (!target?.count || target.side === unit.side || !canShoot(battle, unit)) return null;
+      if (!target?.count || target.side === unit.side || warded(battle, target) || !canShoot(battle, unit)) return null;
       unit.shots -= 1;
       strike(battle, unit, target, { ranged: true }, rng, events);
     } else if (action.type === 'melee') {
       const target = unitById(battle, action.targetId);
       const cell = reachable(battle, unit).get(key(action.from.x, action.from.y));
-      if (!target?.count || target.side === unit.side || !cell || distance(cell, target) !== 1) return null;
+      if (!target?.count || target.side === unit.side || warded(battle, target) || !cell || distance(cell, target) !== 1) return null;
       moveTo(cell);
       strike(battle, unit, target, { steps: cell.steps }, rng, events);
-      if (target.count && !target.retaliated) {
+      if (target.count && !target.retaliated && !target.ritualist) {
         if (!has(target, 'unlimitedRetaliation')) target.retaliated = true;
         strike(battle, target, unit, { retaliation: true }, rng, events);
       }
     } else return null;
 
+    snuff(battle, unit, events);
     unit.acted = true;
     if (!checkResult(battle)) {
       // Moral alta: la tropa que atacó o avanzó puede actuar otra vez, una vez por ronda.
@@ -435,11 +523,18 @@
   // Decisión automática para la unidad activa (enemigos y combate automático).
   function aiAction(battle) {
     const unit = unitById(battle, battle.activeId);
-    const foes = enemiesOf(battle, unit);
+    const foes = enemiesOf(battle, unit).filter(foe => !warded(battle, foe));
     const average = e => (e.min + e.max) / 2;
     const standing = unit.side === 'player' ? Object.keys(battle.gates || {}).filter(k => battle.gates[k] > 0).map(k => k.split(',').map(Number)) : [];
     if (unit.kind === 'trebuchets' && canShoot(battle, unit) && standing.length && !breached(battle)) return { type: 'breach', x: standing[0][0], y: standing[0][1] };
-    if (canShoot(battle, unit)) {
+    // En el santuario, las tropas de cuerpo a cuerpo van primero a por las piedras.
+    const stones = unit.side === 'player' ? litStones(battle).map(k => k.split(',').map(Number)).map(([x, y]) => ({ x, y })) : [];
+    if (stones.length && !canShoot(battle, unit)) {
+      const cells = reachable(battle, unit);
+      const here = stones.map(stone => cells.get(key(stone.x, stone.y))).filter(cell => cell?.steps).sort((a, b) => a.steps - b.steps)[0];
+      if (here) return { type: 'move', x: here.x, y: here.y };
+    }
+    if (canShoot(battle, unit) && foes.length) {
       const target = foes.map(foe => ({ foe, score: worth(foe, average(estimate(battle, unit, foe, { ranged: true }))) }))
         .sort((a, b) => b.score - a.score)[0].foe;
       return { type: 'shoot', targetId: target.id };
@@ -460,7 +555,7 @@
     // Nadie al alcance: recorre el camino más corto hacia un enemigo, rodeando obstáculos.
     const away = new Map();
     const queue = [];
-    for (const foe of foes) { away.set(key(foe.x, foe.y), 0); queue.push(foe); }
+    for (const foe of stones.length ? stones : foes) { away.set(key(foe.x, foe.y), 0); queue.push(foe); }
     while (queue.length) {
       const current = queue.shift();
       const steps = away.get(key(current.x, current.y)) + 1;
@@ -483,7 +578,7 @@
 
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
-    meleeSpots, engaged, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
+    meleeSpots, engaged, litStones, warded, CHARGE_LIMIT, dischargeShare, boltDamage, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
     create, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
   };
   root.CombatRules = api;

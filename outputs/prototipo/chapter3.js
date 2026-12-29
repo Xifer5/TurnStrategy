@@ -1,5 +1,5 @@
-// Capítulo III, primer tramo: las Tierras Calladas, el campamento y los tres tótems.
-// El combate contra el brujo y la bifurcación llegan en los siguientes tramos.
+// Capítulo III: las Tierras Calladas, el campamento, los tres tótems y el santuario del brujo.
+// La liberación y la bifurcación llegan en el siguiente tramo.
 const SORCERER = 'Ozag'; // nombre provisional
 const CAMP = { x: 7, y: 7 };
 
@@ -25,7 +25,7 @@ function chapterThreeMap() {
     '2,2': ruins('Puesto abandonado del norte', 'Las hogueras llevan semanas apagadas. Las huellas de carros no van hacia el paso de los humanos.'),
     '3,12': ruins('Almacén vacío', 'Se llevaron el grano, las puntas y las mantas de invierno. Esto no fue una huida: alguien preparó un viaje largo.'),
     '14,12': ruins('Llamada de concentración', 'Un poste con marcas de todos los clanes. Señalan un punto de reunión muy lejos de aquí.'),
-    '21,7': { name: `Santuario de ${SORCERER}`, type: 'lair', description: 'Los cautivos están dentro. El asalto al santuario llega en el siguiente tramo.', art: 'art/orc/shaman-2.webp' },
+    '21,7': { name: `Santuario de ${SORCERER}`, type: 'lair', guard: 'sorcerer', description: 'Los cautivos están dentro, atados a tres piedras. El brujo no caerá mientras sigan encendidas.', art: 'art/orc/shaman-2.webp' },
     '15,7': site('Guardia del desfiladero', 'orcCamp', 'Obedecen al brujo y no preguntan.', 'pass3'),
     '10,5': site('Vigías de la ceniza', 'orcCamp', 'Vigilan la subida al tótem del norte.', 'watch3'),
     '4,7': site('Mina de los ancestros', 'gold', 'Nadie la trabaja desde hace tiempo.'),
@@ -57,8 +57,17 @@ const companionSpeed = kind => companion() === 'corrals' && ['clanRaiders', 'cla
 const ritualLevel = () => state.chapter === 3 ? Math.min(3, 1 + Math.floor((state.day - state.clan.ch3Day) / 7)) : 0;
 
 // --- Combates ---
-Object.assign(encounterFlags, { totemBone: 'totemBone', totemSmoke: 'totemSmoke', totemVoice: 'totemVoice', watch3: 'watch3', pass3: 'pass3' });
+// Lo que cada tótem en pie y el avance del ritual le dan al brujo.
+const ritualFor = scenario => scenario !== 'sorcerer' ? null
+  : { level: ritualLevel() || 1, bone: !state.flags.totemBone, smoke: !state.flags.totemSmoke, voice: !state.flags.totemVoice };
+Object.assign(encounterFlags, { totemBone: 'totemBone', totemSmoke: 'totemSmoke', totemVoice: 'totemVoice', watch3: 'watch3', pass3: 'pass3', sorcerer: 'sorcererBeaten' });
 Object.assign(enemyGarrisons, {
+  sorcerer: (() => {
+    const guard = factionEncounter('orc', [['bonebreakers', 14], ['warArchers', 18], ['raiders', 29], ['boarRiders', 6]]);
+    guard.troops.forEach((troop, i) => Object.assign(troop, { x: 12, y: [2, 4, 6, 8][i] }));
+    guard.troops.push({ kind: 'sorcerer', name: SORCERER, count: 1, hp: 160, attack: 2, defense: 6, damage: [1, 2], speed: 1, ritualist: true, x: 14, y: 5 });
+    return guard;
+  })(),
   totemBone: factionEncounter('orc', [['bonebreakers', 21], ['warArchers', 23], ['raiders', 36]]),
   totemSmoke: factionEncounter('orc', [['warArchers', 37], ['raiders', 31], ['boarRiders', 7]]),
   totemVoice: factionEncounter('orc', [['boarRiders', 12], ['bonebreakers', 12], ['raiders', 25]]),
@@ -70,9 +79,14 @@ Object.assign(rewards, {
   totemSmoke: { gold: 500, text: 'El Tótem de Humo se apaga. Tus tiradores verán con claridad en el santuario.' },
   totemVoice: { gold: 500, text: 'El Tótem de Voz cae. Los clanes que te siguen no dudarán ante el brujo.' },
   watch3: { gold: 250, text: 'Los vigías se dispersan. Ganas 250 de oro.' },
+  sorcerer: { gold: 800, text: `${SORCERER} cae de rodillas. Está vencido, no muerto: las ataduras de los cautivos se apagan. La liberación llega en el siguiente tramo.` },
   pass3: { gold: 350, text: 'El desfiladero queda abierto. Ganas 350 de oro.' }
 });
 Object.assign(SCENES, {
+  sorcerer: { title: `El santuario de ${SORCERER}`, lines: [
+    [SORCERER, 'No os acerquéis a las piedras. No sabéis lo que interrumpís.'],
+    ['Mara', 'Sé a quién tenéis atado a ellas.']
+  ] },
   quietArrival: { title: 'Las Tierras Calladas', lines: [
     ['Gorak', 'Aquí antes había humo en cada colina. No me gusta este silencio.'],
     ['Mara', `Los cautivos están al final de este camino. ${SORCERER} también.`]
@@ -103,7 +117,7 @@ function startChapterThree() {
   });
   if (state.bench) Object.assign(state.bench, { hero: { ...entry }, lastSafePosition: { ...entry }, destination: null, move: MAX_MOVE });
   Object.assign(state.clan, { ch3Day: state.day, companion: null, chief: null });
-  Object.assign(state.flags, { pendingEnding: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false });
+  Object.assign(state.flags, { pendingEnding: false, sorcererBeaten: false, totemBone: false, totemSmoke: false, totemVoice: false, watch3: false, pass3: false });
   state.move = maxMove();
   state.heroMagic = maxMagic();
   revealAround(entry.x, entry.y);
@@ -122,7 +136,7 @@ function startChapterThreeDirect() {
   for (const castle of STRONGHOLDS) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
   crownMara();
   // Las escenas del capítulo II quedan vistas: no deben asomar en el III.
-  for (const id of Object.keys(SCENES)) if (!id.startsWith('totem') && id !== 'quietArrival') state.flags[`scene_${id}`] = true;
+  for (const id of Object.keys(SCENES)) if (!id.startsWith('totem') && !['quietArrival', 'sorcerer'].includes(id)) state.flags[`scene_${id}`] = true;
   sceneQueue.length = 0;
   document.querySelector('#scene-dialog').close();
   Object.assign(state.army, { spearmen: 18, archers: 14, swordsmen: 6, clanRaiders: 34, clanArchers: 22, clanBoars: 8, clanBreakers: 10 });
@@ -184,7 +198,7 @@ function chapterThreeGoals() {
     { done: seen(key(CAMP.x, CAMP.y)), text: 'Llega al campamento', next: 'Sigue el camino hasta el campamento de los clanes.', target: key(CAMP.x, CAMP.y) },
     { done: down === 3, text: `Opcional: derriba los tótems (${down}/3)`, next: 'Cada tótem caído quita una ventaja al brujo.', target: '7,11' },
     { done: proofs === 3, text: `Opcional: examina los puestos abandonados (${proofs}/3)`, next: 'Busca qué pasó en estas tierras.', target: '2,2' },
-    { done: seen('21,7'), text: `Alcanza el santuario de ${SORCERER}`, next: 'Cruza el desfiladero hacia el este.', target: '21,7' }
+    { done: flags.sorcererBeaten, text: `Vence a ${SORCERER} en su santuario`, next: 'Cruza el desfiladero hacia el este y apaga las tres piedras.', target: '21,7' }
   ];
 }
 function renderChapterThreeObjectives() {
@@ -202,7 +216,7 @@ function renderChapterThreeObjectives() {
     row.append(check, text);
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Primer tramo completado. El asalto al santuario llega en la siguiente entrega.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'El brujo está vencido. La liberación y la decisión de Mara llegan en la siguiente entrega.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending || !state.revealed.has(pending.target);
   locate.textContent = 'Mostrar destino en el mapa';

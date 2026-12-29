@@ -57,6 +57,7 @@ function startBattle(scenario, returnPosition = state.lastSafePosition) {
       offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
     }),
     foe: foeFor(scenario),
+    ritual: ritualFor(scenario),
     returnPosition: returnPosition || homeBase()
   });
   showScreen('battle');
@@ -71,7 +72,7 @@ function forecast(scenario) {
   const hero = isLieutenant() ? lieutenantCombat() : withCompanion({ attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense'), magic: 0, power: 1, schools: {},
     offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer') });
   const foe = foeFor(scenario);
-  const key = JSON.stringify([scenario, foe?.name, army.map(u => [u.kind, u.count, u.morale, u.speed]), garrison.troops.map(t => t.count), hero]);
+  const key = JSON.stringify([scenario, foe?.name, ritualFor(scenario), army.map(u => [u.kind, u.count, u.morale, u.speed]), garrison.troops.map(t => t.count), hero]);
   if (forecastCache.key === key) return forecastCache.value;
   const size = troops => troops.reduce((sum, unit) => sum + unit.count, 0);
   let seed = 7;
@@ -79,7 +80,7 @@ function forecast(scenario) {
   let wins = 0, lost = 0;
   const games = 16;
   for (let i = 0; i < games && army.length; i++) {
-    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, returnPosition: { x: 0, y: 0 } });
+    const battle = CombatRules.create({ scenario, army, enemies: garrison.troops, hero, foe, ritual: ritualFor(scenario), returnPosition: { x: 0, y: 0 } });
     CombatRules.begin(battle);
     for (let turn = 0; turn < 900 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle), rng);
     if (battle.result !== 'victory') continue;

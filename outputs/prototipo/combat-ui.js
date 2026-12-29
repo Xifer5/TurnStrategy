@@ -94,6 +94,7 @@ function buildBoard() {
     count.className = 'bf-count';
     count.textContent = unit.count;
     element.append(unitSprite(unit.kind), count);
+    if (unit.ritualist) element.classList.add('ritualist');
     place(element, unit.x, unit.y);
     battleUi.units.set(unit.id, element);
     board.append(element);
@@ -123,7 +124,7 @@ function intent(x, y, aim) {
     const cell = Rules.reachable(battle, active).get(Rules.key(x, y));
     return cell?.steps ? { action: { type: 'move', x, y }, cell } : null;
   }
-  if (target.side === active.side) return null;
+  if (target.side === active.side || Rules.warded(battle, target)) return null;
   if (Rules.canShoot(battle, active)) {
     const far = Rules.distance(active, target) > Rules.RANGE_LIMIT && !active.abilities.includes('noRangePenalty');
     return { action: { type: 'shoot', targetId: target.id }, target, far, preview: Rules.estimate(battle, active, target, { ranged: true }) };
@@ -276,9 +277,10 @@ function hoverCell(x, y, event) {
   const plan = playerTurn() ? intent(x, y, event && { x: event.clientX, y: event.clientY }) : null;
   let status = defaultStatus();
   battleUi.hover = occupant?.id || null;
+  if (battle.ritual?.stones[Rules.key(x, y)] && !occupant) status = 'Piedra ritual: termina un turno encima para apagarla y liberar a un cautivo.';
   if (occupant) {
     showUnitCard(occupant);
-    status = occupant.side === 'enemy' ? showThreat(occupant) : `Ver ${occupant.name}.`;
+    status = Rules.warded(battle, occupant) ? `${occupant.name} está protegido mientras quede una piedra encendida.` : occupant.side === 'enemy' ? showThreat(occupant) : `Ver ${occupant.name}.`;
     cell.style.cursor = glyph('?', '#ffe098');
   }
   if (inSetup()) {
@@ -392,13 +394,14 @@ function updateScreen() {
     cell.className = 'bf-hex';
     cell.classList.toggle('obstacle', wall);
     paintGate(cell, k);
+    paintStone(cell, k);
     cell.classList.toggle('reachable', Boolean(reach.get(k)?.steps));
     cell.classList.toggle('deploy', setup && Rules.canDeploy(battle, x, y));
     cell.classList.toggle('picked', setup && Boolean(unit) && unit.id === battleUi.picked);
     cell.classList.toggle('target', Boolean(plan && plan.action.type !== 'spell' && unit));
     cell.classList.toggle('spell-target', plan?.action.type === 'spell');
     cell.classList.toggle('active', Boolean(active && unit?.id === active.id));
-    const label = unit ? `${unit.side === 'enemy' ? 'Enemigo' : 'Aliado'}: ${unit.name}, ${unit.count}` : wall ? 'Obstáculo' : battle.gates?.[k] > 0 ? 'Puerta cerrada' : 'Casilla libre';
+    const label = unit ? `${unit.side === 'enemy' ? 'Enemigo' : 'Aliado'}: ${unit.name}, ${unit.count}` : battle.ritual?.stones[k] ? 'Piedra ritual encendida' : wall ? 'Obstáculo' : battle.gates?.[k] > 0 ? 'Puerta cerrada' : 'Casilla libre';
     cell.setAttribute('aria-label', `${label}${plan ? `. ${describe(plan)}` : ''}, columna ${x + 1}, fila ${y + 1}`);
     cell.tabIndex = (active ? unit?.id === active.id : k === '0,0') ? 0 : -1;
   }
@@ -415,6 +418,9 @@ function updateScreen() {
 
   $('#bf-setup').hidden = !setup;
   renderHero();
+  renderRitual();
+  // La fase previa queda encima del aviso del brujo, sin taparlo.
+  if (setup) $('#bf-setup').style.bottom = battle.ritual ? `${$('#bf-ritual').offsetHeight + 16}px` : '';
   setStatus(defaultStatus());
   $('#battle-wait').disabled = !mine || active.waited;
   $('#battle-defend').disabled = !mine;
@@ -426,6 +432,27 @@ function updateScreen() {
   renderLog();
   renderTurnOrder();
   renderResult();
+}
+function paintStone(cell, k) {
+  const lit = battleUi.battle.ritual?.stones[k];
+  cell.classList.toggle('stone', lit === true);
+  cell.classList.toggle('stone-off', lit === false);
+}
+function renderRitual() {
+  const battle = battleUi.battle, ritual = battle.ritual, panel = $('#bf-ritual');
+  panel.hidden = !ritual;
+  if (!ritual) return;
+  const lit = Rules.litStones(battle).length, make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  if (!lit) { panel.replaceChildren(make('strong', 'El brujo ha perdido la magia'), make('span', 'Alcánzalo para terminar el combate.')); return; }
+  const left = Rules.CHARGE_LIMIT - ritual.charge;
+  const target = ritual.next && Rules.unitById(battle, ritual.next.targetId);
+  const coming = left === 1 ? `descarga sobre todas tus tropas (${Math.round(Rules.dischargeShare(ritual.level) * 100)}% de su vida)`
+    : target ? `${Rules.spells[ritual.next.spell].name} sobre ${target.name}${ritual.next.spell === 'bolt' ? ` (${Rules.boltDamage(ritual.level)} de daño)` : ''}` : '—';
+  panel.replaceChildren(
+    make('strong', `Canalización ${'●'.repeat(ritual.charge)}${'○'.repeat(Rules.CHARGE_LIMIT - ritual.charge)}`),
+    make('span', `Próxima ronda: ${coming}.`),
+    make('span', `Piedras encendidas: ${lit}. Termina un turno sobre una para apagarla.`));
+  panel.classList.toggle('danger', left === 1);
 }
 function paintGate(cell, k) {
   const hp = battleUi.battle.gates?.[k];
@@ -584,6 +611,15 @@ async function play(events, battle) {
       }
       continue;
     }
+    if (event.type === 'stone') {
+      const cell = battleUi.cells.get(event.cell);
+      paintStone(cell, event.cell);
+      floatText(cell, event.left ? '✦ piedra apagada' : '✦ ¡sin magia!', 'heal');
+      if (typeof sfx === 'function') sfx('wall');
+      renderRitual();
+      await pause(500);
+      continue;
+    }
     if (event.type === 'gate') {
       const cell = battleUi.cells.get(event.cell);
       paintGate(cell, event.cell);
@@ -695,7 +731,13 @@ function renderBattle() {
     clanRoad1: ['ENCUENTRO · PASO DEL SUR', 'Cobradores del paso'],
     clanRoad2: ['ENCUENTRO · CAZADORES', 'Cazadores sin clan'],
     clanRoad3: ['ENCUENTRO · SUBIDA A LA FORJA', 'Centinelas de la Forja'],
-    clanRoad4: ['ENCUENTRO · PUENTE', 'Guardia del puente']
+    clanRoad4: ['ENCUENTRO · PUENTE', 'Guardia del puente'],
+    totemBone: ['ENCUENTRO · OSARIO', 'Tótem de Hueso'],
+    totemSmoke: ['ENCUENTRO · HUMO', 'Tótem de Humo'],
+    totemVoice: ['ENCUENTRO · VOCES', 'Tótem de Voz'],
+    watch3: ['ENCUENTRO · CENIZA', 'Vigías de la ceniza'],
+    pass3: ['ENCUENTRO · DESFILADERO', 'Guardia del desfiladero'],
+    sorcerer: ['COMBATE FINAL · SANTUARIO', 'El santuario de Ozag']
   };
   $('#screen-title').textContent = (titles[battle.scenario] || titles.quarryBandits)[1];
   updateScreen();

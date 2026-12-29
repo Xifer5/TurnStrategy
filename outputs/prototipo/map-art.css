@@ -243,6 +243,16 @@
   .with-portrait .portrait { width: 52px; height: 52px; }
   .chronicle-portrait { width: 80px; height: 80px; }
 }
+/* Santuario: piedras rituales y aviso de Canalización. */
+.bf-hex.stone { background: #7b3fa8; box-shadow: inset 0 0 0 3px #e9c2ff; animation: stone-glow 1.6s ease-in-out infinite alternate; }
+.bf-hex.stone-off { background: #3c4440; }
+.bf-hex.stone::after { content: '◆'; color: #fbeaff; font-size: 18px; }
+@keyframes stone-glow { to { filter: brightness(1.5); } }
+@media (prefers-reduced-motion: reduce) { .bf-hex.stone { animation: none; } }
+#bf-ritual { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; grid-column: 1 / -1; padding: 6px 10px; border: 2px solid #9a6cc4; border-radius: 8px; background: #2b1f38; color: #f4e8ff; font-size: 13px; }
+#bf-ritual[hidden] { display: none; }
+#bf-ritual.danger { border-color: #ff8a70; background: #47201c; }
+
 /* Campamento de los clanes. */
 #camp-dialog { width: min(680px, 94vw); max-height: 88dvh; margin: auto; padding: 16px; border: 2px solid #8a7444; border-radius: 12px; background: #1d2721; color: var(--on-surface); color-scheme: dark; }
 #camp-dialog::backdrop { background: #060a08aa; }

@@ -253,4 +253,17 @@ test('el capítulo III recluta en el campamento, lleva un jefe y derriba tótems
   assert(run("state.chapter === 3 && state.flags.totemBone && locations['7,7'].type === 'camp' && state.clan.companion === 'forge'"));
 });
 
+test('el brujo está protegido hasta apagar las tres piedras y los tótems cambian el combate', ({ run }) => {
+  run("startChapterThreeDirect(); startBattle('sorcerer'); CombatRules.begin(state.battle);");
+  assert(run("state.battle.ritual.raise && state.battle.ritual.smoke && CombatRules.litStones(state.battle).length === 3"));
+  assert(run("CombatRules.warded(state.battle, state.battle.units.find(u => u.ritualist))"));
+  // La descarga llega a la cuarta ronda si no se apaga nada.
+  run("for (let i = 0; i < 200 && state.battle.round < 4; i++) CombatRules.act(state.battle, { type: 'defend' }, () => 0.99);");
+  assert(run("state.battle.log.some(line => line.includes('Canalización')) && state.battle.ritual.charge === 0"));
+  run("state.battle.ritual.stones = { '7,1': false, '9,5': false, '7,9': false }; const b = state.battle.units.find(u => u.ritualist); b.count = 0; CombatRules.act(state.battle, { type: 'defend' }, () => 0.99);");
+  assert(run("state.battle.result === 'victory'"));
+  run("endBattle('victory')");
+  assert(run("state.flags.sorcererBeaten"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);
