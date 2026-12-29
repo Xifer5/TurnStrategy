@@ -624,7 +624,7 @@ function openCastle() {
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');
-  playScene('arrival');
+  if (state.chapter === 1) playScene('arrival');
   const learned = learnFromGuild();
   if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }

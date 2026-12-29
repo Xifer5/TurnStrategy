@@ -241,10 +241,11 @@ test('los jefes mandan sus castillos y la Jefa sale a cazar hasta que la vencen'
 
 test('el capítulo III recluta en el campamento, lleva un jefe y derriba tótems', ({ run }) => {
   run("startChapterThreeDirect();");
-  assert(run("state.chapter === 3 && state.clan.title && castleIncome() > 0 && ritualLevel() === 1 && !recruitAtCamp('clanRaiders', 1)"));
-  const before = run("state.army.clanRaiders"), stock = run("campStock('clanRaiders')");
-  assert(run("state.hero = { x: 7, y: 7 }; recruitAtCamp('clanRaiders', 5) === 5"));
-  assert(run("state.army.clanRaiders") === before + 5 && run("campStock('clanRaiders')") === stock - 5);
+  assert(run("state.chapter === 3 && state.clan.title && castleIncome() > 0 && ritualLevel() === 1"));
+  run("showStronghold(STRONGHOLDS[0]);");
+  assert(run("cityData().name === STRONGHOLDS[0].name && !cityData().present()"));
+  run("state.hero = { x: 7, y: 7 };");
+  assert(run("cityData().present()"));
   run("state.clan.companion = 'forge'; startBattle('totemBone');");
   assert(run("state.battle.hero.defense === effectiveHeroStat('defense') + 2 && !state.battle.foe"));
   run("endBattle('victory'); state.day += 7;");
@@ -328,8 +329,11 @@ test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) 
   run("chooseFamily('arcane'); chooseStaff('druid');");
   assert(run("state.spells.includes('drain') && !state.spells.includes('quake') && state.equipment.rightWeapon === 'druid_staff' && readyToLeave()"));
   assert(run("!chooseFamily('elemental') && !chooseStaff('mage')"));
-  run("state.army.spearmen = 0; state.resources.gold = 1000; levyRecruit('spearmen', 5);");
-  assert(run("state.army.spearmen === 5 && state.resources.gold === 750"));
+  run("state.resources.gold = 1000; openCastle();");
+  assert(run("cityData().name === 'Bastión de Cantoalba' && !cityData().present() && state.recruitStock.spearmen > 0"));
+  run("showScreen('map'); state.hero = { x: 2, y: 5 }; openHome(); sceneQueue.length = 0;");
+  assert(run("cityData().present() && daysLeft() === 2"));
+  run("showScreen('map');");
   run("leaveCitadel(); saveGame(true); state.study = null; loadGame();");
   assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 0"));
 });

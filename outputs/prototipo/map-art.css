@@ -261,11 +261,9 @@
 .camp-companion { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px; border: 2px solid #54684f; border-radius: 8px; background: #26332a; text-align: center; font-size: 12px; }
 .camp-companion .portrait { width: 72px; height: 72px; }
 .camp-companion[aria-pressed="true"] { border-color: #ffe098; background: #3a4a30; }
-.camp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 3em auto auto; gap: 8px; align-items: center; padding: 4px 0; }
-.camp-row > :first-child { width: 40px; height: 40px; }
-.camp-row button { min-width: 48px; min-height: 36px; }
-.camp-row button:disabled { opacity: .35; }
-@media (max-width: 600px) { #camp-companions { grid-template-columns: 1fr; } .camp-companion .portrait { width: 48px; height: 48px; } .camp-row button { min-height: 44px; } }
+#camp-castles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#camp-castles img { width: 100%; height: 72px; object-fit: contain; }
+@media (max-width: 600px) { #camp-companions { grid-template-columns: 1fr; } #camp-castles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .camp-companion .portrait { width: 48px; height: 48px; } }
 
 /* La bifurcación. */
 #choice-dialog { width: min(640px, 94vw); max-height: 90dvh; }

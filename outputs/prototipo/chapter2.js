@@ -205,30 +205,11 @@ function strongholdHere() {
 }
 const atStronghold = () => Boolean(strongholdHere());
 const armyGroups = () => armyUnits().filter(unit => (state.army[unit.id] || 0) > 0);
-// Lista de castillos del panel: en el capítulo II, los que ya son tuyos.
+// Lista de castillos del panel: los que son tuyos.
 const cantoalbaSlot = document.querySelector('[data-castle]');
 function renderCastleRoster() {
   const list = document.querySelector('#owned-castles');
-  if (state.chapter === 1) { list.replaceChildren(cantoalbaSlot); return; }
-  if (state.chapter === 4) {
-    const court = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
-    court.type = 'button'; court.className = 'roster-slot';
-    art.className = 'roster-portrait castle-portrait'; name.className = 'roster-name'; name.textContent = 'Cámara';
-    court.append(art, name);
-    court.onclick = () => focusMissionTarget('7,5');
-    list.replaceChildren(court);
-    return;
-  }
-  if (state.chapter === 3) {
-    const camp = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
-    camp.type = 'button'; camp.className = 'roster-slot';
-    art.className = 'roster-portrait castle-portrait'; name.className = 'roster-name'; name.textContent = 'Campo';
-    Object.assign(art.style, { backgroundImage: 'url("art/orc/raiders-2.webp")', backgroundSize: 'cover' });
-    camp.append(art, name);
-    camp.onclick = () => heroAtCamp() ? openCamp() : focusMissionTarget('7,7');
-    list.replaceChildren(camp);
-    return;
-  }
+  if (state.chapter === 1 || state.chapter === 4) { list.replaceChildren(cantoalbaSlot); return; }
   list.replaceChildren(...takenStrongholds().map(castle => {
     const button = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
     button.type = 'button';

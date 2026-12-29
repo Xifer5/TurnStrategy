@@ -276,41 +276,12 @@ function openStudyChoice() {
 function cantoalbaLevy() {
   return Object.fromEntries(recruitData.filter(unit => state.buildings.has(unit.building)).map(unit => [unit.id, weeklyGrowth(unit) * 2]));
 }
-function levyRecruit(kind, count) {
-  const four = chapterFour(), unit = recruitData.find(entry => entry.id === kind);
-  const amount = Math.min(count, four.stock[kind] || 0, affordableCount(unit.cost));
-  if (amount < 1 || !hasRoom(state.army, kind)) return 0;
-  for (const [resource, value] of Object.entries(unit.cost)) state.resources[resource] -= value * amount;
-  four.stock[kind] -= amount;
-  state.army[kind] = (state.army[kind] || 0) + amount;
-  saveGame(true); renderMap();
-  return amount;
-}
-function renderHome() {
-  const four = chapterFour();
-  four.stock ||= cantoalbaLevy();
-  const lines = el('div');
-  lines.append(...dialogueLines(SCENES.c4Home.lines));
-  const rows = recruitData.filter(unit => unit.id in four.stock).map(unit => {
-    const row = el('div', 'levy-row'), stock = four.stock[unit.id];
-    const max = Math.min(stock, affordableCount(unit.cost));
-    const button = (text, count) => {
-      const node = choiceButton(text, '', () => { levyRecruit(unit.id, count); renderHome(); });
-      node.disabled = max < 1 || !hasRoom(state.army, unit.id);
-      node.setAttribute('aria-label', `${text} ${unit.name.toLowerCase()}`);
-      return node;
-    };
-    row.append(el('span', '', `${unit.name} · llevas ${state.army[unit.id] || 0} · quedan ${stock} · ${costText(unit.cost)}`), button('+5', 5), button('Todos', stock));
-    return row;
-  });
-  dialogOf('Cantoalba', lines, el('p', 'choice-label', `QUIÉN SALE CONTIGO · ORO ${state.resources.gold}`), ...rows, choiceButton('Salir', 'choice-again', closeChamber));
-}
 function openHome() {
   if (!state.flags.curseKnown) return notify('Antes hay que saber qué le pasa al rey.');
   if (!spendVisit('home')) return notify('No quedan jornadas antes de que la estasis flaquee.');
-  state.flags.scene_c4Home = true;
   saveGame(true); renderMap();
-  renderHome();
+  openCastle();
+  playScene('c4Home');
 }
 
 // --- La partida ---
@@ -372,7 +343,8 @@ function startChapterFour() {
   // Las tropas del clan se quedan en su tierra.
   for (const unit of clanUnits) state.army[unit.id] = 0;
   state.resources.gold = Math.min(GOLD_CARRIED, state.resources.gold);
-  state.clan.four = { clues: [], visits: [], told: {}, stock: cantoalbaLevy() };
+  state.clan.four = { clues: [], visits: [], told: {} };
+  state.recruitStock = cantoalbaLevy();
   state.study = null;
   for (const id of ['c4Arrive', 'c4Curse', 'c4Relics', 'c4Ring', 'c4Archive', 'c4Home']) state.flags[`scene_${id}`] = false;
   Object.assign(state.flags, { pendingEnding: false, curseKnown: false, ringGiven: false, chapterFourDone: false });

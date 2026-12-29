@@ -75,7 +75,8 @@ function clanCity(id) {
     units: clanRecruits, allUnits: armyUnits(), evolutions: clanEvolutions,
     hall: 'orcHall', fort: 'orcFort', training: 'orcDrill',
     builtToday: state.lastBuildDay[id] === state.day,
-    present: () => strongholdHere()?.id === id,
+    // En el III los cuatro castillos entregan sus tropas en el campamento.
+    present: () => strongholdHere()?.id === id || heroAtCamp(),
     income: () => Math.max(0, ...effects().map(effect => effect.income || 0)),
     growth: unit => {
       const extra = effects().reduce((sum, effect) => sum + (effect.weeklyGrowth?.[unit.id] || 0), 0);
@@ -106,8 +107,8 @@ function showStronghold(castle) {
   castleUi.split = false;
   showScreen('castle');
   notify('');
-  const learned = isLieutenant() || strongholdHere() !== castle ? [] : learnFromGuild();
+  const learned = isLieutenant() || !cityData().present() ? [] : learnFromGuild();
   if (learned.length) notify(`Mara aprende del chamán: ${learned.join(', ')}.`);
-  if (strongholdHere() !== castle) setCastleStatus('Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe aquí.');
+  if (!cityData().present()) setCastleStatus(`Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
   saveGame(true);
 }

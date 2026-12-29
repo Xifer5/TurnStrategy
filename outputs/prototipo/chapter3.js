@@ -148,23 +148,6 @@ function startChapterThreeDirect() {
 
 // --- Campamento: los reclutas de los cuatro castillos, en un solo sitio. ---
 const heroAtCamp = () => state.chapter === 3 && state.hero.x === CAMP.x && state.hero.y === CAMP.y;
-const campStock = kind => Object.values(state.clan.cities).reduce((sum, city) => sum + (city.stock[kind] || 0), 0);
-function recruitAtCamp(kind, amount) {
-  const unit = clanRecruits.find(entry => entry.id === kind);
-  if (!heroAtCamp() || !unit) return 0;
-  if (!hasRoom(state.army, kind)) { notify(`No caben más de ${ARMY_SLOTS} grupos.`); return 0; }
-  const count = Math.min(amount, campStock(kind), affordableCount(unit.cost));
-  if (count < 1) return 0;
-  for (const [resource, value] of Object.entries(scaledCost(unit.cost, count))) state.resources[resource] -= value;
-  let left = count;
-  for (const city of Object.values(state.clan.cities)) {
-    const take = Math.min(left, city.stock[kind] || 0);
-    if (take) { city.stock[kind] -= take; left -= take; }
-  }
-  state.army[kind] = (state.army[kind] || 0) + count;
-  renderResources(); saveGame(true);
-  return count;
-}
 function renderCamp() {
   const make = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text ?? '' });
   const button = (text, disabled, onclick) => Object.assign(make('button', '', text), { type: 'button', disabled, onclick });
@@ -175,13 +158,13 @@ function renderCamp() {
     card.append(portraitImg(boss.name), make('strong', '', boss.name), make('span', '', boss.perk));
     return card;
   }));
-  document.querySelector('#camp-recruits').replaceChildren(...clanRecruits.map(unit => {
-    const stock = campStock(unit.id), most = Math.min(stock, affordableCount(unit.cost));
-    const row = make('div', 'camp-row');
-    row.append(unitSprite(unit.id), make('span', 'camp-unit', `${unit.name} · ${costText(unit.cost)}`), make('b', '', String(stock)),
-      button('+1', most < 1, () => { recruitAtCamp(unit.id, 1); renderCamp(); renderMap(); }),
-      button(most > 1 ? `+${most}` : 'Todos', most < 2, () => { recruitAtCamp(unit.id, most); renderCamp(); renderMap(); }));
-    return row;
+  document.querySelector('#camp-castles').replaceChildren(...takenStrongholds().map(castle => {
+    const card = button('', false, () => { document.querySelector('#camp-dialog').close(); showStronghold(castle); });
+    card.className = 'camp-companion';
+    const art = make('img');
+    Object.assign(art, { src: castle.art, alt: '' });
+    card.append(art, make('strong', '', castle.name));
+    return card;
   }));
 }
 function openCamp() {

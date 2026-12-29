@@ -2,6 +2,7 @@
 // Se carga después de game.js y usa sus datos y reglas.
 const castleUi = { selected: null, split: false, window: null, city: null };
 const ARMY_SLOTS = 8;
+const clanChapter = () => state.chapter === 2 || state.chapter === 3;
 const q = selector => document.querySelector(selector);
 
 function make(tag, className, html) {
@@ -10,9 +11,9 @@ function make(tag, className, html) {
   if (html != null) element.innerHTML = html;
   return element;
 }
-// La pantalla sirve a cualquier ciudad: Cantoalba en el capítulo I, las de los clanes en el II.
+// La pantalla sirve a cualquier ciudad: Cantoalba (capítulos I y IV) y las de los clanes (II y III).
 function cityData() {
-  if (state.chapter === 2) return clanCity(strongholdHere()?.id || castleUi.city);
+  if (clanChapter()) return clanCity(strongholdHere()?.id || castleUi.city);
   return {
     id: 'cantoalba', name: 'Bastión de Cantoalba', catalog: buildingData, built: state.buildings,
     stock: state.recruitStock, garrison: state.garrisons.cantoalba, units: recruitData,
@@ -91,7 +92,7 @@ function recruit(kind) {
   const stock = city.stock[kind] || 0;
   const max = Math.min(stock, affordableCount(unit.cost));
   // En los castillos de los clanes solo se recluta con un héroe delante.
-  const away = state.chapter === 2 && !city.present();
+  const away = clanChapter() && !city.present();
   const reason = !built ? `Construye ${dwelling.name} para reclutar ${unit.name.toLowerCase()}.`
     : away ? farWarning()
     : stock < 1 ? 'No quedan reclutas. La reserva se repone al empezar la semana.'

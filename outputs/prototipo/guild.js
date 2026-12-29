@@ -63,16 +63,18 @@ const GUILD_LEVELS = [
   { building: 'mageGuild2', spells: ['bolt', 'curse', 'march'], needsSkill: 'scholar' }
 ];
 const spellInfo = id => CombatRules.spells[id] || adventureSpells[id];
+// Elegida una familia de estudios, el gremio ya no enseña la otra.
+const outsideStudies = id => Boolean(state.study?.family && spellInfo(id).family && spellInfo(id).family !== state.study.family);
 // Mara aprende al estar en Cantoalba: basta con visitar el gremio.
 function learnFromGuild() {
-  const here = state.chapter === 2 ? strongholdHere()?.id : heroAtCastle() && 'cantoalba';
+  const here = state.chapter === 2 ? strongholdHere()?.id : state.chapter === 3 ? heroAtCamp() && castleUi.city : heroAtCastle() && 'cantoalba';
   if (!here) return [];
   const built = here === 'cantoalba' ? state.buildings : clanCity(here).built;
   const learned = [];
   for (const level of GUILD_LEVELS) {
     if (!built.has(level.building) || (level.needsSkill && !skillRank(level.needsSkill))) continue;
     for (const id of level.spells) {
-      if (state.spells.includes(id)) continue;
+      if (state.spells.includes(id) || outsideStudies(id)) continue;
       state.spells.push(id);
       const school = spellInfo(id).school;
       state.magicSchools[school] = Math.max(1, state.magicSchools[school]);
@@ -87,6 +89,7 @@ function openGuild() {
   body.replaceChildren(...GUILD_LEVELS.flatMap((level, index) => level.spells.map(id => {
     const spell = spellInfo(id), item = document.createElement('li');
     const status = state.spells.includes(id) ? '✓ Aprendido'
+      : outsideStudies(id) ? 'No es de tus estudios'
       : !cityData().built.has(level.building) ? 'Mejora el gremio'
         : level.needsSkill && !skillRank(level.needsSkill) ? 'Requiere Erudición' : `Mara debe estar en ${cityData().name}`;
     item.textContent = `${spell.symbol} ${spell.name} · nivel ${index + 1} · ${spell.cost} de magia — ${status}`;

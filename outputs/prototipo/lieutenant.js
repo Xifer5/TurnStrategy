@@ -55,7 +55,7 @@ function battleBlocked(scenario) {
 // --- Castillos lejanos ---
 // Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
 const remoteOrders = () => Boolean(state.clan?.title);
-const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} delante, aquí nadie mueve una piedra.`;
+const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} ${state.chapter === 3 ? 'en el campamento, nadie entrega reclutas' : 'delante, aquí nadie mueve una piedra'}.`;
 function visitCastle(castle) {
   if (strongholdHere() === castle) openStronghold();
   else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
