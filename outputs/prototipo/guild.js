@@ -9,7 +9,7 @@ const SKILLS = {
   armorer: { name: 'Armero', icon: '🛡', text: '6% menos de daño recibido.' },
   scholar: { name: 'Erudición', icon: '📚', text: '+3 de magia. Permite aprender los hechizos de nivel 2.' },
   elemental: { name: 'Magia elemental', icon: '🔥', text: 'Chispa y Rayo más fuertes.', school: 'elemental' },
-  vital: { name: 'Magia vital', icon: '✚', text: 'Remiendo más fuerte.', school: 'vital' }
+  vital: { name: 'Magia arcana', icon: '✚', text: 'Remiendo más fuerte.', school: 'vital' }
 };
 const RANK_NAMES = ['Básica', 'Avanzada', 'Experta'];
 // Cada nivel sube un atributo por turno, como en una clase dedicada a la magia.

@@ -72,7 +72,8 @@ function maraSheet() {
       ['✧', 'Magia', `${state.heroMagic} / ${maxMagic()}`, 'Se recuperan 2 puntos al terminar el día.'],
       ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
       ['🔥', 'Elemental', rankName(state.magicSchools.elemental), 'Mejora Chispa arcana.'],
-      ['✚', 'Vital', rankName(state.magicSchools.vital), 'Mejora Remiendo.'],
+      ['✚', 'Arcana', rankName(state.magicSchools.vital), 'Mejora Remiendo.'],
+      ...(state.study?.family ? [['📖', 'Estudios', FAMILY_STUDIES[state.study.family].name, 'La familia de magia que Mara sigue aprendiendo.']] : []),
       ['⚑', 'Moral', morale ? `+${morale}` : '0', morale ? 'Tus tropas pueden actuar dos veces.' : 'Repara Cantoalba o aprende Liderazgo.'],
       ...Object.entries(state.skills).map(([id, value]) => [SKILLS[id].icon, SKILLS[id].name, RANK_NAMES[value - 1], SKILLS[id].text]),
       ['♣', 'Suerte', luck ? `+${luck}` : '0', luck ? 'Golpes de doble daño.' : 'Ayuda a la Aldea del Vado o aprende Fortuna.']
@@ -92,7 +93,7 @@ function lieutenantSheet() {
       ['✧', 'Magia', '0 / 0', 'No lanza hechizos.'],
       ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
       ['🔥', 'Elemental', rankName(0), 'No lanza hechizos.'],
-      ['✚', 'Vital', rankName(0), 'No lanza hechizos.'],
+      ['✚', 'Arcana', rankName(0), 'No lanza hechizos.'],
       ['⚑', 'Moral', '0', 'Sus tropas no reciben moral.'],
       ['♣', 'Suerte', '0', 'Sus tropas no reciben suerte.']
     ]

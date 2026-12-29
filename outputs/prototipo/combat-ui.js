@@ -470,7 +470,7 @@ function renderHero() {
     $('#bf-foe').onclick = () => setStatus(foeLine(foe));
     $('#bf-foe-line').textContent = `Enfrente, ${foeLine(foe)}`;
   }
-  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? '—' : `${battle.hero.magic}/${maxMagic()}`]]
+  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? '—' : `${battle.hero.magic}/${battle.magicMax || maxMagic()}`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }
 function renderLog() {
@@ -481,8 +481,7 @@ function renderLog() {
   }));
 }
 
-const SCHOOLS = [['all', 'Todos'], ['elemental', 'Elemental'], ['vital', 'Vital'], ['umbral', 'Umbral'], ['arcane', 'Arcana']];
-const RANKS = ['Sin aprender', 'Iniciado', 'Adepto', 'Maestro'];
+const FAMILIES = [['all', 'Todos'], ['elemental', 'Elemental'], ['arcane', 'Arcana']];
 let bookTab = 'all';
 
 function spellSummary(id, schools = battleUi.battle.hero.schools) {
@@ -496,7 +495,11 @@ function spellSummary(id, schools = battleUi.battle.hero.schools) {
     spark: `${power} de daño a un enemigo`,
     heal: `recupera ${power} de vida y levanta caídos`,
     haste: `+${Rules.HASTE} de velocidad durante ${Rules.EFFECT_ROUNDS} rondas`,
-    shield: `recibe ${Rules.SHIELD * 100}% menos daño durante ${Rules.EFFECT_ROUNDS} rondas`
+    shield: `recibe ${Rules.SHIELD * 100}% menos daño durante ${Rules.EFFECT_ROUNDS} rondas`,
+    quake: `${power} de daño a todos los enemigos`,
+    frost: `${power} de daño y -${Rules.HASTE} de velocidad`,
+    drain: `${power} de daño; cura eso a tu tropa más herida`,
+    ward: `todas tus tropas reciben ${Rules.SHIELD * 100}% menos daño`
   }[id];
 }
 // El mismo libro sirve en el mapa (para consultar) y en combate (para lanzar).
@@ -512,24 +515,27 @@ function renderBook() {
   const battle = state.screen === 'battle' ? battleUi.battle : null;
   const magic = battle ? battle.hero.magic : state.heroMagic;
   const schools = battle ? battle.hero.schools : state.magicSchools;
-  $('#spell-magic').textContent = `Magia ${magic} / ${maxMagic()}`;
-  $('#spell-tabs').replaceChildren(...SCHOOLS.map(([id, name]) => {
+  $('#spell-magic').textContent = `Magia ${magic} / ${battle?.magicMax || maxMagic()}`;
+  const familyOf = spell => spell.family || 'arcane';
+  $('#spell-tabs').replaceChildren(...FAMILIES.map(([id, name]) => {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', String(id === bookTab));
-    tab.textContent = id === 'all' ? name : `${name} · ${schools[id] ? RANKS[schools[id]] : '🔒'}`;
+    tab.textContent = name;
     tab.addEventListener('click', () => { bookTab = id; renderBook(); $('#spell-tabs [aria-selected="true"]').focus(); });
     return tab;
   }));
-  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => state.spells.includes(id) && (bookTab === 'all' || spell.school === bookTab)).map(([id, spell]) => {
+  const known = id => state.spells.includes(id) || Boolean(battle?.lent?.includes(id));
+  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => known(id) && (bookTab === 'all' || familyOf(spell) === bookTab)).map(([id, spell]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'bf-spell';
     card.dataset.spell = id;
     const poor = magic < spell.cost;
     card.disabled = Boolean(battle && (battle.spellUsed || poor));
-    const school = SCHOOLS.find(entry => entry[0] === spell.school)[1];
+    const family = FAMILIES.find(entry => entry[0] === familyOf(spell))[1];
+    const school = `${family} · ${spell.branch || (id === 'march' ? 'negra' : 'blanca')}`;
     const adventure = !battle && adventureSpells[id];
     const better = adventure || spell.effect || schools[spell.school] >= 3 ? '' : ` · con más maestría: ${Rules.spellPower(id, schools[spell.school] + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}`;
     card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${school} · ${spell.cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
@@ -550,7 +556,7 @@ function renderBook() {
   if (!cards.length) {
     const empty = document.createElement('p');
     empty.className = 'spell-empty';
-    empty.textContent = 'Mara todavía no ha aprendido hechizos de esta escuela.';
+    empty.textContent = 'Mara todavía no ha aprendido hechizos de esta familia.';
     cards.push(empty);
   }
   $('#spell-list').replaceChildren(...cards);
@@ -569,13 +575,14 @@ function renderResult() {
   const title = { victory: 'Victoria', defeat: 'Derrota', retreat: 'Retirada' }[battle.result];
   const losses = battle.units.filter(u => u.side === 'player' && u.count < u.startCount)
     .map(u => `${u.name} × ${u.startCount - u.count}`);
-  const fallen = battle.result === 'defeat' ? 'Perdiste todo el ejército.' : losses.length ? `Bajas: ${losses.join(', ')}.` : 'Sin bajas.';
-  box.innerHTML = `<div class="bf-result-card"><strong>${title}</strong><p>${battle.summary || ''}</p><p>${fallen}</p><button type="button" id="return-campaign">Volver al mapa</button></div>`;
+  const fallen = battle.lesson ? 'Era una práctica: tu ejército y tu magia no cambian.' : battle.result === 'defeat' ? 'Perdiste todo el ejército.' : losses.length ? `Bajas: ${losses.join(', ')}.` : 'Sin bajas.';
+  box.innerHTML = `<div class="bf-result-card"><strong>${title}</strong><p>${battle.summary || ''}</p><p>${fallen}</p><button type="button" id="return-campaign">${battle.lesson ? 'Volver a la elección' : 'Volver al mapa'}</button></div>`;
   $('#return-campaign').addEventListener('click', () => {
     state.battle = null;
     showScreen('map');
     renderMap();
     saveGame(true);
+    if (battle.lesson) return openStudyChoice();
     if (state.flags.pendingEnding) openStoryEnding(); else openLevelUp();
   });
   $('#return-campaign').focus({ preventScroll: true });
@@ -676,7 +683,7 @@ async function order(action) {
   while (next && battleUi.battle === battle && !battle.result && state.screen === 'battle') {
     const events = Rules.act(battle, next);
     if (!events) break;
-    if (!isLieutenant()) state.heroMagic = battle.hero.magic;
+    if (!isLieutenant() && !battle.lesson) state.heroMagic = battle.hero.magic;
     if (battle.result) endBattle(battle.result);
     else saveGame(true);
     updateScreenWhileBusy();
@@ -737,6 +744,7 @@ function renderBattle() {
     totemVoice: ['ENCUENTRO · VOCES', 'Tótem de Voz'],
     watch3: ['ENCUENTRO · CENIZA', 'Vigías de la ceniza'],
     pass3: ['ENCUENTRO · DESFILADERO', 'Guardia del desfiladero'],
+    lesson: ['LECCIÓN DE PRUEBA · NO CUENTA', 'Muñecos y espíritus'],
     sorcerer: ['COMBATE FINAL · SANTUARIO', 'El santuario de Ozag']
   };
   $('#screen-title').textContent = (titles[battle.scenario] || titles.quarryBandits)[1];
@@ -786,7 +794,7 @@ $('#battle-log-toggle').addEventListener('click', () => {
 $('#retreat-battle').addEventListener('click', () => {
   const battle = battleUi.battle;
   if (!battle || battle.result) return;
-  if (!window.confirm('¿Retirarte? Conservas las tropas que siguen en pie y el enemigo permanece en el mapa.')) return;
+  if (!battle.lesson && !window.confirm('¿Retirarte? Conservas las tropas que siguen en pie y el enemigo permanece en el mapa.')) return;
   battle.auto = false;
   battle.activeId = null;
   battle.result = 'retreat';

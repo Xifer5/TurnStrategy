@@ -18,6 +18,8 @@
     clanRoad3: { cols: 13, rows: 9, obstacles: ['6,2', '6,3', '6,6'] },
     clanRoad4: { cols: 13, rows: 9, obstacles: ['6,0', '6,1', '6,7', '6,8'] },
     // Santuario: tres piedras rituales que protegen al brujo.
+    // Lección: muñecos y espíritus en el patio; no es una batalla de verdad.
+    lesson: { cols: 11, rows: 9, obstacles: ['5,1', '5,7'] },
     sorcerer: { cols: 15, rows: 11, obstacles: ['4,3', '4,7', '11,3', '11,7'], stones: ['7,1', '9,5', '7,9'] },
     towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };
@@ -26,14 +28,18 @@
   const gateStanding = (battle, x, y) => (battle.gates?.[`${x},${y}`] || 0) > 0;
   const breached = battle => !battle.gates || Object.values(battle.gates).some(hp => !hp);
   const spells = {
-    spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', base: 15, step: 10, side: 'enemy' },
-    heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', base: 15, step: 10, side: 'player' },
-    haste: { name: 'Prisa', symbol: '➤', cost: 2, school: 'elemental', side: 'player', effect: true },
-    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', side: 'player', effect: true },
-    slow: { name: 'Lentitud', symbol: '⧖', cost: 3, school: 'arcane', side: 'enemy', effect: true },
-    bless: { name: 'Bendición', symbol: '✺', cost: 3, school: 'vital', side: 'player', effect: true },
-    curse: { name: 'Maldición', symbol: '☠', cost: 3, school: 'umbral', side: 'enemy', effect: true },
-    bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', base: 35, step: 15, side: 'enemy' }
+    spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', family: 'elemental', branch: 'fuego', base: 15, step: 10, side: 'enemy' },
+    heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', base: 15, step: 10, side: 'player' },
+    haste: { name: 'Prisa', symbol: '➤', cost: 2, school: 'elemental', family: 'elemental', branch: 'aire', side: 'player', effect: true },
+    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true },
+    slow: { name: 'Lentitud', symbol: '⧖', cost: 3, school: 'arcane', family: 'arcane', branch: 'negra', side: 'enemy', effect: true },
+    bless: { name: 'Bendición', symbol: '✺', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true },
+    curse: { name: 'Maldición', symbol: '☠', cost: 3, school: 'umbral', family: 'arcane', branch: 'negra', side: 'enemy', effect: true },
+    bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', family: 'elemental', branch: 'aire', base: 35, step: 15, side: 'enemy' },
+    quake: { name: 'Temblor', symbol: '⛰', cost: 5, school: 'elemental', family: 'elemental', branch: 'tierra', base: 10, step: 6, side: 'enemy', all: true },
+    frost: { name: 'Escarcha', symbol: '❄', cost: 4, school: 'elemental', family: 'elemental', branch: 'agua', base: 14, step: 9, side: 'enemy', applies: 'slow' },
+    drain: { name: 'Sangría', symbol: '♆', cost: 4, school: 'umbral', family: 'arcane', branch: 'sangre', base: 14, step: 9, side: 'enemy', drain: true },
+    ward: { name: 'Amparo', symbol: '⛊', cost: 5, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true, applies: 'shield', all: true }
   };
   const RANGE_LIMIT = 8;
   // Canalización: cada ronda con piedras encendidas suma una carga; a la tercera descarga sobre todos.
@@ -188,7 +194,7 @@
     const spell = spells[id];
     if (!unit?.count || unit.side !== spell.side) return false;
     if (spell.side === 'enemy' && unit.ritualist) return !spell.effect && !litStones(battle).length;
-    if (spell.effect) return !unit.effects?.[id];
+    if (spell.effect) return !unit.effects?.[spell.applies || id];
     return id !== 'heal' || healable(unit) > 0;
   }
   function spellPower(id, rank, power = 1) { return spells[id].base + Math.max(0, rank - 1) * spells[id].step + Math.max(0, power - 1) * 5; }
@@ -405,6 +411,32 @@
       ranged: Boolean(options.ranged), retaliation: Boolean(options.retaliation), count: target.count });
   }
 
+  function castOn(battle, id, target, power, events) {
+    const spell = spells[id];
+    if (spell.effect) {
+      target.effects = { ...target.effects, [spell.applies || id]: EFFECT_ROUNDS };
+      note(battle, `${spell.name} sobre ${target.name}.`);
+      events.push({ type: 'spell', spell: id, targetId: target.id, count: target.count });
+    } else if (spell.side === 'enemy') {
+      const damage = Math.min(power, totalHp(target));
+      const kills = damageUnit(target, damage);
+      note(battle, `${spell.name} alcanza a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
+      events.push({ type: 'spell', spell: id, targetId: target.id, damage, kills, count: target.count });
+      if (spell.applies && target.count) target.effects = { ...target.effects, [spell.applies]: EFFECT_ROUNDS };
+      // Sangría: lo que se arranca al enemigo cierra las heridas de la tropa más castigada.
+      const hurt = spell.drain && living(battle, 'player').sort((a, b) => healable(b) - healable(a))[0];
+      if (hurt && healable(hurt)) {
+        const { restored, revived } = healUnit(hurt, damage);
+        note(battle, `${spell.name} devuelve ${restored} de vida a ${hurt.name}.`);
+        events.push({ type: 'spell', spell: 'heal', targetId: hurt.id, restored, revived, count: hurt.count });
+      }
+    } else {
+      const { restored, revived } = healUnit(target, power);
+      note(battle, `${spell.name} restaura ${restored} de vida a ${target.name}${revived ? ` y levanta ${revived}` : ''}.`);
+      events.push({ type: 'spell', spell: 'heal', targetId: target.id, restored, revived, count: target.count });
+    }
+  }
+
   // Aplica una orden de la unidad activa. Devuelve null si la orden no es válida.
   // Moral negativa: cada punto da 1 posibilidad entre 12 de perder el turno.
   function hesitate(battle, rng, events = []) {
@@ -436,20 +468,8 @@
       const power = spellPower(action.spell, battle.hero.schools[spell.school], battle.hero.power);
       battle.hero.magic -= spell.cost;
       battle.spellUsed = true;
-      if (spell.effect) {
-        target.effects = { ...target.effects, [action.spell]: EFFECT_ROUNDS };
-        note(battle, `${spell.name} sobre ${target.name}.`);
-        events.push({ type: 'spell', spell: action.spell, targetId: target.id, count: target.count });
-      } else if (spell.side === 'enemy') {
-        const damage = Math.min(power, totalHp(target));
-        const kills = damageUnit(target, damage);
-        note(battle, `${spell.name} alcanza a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
-        events.push({ type: 'spell', spell: action.spell, targetId: target.id, damage, kills, count: target.count });
-      } else {
-        const { restored, revived } = healUnit(target, power);
-        note(battle, `${spell.name} restaura ${restored} de vida a ${target.name}${revived ? ` y levanta ${revived}` : ''}.`);
-        events.push({ type: 'spell', spell: 'heal', targetId: target.id, restored, revived, count: target.count });
-      }
+      const targets = spell.all ? living(battle, spell.side).filter(unit => canTarget(battle, action.spell, unit)) : [target];
+      for (const unit of targets) castOn(battle, action.spell, unit, power, events);
       checkResult(battle);
       return events;
     }

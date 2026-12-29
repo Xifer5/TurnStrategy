@@ -615,6 +615,7 @@ function showScreen(screen) {
 
 let lastCityWork = null;
 function castleIncome() {
+  if (state.chapter === 4) return 0; // El IV se mide en jornadas: esperar no llena las arcas.
   if (state.chapter === 2 || state.chapter === 3) return strongholdIncome();
   return Math.max(...contentData.factions.human.buildings.filter(item => state.buildings.has(item.id)).map(item => item.effects?.income || 0), 0);
 }

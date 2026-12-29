@@ -1,5 +1,4 @@
-// Capítulo IV, primer tramo: la ciudadela, el examen del rey, las reliquias, los maestros y el anillo.
-// Estudios, bastón y lecciones de prueba llegan en el siguiente tramo.
+// Capítulo IV: la ciudadela, el examen del rey, los maestros, los estudios, el bastón y la partida.
 const MASTER_PLACES = { druid: '2,2', mage: '12,2' };
 const VISIT_DAYS = 3;
 const GOLD_CARRIED = 1500;
@@ -20,7 +19,7 @@ function chapterFourMap() {
     [MASTER_PLACES.druid]: { name: 'Claro del druida', type: 'glade', description: 'Tu maestro del bosque.' },
     [MASTER_PLACES.mage]: { name: 'Torre del mago', type: 'spire', description: 'Tu maestro del reino.' },
     '2,5': { name: 'Cantoalba', type: 'home', description: 'El bastión que levantaste.', art: 'art/cantoalba.webp' },
-    '13,5': { name: 'Camino élfico', type: 'closed', description: 'Lleva a los reinos élficos. Antes de partir faltan el anillo y el bastón.' }
+    '13,5': { name: 'Camino élfico', type: 'closed', description: 'Lleva a los reinos élficos. Para partir hacen falta el anillo y un bastón.' }
   };
   return { w, h, locations: places, terrain };
 }
@@ -115,11 +114,10 @@ const closeChamber = () => document.querySelector('#chamber-dialog').close();
 function openChamber() {
   const four = chapterFour();
   if (state.flags.curseKnown) {
-    if (!state.flags.ringGiven) {
-      giveItem('left_hand_ring');
-      state.flags.ringGiven = true;
-      playScene('c4Ring');
-    } else replayScene('c4Ring');
+    if (state.flags.ringGiven) return openStudyChoice();
+    giveItem('left_hand_ring');
+    state.flags.ringGiven = true;
+    playScene('c4Ring');
     saveGame(true); renderMap();
     return;
   }
@@ -165,10 +163,195 @@ function visitPlace(id, scene) {
   saveGame(true); renderMap();
 }
 const visitLabel = (id, text) => visited4(id) ? `${text} →` : daysLeft() > 0 ? `${text} · 1 jornada` : 'No quedan jornadas';
+// --- Estudios y bastón: dos decisiones, y cada una se puede probar antes. ---
+const FAMILY_STUDIES = {
+  elemental: { name: 'Elemental', spells: ['quake', 'frost', 'bolt'], gain: 'Tierra, aire, fuego y agua. Aprendes Temblor, Escarcha y Rayo.', lose: 'No aprenderás Sangría, Amparo ni Maldición.' },
+  arcane: { name: 'Arcana', spells: ['drain', 'ward', 'curse'], gain: 'Blanca, negra y de sangre. Aprendes Sangría, Amparo y Maldición.', lose: 'No aprenderás Temblor, Escarcha ni Rayo.' }
+};
+const DRUID_RECOVERY = 0.3;
+const STAFFS = {
+  mage: { item: 'mage_staff', name: 'Bastón del mago', master: 'el maestro mago', gain: '+2 de Potencia y +2 de Sabiduría: hechizos más fuertes y más magia.', lose: 'Tus caídos no se recuperarán.' },
+  druid: { item: 'druid_staff', name: 'Bastón del druida', master: 'el druida', gain: 'Tras cada combate vuelven 3 de cada 10 caídos. +1 de Defensa.', lose: 'Tus hechizos no crecerán.' }
+};
+itemCatalog.mage_staff = { name: 'Bastón del mago', slot: 'rightWeapon', icon: '🪄', description: '+2 Potencia, +2 Sabiduría', bonuses: { power: 2, knowledge: 2 } };
+itemCatalog.druid_staff = { name: 'Bastón del druida', slot: 'rightWeapon', icon: '🌿', description: '+1 Defensa; tras cada combate vuelven 3 de cada 10 caídos', bonuses: { defense: 1 } };
+
+const practiceTroop = (id, count) => ({ ...humanFactionData.units.find(unit => unit.id === id).battle, kind: id, name: humanFactionData.units.find(unit => unit.id === id).name, count });
+function lessonSummary(battle) {
+  const [group, id] = battle.lesson.split(':');
+  if (group === 'family') return `Así se siente la magia ${FAMILY_STUDIES[id].name.toLowerCase()}. Todavía no has elegido nada.`;
+  if (id === 'mage') return 'Con el bastón del mago los hechizos pegan más y duran más noches. Todavía no has elegido nada.';
+  const lost = battle.units.filter(unit => unit.side === 'player').reduce((sum, unit) => sum + unit.startCount - unit.count, 0);
+  return `Con el bastón del druida volverían en pie cerca de ${Math.floor(lost * DRUID_RECOVERY)} de tus ${lost} caídos. Todavía no has elegido nada.`;
+}
+// group es 'family' o 'staff'; el bastón y los hechizos son prestados.
+function startLesson(group, id) {
+  const lent = group === 'family' ? FAMILY_STUDIES[id].spells : [];
+  const bonus = group === 'staff' ? itemCatalog[STAFFS[id].item].bonuses : {};
+  const schools = { ...state.magicSchools };
+  for (const spell of lent) schools[CombatRules.spells[spell].school] = Math.max(1, schools[CombatRules.spells[spell].school]);
+  const magic = maxMagic() + 3 * (bonus.knowledge || 0) + 6;
+  state.battle = CombatRules.create({
+    scenario: 'lesson',
+    army: [practiceTroop('spearmen', 20), practiceTroop('archers', 12)],
+    enemies: [
+      { kind: 'sentinel', name: 'Muñecos de práctica', count: 9, hp: 16, attack: 6, defense: 4, damage: [2, 3], speed: 3 },
+      { kind: 'wisp', name: 'Espíritus de práctica', count: 10, hp: 8, attack: 6, defense: 3, damage: [2, 3], speed: 5, shots: 8 }
+    ],
+    hero: {
+      attack: effectiveHeroStat('attack'), defense: effectiveHeroStat('defense') + (bonus.defense || 0),
+      magic, power: effectiveHeroStat('power') + (bonus.power || 0), schools, morale: heroMorale(), luck: 0,
+      offense: skillRank('offense'), archery: skillRank('archery'), armorer: skillRank('armorer')
+    },
+    returnPosition: state.hero
+  });
+  Object.assign(state.battle, { lesson: `${group}:${id}`, lent, magicMax: magic });
+  closeChamber();
+  showScreen('battle');
+  saveGame(true);
+}
+
+function chooseFamily(id) {
+  if (state.study?.family) return false;
+  state.study = { family: id, staff: null };
+  for (const spell of FAMILY_STUDIES[id].spells) {
+    if (!state.spells.includes(spell)) state.spells.push(spell);
+    const school = CombatRules.spells[spell].school;
+    state.magicSchools[school] = Math.max(1, state.magicSchools[school]);
+  }
+  saveGame(true); renderMap();
+  return true;
+}
+function chooseStaff(id) {
+  if (!state.study?.family || state.study.staff) return false;
+  state.study.staff = id;
+  const item = STAFFS[id].item;
+  if (state.equipment.rightWeapon) state.inventory.push(state.equipment.rightWeapon);
+  state.equipment.rightWeapon = item;
+  state.heroMagic = maxMagic();
+  saveGame(true); renderMap();
+  return true;
+}
+// Lo que dicen los maestros al entregar el bastón, según lo que Mara les contó.
+function staffScene(id) {
+  const told = chapterFour().told;
+  const mine = id === 'mage'
+    ? [['El maestro mago', 'Era del mío antes que mío. Úsalo para algo de lo que puedas hablar después.'], ['El druida', 'No me has quitado nada. El bosque sigue donde estaba, y yo también.']]
+    : [['El druida', 'No es un arma. Recuerda a quien cae, y a veces lo devuelve.'], ['El maestro mago', 'Me habría gustado que fuera el mío. Te seguiré enseñando lo que sepa.']];
+  if (told[id] === 'all') mine.push(['Mara', 'Sabe lo que hice y aun así me lo da.'], [id === 'mage' ? 'El maestro mago' : 'El druida', 'Por eso mismo. No te absuelve: te acompaña.']);
+  return mine;
+}
+
+function choiceCard(title, gain, lose, onTry, onPick) {
+  const card = el('div', 'study-card'), buttons = el('div', 'study-actions');
+  buttons.append(choiceButton('Probar', '', onTry), choiceButton('Elegir', 'sheet-main', onPick));
+  card.append(el('h3', '', title), el('p', '', gain), el('p', 'study-lose', lose), buttons);
+  return card;
+}
+function openStudyChoice() {
+  if (!state.flags.ringGiven) return;
+  const study = state.study, leave = choiceButton('Cerrar', 'choice-again', closeChamber);
+  if (!study?.family) {
+    saveGame(true, `${SAVE_KEY}-choice`);
+    return dialogOf('Qué magia estudiar', el('p', 'choice-label', 'PRIMERA DECISIÓN · NO SE PUEDE DESHACER'),
+      ...Object.entries(FAMILY_STUDIES).map(([id, family]) => choiceCard(family.name, family.gain, family.lose, () => startLesson('family', id), () => {
+        if (window.confirm(`¿Estudiar magia ${family.name.toLowerCase()}? ${family.lose} Conservas lo que ya sabes.`)) { chooseFamily(id); openStudyChoice(); }
+      })), leave);
+  }
+  if (!study.staff) {
+    return dialogOf('Un solo bastón', el('p', 'choice-label', 'SEGUNDA DECISIÓN · TUS DOS MAESTROS OFRECEN EL SUYO'),
+      ...Object.entries(STAFFS).map(([id, staff]) => choiceCard(staff.name, staff.gain, staff.lose, () => startLesson('staff', id), () => {
+        if (!window.confirm(`¿Aceptar el ${staff.name.toLowerCase()}? ${staff.lose} No podrás cambiarlo.`)) return;
+        chooseStaff(id);
+        const lines = el('div');
+        lines.append(...dialogueLines(staffScene(id)));
+        dialogOf(staff.name, lines, choiceButton('Guardar el bastón', 'sheet-main', closeChamber));
+      })), leave);
+  }
+  dialogOf('Lista para partir', el('p', 'choice-label', `${FAMILY_STUDIES[study.family].name.toUpperCase()} · ${STAFFS[study.staff].name.toUpperCase()}`),
+    el('p', '', 'El consejero vela al rey. El camino élfico está abierto, al este de la ciudadela.'), leave);
+}
+
+// --- Cantoalba: con quién saldrá Mara. ---
+function cantoalbaLevy() {
+  return Object.fromEntries(recruitData.filter(unit => state.buildings.has(unit.building)).map(unit => [unit.id, weeklyGrowth(unit) * 2]));
+}
+function levyRecruit(kind, count) {
+  const four = chapterFour(), unit = recruitData.find(entry => entry.id === kind);
+  const amount = Math.min(count, four.stock[kind] || 0, affordableCount(unit.cost));
+  if (amount < 1 || !hasRoom(state.army, kind)) return 0;
+  for (const [resource, value] of Object.entries(unit.cost)) state.resources[resource] -= value * amount;
+  four.stock[kind] -= amount;
+  state.army[kind] = (state.army[kind] || 0) + amount;
+  saveGame(true); renderMap();
+  return amount;
+}
+function renderHome() {
+  const four = chapterFour();
+  four.stock ||= cantoalbaLevy();
+  const lines = el('div');
+  lines.append(...dialogueLines(SCENES.c4Home.lines));
+  const rows = recruitData.filter(unit => unit.id in four.stock).map(unit => {
+    const row = el('div', 'levy-row'), stock = four.stock[unit.id];
+    const max = Math.min(stock, affordableCount(unit.cost));
+    const button = (text, count) => {
+      const node = choiceButton(text, '', () => { levyRecruit(unit.id, count); renderHome(); });
+      node.disabled = max < 1 || !hasRoom(state.army, unit.id);
+      node.setAttribute('aria-label', `${text} ${unit.name.toLowerCase()}`);
+      return node;
+    };
+    row.append(el('span', '', `${unit.name} · llevas ${state.army[unit.id] || 0} · quedan ${stock} · ${costText(unit.cost)}`), button('+5', 5), button('Todos', stock));
+    return row;
+  });
+  dialogOf('Cantoalba', lines, el('p', 'choice-label', `QUIÉN SALE CONTIGO · ORO ${state.resources.gold}`), ...rows, choiceButton('Salir', 'choice-again', closeChamber));
+}
+function openHome() {
+  if (!state.flags.curseKnown) return notify('Antes hay que saber qué le pasa al rey.');
+  if (!spendVisit('home')) return notify('No quedan jornadas antes de que la estasis flaquee.');
+  state.flags.scene_c4Home = true;
+  saveGame(true); renderMap();
+  renderHome();
+}
+
+// --- La partida ---
+const readyToLeave = () => Boolean(state.flags.ringGiven && state.study?.staff);
+function openDeparture() {
+  if (!readyToLeave()) return;
+  const troops = armyGroups().map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ') || 'nadie todavía';
+  const lines = el('div'), list = el('ul');
+  lines.append(...dialogueLines([
+    ['Consejero', 'Enseña el anillo antes que la espada.'],
+    ['Mara', '¿Y si no me creen?'],
+    ['Consejero', 'Entonces tendrás que darles un motivo. Yo no puedo ir contigo.'],
+    ['', 'Mara mira una vez hacia la cámara del rey y toma el camino del este.']
+  ]));
+  list.append(...[
+    `Estudios: magia ${FAMILY_STUDIES[state.study.family].name.toLowerCase()}.`,
+    `${STAFFS[state.study.staff].name} y el anillo de la Mano Izquierda.`,
+    `Hechizos: ${state.spells.map(id => spellInfo(id).name).join(', ')}.`,
+    `Ejército: ${troops}.`,
+    `Oro: ${state.resources.gold}. Jornadas sin gastar: ${daysLeft()}.`
+  ].map(text => el('li', '', text)));
+  dialogOf('Fin del capítulo IV', lines, el('p', 'choice-label', 'ESTO CRUZA AL CAPÍTULO V · EL ANILLO Y LA ACUSACIÓN'), list,
+    el('p', '', 'El capítulo V todavía está en preparación.'),
+    choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
+    choiceButton('Seguir en la ciudadela', 'choice-again', closeChamber));
+}
+function leaveCitadel() {
+  if (!readyToLeave()) return notify('Para partir hacen falta el anillo y un bastón.');
+  if (!state.flags.chapterFourDone) {
+    if (!window.confirm(`¿Partir hacia los reinos élficos? ${daysLeft() ? `Te quedan ${daysLeft()} jornadas sin gastar.` : ''}`)) return;
+    state.flags.chapterFourDone = true;
+    saveGame(true); renderMap();
+  }
+  openDeparture();
+}
+
 // Qué hace el botón de acción en cada lugar de la ciudadela.
 function chapterFourAction(loc) {
-  if (loc.type === 'chamber') return { text: !state.flags.curseKnown ? 'Examinar al rey →' : state.flags.ringGiven ? 'Hablar del anillo →' : 'Hablar con el consejero →', run: openChamber };
-  const visit = { archive: ['archive', 'Consultar el archivo', () => visitPlace('archive', 'c4Archive')], home: ['home', 'Volver a Cantoalba', () => visitPlace('home', 'c4Home')],
+  if (loc.type === 'chamber') return { text: !state.flags.curseKnown ? 'Examinar al rey →' : state.flags.ringGiven ? (state.study?.staff ? 'Hablar con el consejero →' : 'Elegir estudios y bastón →') : 'Hablar con el consejero →', run: openChamber };
+  if (loc.type === 'closed') return readyToLeave() ? { text: state.flags.chapterFourDone ? 'Ver la partida →' : 'Partir a los reinos élficos →', run: leaveCitadel } : { text: 'Faltan el anillo y un bastón', run: leaveCitadel, disabled: true };
+  const visit = { archive: ['archive', 'Consultar el archivo', () => visitPlace('archive', 'c4Archive')], home: ['home', 'Volver a Cantoalba', openHome],
     glade: ['druid', 'Ver al druida', () => openMaster('druid')], spire: ['mage', 'Ver al maestro mago', () => openMaster('mage')] }[loc.type];
   if (!visit) return null;
   const [id, text, run] = visit;
@@ -189,9 +372,10 @@ function startChapterFour() {
   // Las tropas del clan se quedan en su tierra.
   for (const unit of clanUnits) state.army[unit.id] = 0;
   state.resources.gold = Math.min(GOLD_CARRIED, state.resources.gold);
-  state.clan.four = { clues: [], visits: [], told: {} };
+  state.clan.four = { clues: [], visits: [], told: {}, stock: cantoalbaLevy() };
+  state.study = null;
   for (const id of ['c4Arrive', 'c4Curse', 'c4Relics', 'c4Ring', 'c4Archive', 'c4Home']) state.flags[`scene_${id}`] = false;
-  Object.assign(state.flags, { pendingEnding: false, curseKnown: false, ringGiven: false });
+  Object.assign(state.flags, { pendingEnding: false, curseKnown: false, ringGiven: false, chapterFourDone: false });
   state.move = maxMove();
   state.heroMagic = maxMagic();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
@@ -221,7 +405,9 @@ function chapterFourGoals() {
   return [
     { done: Boolean(flags.curseKnown), text: 'Examina al rey con el consejero', next: 'Ve a la cámara del rey.', target: '7,5' },
     { done: Boolean(flags.ringGiven), text: 'Recibe el anillo', next: 'Habla con el consejero en la cámara.', target: '7,5' },
-    { done: daysLeft() === 0, text: `Opcional: visitas (${chapterFour().visits.length}/3 jornadas)`, next: 'Los maestros, el archivo y Cantoalba: no da tiempo a todo.', target: MASTER_PLACES.druid }
+    { done: Boolean(state.study?.family), text: 'Elige qué magia estudiar', next: 'Vuelve a la cámara: ahí se decide.', target: '7,5' },
+    { done: Boolean(state.study?.staff), text: 'Elige un bastón', next: 'En la cámara esperan tus dos maestros.', target: '7,5' },
+    { done: Boolean(flags.chapterFourDone), text: 'Parte hacia los reinos élficos', next: `Camino élfico, al este.${daysLeft() ? ` Antes puedes gastar ${daysLeft()} jornada(s) en visitas.` : ''}`, target: '13,5' }
   ];
 }
 function renderChapterFourObjectives() {
@@ -229,7 +415,7 @@ function renderChapterFourObjectives() {
   document.querySelector('.chapter-tag').textContent = '04';
   document.querySelector('#mission-name').textContent = 'Lo que el tiempo no cura';
   document.querySelector('#mission-copy').textContent = state.flags.curseKnown
-    ? `El rey está maldecido. Reliquias: ◇ ◇ ◇ (dos en reinos élficos, una sin paradero). Jornadas libres: ${daysLeft()}.`
+    ? `El rey está maldecido. Reliquias: ◇ ◇ ◇ (dos en reinos élficos, una sin paradero). Visitas opcionales: ${daysLeft()} jornada(s) libres.`
     : 'Mara ha vuelto con el consejero. Falta saber qué tiene el rey.';
   document.querySelector('#objective-list').replaceChildren(...goals.map(goal => {
     const row = el('div', `objective${goal.done ? ' done' : ''}`), check = el('span', 'objective-check');
@@ -237,7 +423,7 @@ function renderChapterFourObjectives() {
     row.append(check, el('span', '', goal.text));
     return row;
   }));
-  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Primer tramo completado. Estudios y bastón llegan en la siguiente entrega.';
+  document.querySelector('#mission-next-copy').textContent = pending?.next || 'Capítulo IV completado. El V está en preparación.';
   const locate = document.querySelector('#mission-locate');
   locate.hidden = !pending;
   locate.textContent = 'Mostrar destino en el mapa';
@@ -254,7 +440,10 @@ function chronicleChapterFour() {
     [flags.curseKnown, 'Tres reliquias', 'Dos en reinos élficos; la tercera, sin paradero.', 'c4Relics'],
     [flags.ringGiven, 'El anillo', 'El consejero se queda y entrega su anillo.', 'c4Ring'],
     [told.druid, 'El druida', HOW[told.druid]],
-    [told.mage, 'El maestro mago', HOW[told.mage]]
+    [told.mage, 'El maestro mago', HOW[told.mage]],
+    [state.study?.family, 'Los estudios', `Mara estudia magia ${FAMILY_STUDIES[state.study?.family]?.name.toLowerCase()}.`],
+    [state.study?.staff, 'El bastón', `Acepta el ${STAFFS[state.study?.staff]?.name.toLowerCase()}.`],
+    [flags.chapterFourDone, 'La partida', 'El consejero se queda ante el rey y Mara toma el camino del este.']
   ];
   list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
     const item = el('li');

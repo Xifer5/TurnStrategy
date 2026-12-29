@@ -10,6 +10,8 @@ const ITEM_ART = (() => {
     road_boots: icon('<path d="M15 7h14v22l13 7v7H15z" fill="#8a5a2c"/><path d="M15 38h27v5H15z" fill="#4a2e14"/><path d="M15 14h14M15 20h14" stroke="#e8c55a"/>'),
     blue_stone: icon('<path d="M14 9h20l9 13-19 21L5 22z" fill="#4fb6e8"/><path d="M5 22h38M14 9l10 34L34 9" fill="none" stroke="#d8f4ff"/>'),
     scout_gloves: icon('<path d="M13 43V24L9 14c0-3 4-4 5-1l3 7V9c0-3 5-3 5 0v9V7c0-3 5-3 5 0v11V10c0-3 5-3 5 0v14l3-4c3-2 6 1 4 4l-7 11v8z" fill="#9a6b3a"/><path d="M13 36h19" stroke="#e8c55a" stroke-width="3"/>'),
+    mage_staff: icon('<path d="M14 44L30 14" stroke="#6b4320" stroke-width="5"/><circle cx="33" cy="10" r="8" fill="#8f7ae0"/><path d="M24 13c3 8 11 9 17 4" fill="none" stroke="#e8c55a" stroke-width="3"/>'),
+    druid_staff: icon('<path d="M16 44C20 34 24 26 29 12" stroke="#7a5630" stroke-width="5" fill="none"/><path d="M29 12c2-8 10-9 14-7-1 8-7 11-14 7z" fill="#6fae58"/><path d="M26 20c-8-1-11-8-10-12 7 0 11 5 10 12z" fill="#8cc56e"/>'),
     tower_blade: icon('<path d="M39 5L41 7 36 21 23 34l-7-7L29 12z" fill="#cfd8da"/><path d="M11 24l15 15" stroke="#e8c55a" stroke-width="5"/><path d="M17 33L7 43" stroke="#6b4320" stroke-width="7"/>')
   };
 })();

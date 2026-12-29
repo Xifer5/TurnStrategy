@@ -254,7 +254,7 @@ test('el capítulo III recluta en el campamento, lleva un jefe y derriba tótems
 });
 
 test('el brujo está protegido hasta apagar las tres piedras y los tótems cambian el combate', ({ run }) => {
-  run("startChapterThreeDirect(); startBattle('sorcerer'); CombatRules.begin(state.battle);");
+  run("startChapterThreeDirect(); startBattle('sorcerer'); CombatRules.begin(state.battle); state.battle.activeId = 'player-0-spearmen';");
   assert(run("state.battle.ritual.raise && state.battle.ritual.smoke && CombatRules.litStones(state.battle).length === 3"));
   assert(run("CombatRules.warded(state.battle, state.battle.units.find(u => u.ritualist))"));
   // La descarga llega a la cuarta ronda si no se apaga nada.
@@ -317,6 +317,36 @@ test('la portada se abre al arrancar y cargar una partida la cierra', ({ run, no
   assert(run("loadGame(`${SAVE_KEY}-slot2`) === true && loadGame('no-existe') === false"));
   run('openIntro(); setTitleOpen(false);');
   assert(node('#opening-modal').hidden === true && node('#intro-dialog').open);
+});
+
+test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) => {
+  run("startChapterFourDirect(); sceneQueue.length = 0; state.flags.curseKnown = true; openChamber(); openStudyChoice();");
+  assert(run('!readyToLeave()'));
+  const before = run('JSON.stringify([state.army, state.heroMagic, state.spells, state.heroStats.xp])');
+  run("startLesson('staff', 'druid'); state.battle.result = 'victory'; endBattle('victory'); state.battle = null;");
+  assert.strictEqual(run('JSON.stringify([state.army, state.heroMagic, state.spells, state.heroStats.xp])'), before);
+  run("chooseFamily('arcane'); chooseStaff('druid');");
+  assert(run("state.spells.includes('drain') && !state.spells.includes('quake') && state.equipment.rightWeapon === 'druid_staff' && readyToLeave()"));
+  assert(run("!chooseFamily('elemental') && !chooseStaff('mage')"));
+  run("state.army.spearmen = 0; state.resources.gold = 1000; levyRecruit('spearmen', 5);");
+  assert(run("state.army.spearmen === 5 && state.resources.gold === 750"));
+  run("leaveCitadel(); saveGame(true); state.study = null; loadGame();");
+  assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 0"));
+});
+
+test('el bastón del druida recupera parte de los caídos', ({ run }) => {
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.equipment.rightWeapon = 'druid_staff'; state.army.spearmen = 30; startBattle('clanRoad1');");
+  run("const unit = state.battle.units.find(u => u.kind === 'spearmen'); unit.count -= 10; endBattle('victory');");
+  assert.strictEqual(run('state.army.spearmen'), 23);
+});
+
+test('los hechizos nuevos hacen lo que dicen', ({ run }) => {
+  run("startChapterFourDirect(); sceneQueue.length = 0; startLesson('family', 'elemental'); CombatRules.begin(state.battle); state.battle.activeId = 'player-0-spearmen';");
+  const enemies = "state.battle.units.filter(u => u.side === 'enemy')";
+  const health = run(`${enemies}.map(u => (u.count - 1) * u.hp + u.top)`);
+  run("CombatRules.act(state.battle, { type: 'spell', spell: 'quake', targetId: 'enemy-0-sentinel' });");
+  const after = run(`${enemies}.map(u => (u.count - 1) * u.hp + u.top)`);
+  assert(after.every((value, i) => value < health[i]));
 });
 
 console.log(`${passed} pruebas del juego correctas`);

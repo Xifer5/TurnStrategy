@@ -111,10 +111,23 @@ function endBattle(result) {
   b.result = result;
   b.auto = false;
   b.activeId = null;
+  // Una lección no toca el ejército, la magia ni la experiencia.
+  if (b.lesson) { b.summary = lessonSummary(b); saveGame(true); return; }
+  const mends = !isLieutenant() && Object.values(state.equipment).includes('druid_staff');
+  let mended = 0;
   const survivors = () => {
     // Los grupos divididos vuelven a juntarse por tipo de tropa.
     const total = {};
-    for (const unit of b.units) if (unit.side === 'player') total[unit.kind] = (total[unit.kind] || 0) + unit.count;
+    const start = {};
+    for (const unit of b.units) if (unit.side === 'player') {
+      total[unit.kind] = (total[unit.kind] || 0) + unit.count;
+      start[unit.kind] = (start[unit.kind] || 0) + unit.startCount;
+    }
+    if (mends) for (const kind in total) {
+      const back = Math.floor((start[kind] - total[kind]) * DRUID_RECOVERY);
+      total[kind] += back;
+      mended += back;
+    }
     Object.assign(state.army, total);
   };
   if (result === 'victory') {
@@ -158,6 +171,7 @@ function endBattle(result) {
         : state.flags.gateTaken ? 'Mara regresa a la Puerta de Adentro con 3 lanceros. El enemigo sigue en su puesto.'
           : 'Los rezagados vuelven a reunirse junto al paso. El enemigo sigue en su puesto.';
   }
+  if (mended) b.summary += ` El bastón del druida recupera ${mended} de los caídos.`;
   renderResources();
   saveGame(true);
 }

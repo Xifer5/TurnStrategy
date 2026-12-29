@@ -12,7 +12,8 @@ function refreshSaveStatus() {
 }
 // La partida en curso se guarda sola; además hay una copia semanal y tres ranuras manuales.
 const SLOTS = [['auto', 'Autoguardado', SAVE_KEY], ['week', 'Inicio de semana', `${SAVE_KEY}-week`],
-  ...[1, 2, 3].map(n => [`slot${n}`, `Ranura ${n}`, `${SAVE_KEY}-slot${n}`])];
+  ...[1, 2, 3].map(n => [`slot${n}`, `Ranura ${n}`, `${SAVE_KEY}-slot${n}`]),
+  ['choice', 'Antes de elegir estudios', `${SAVE_KEY}-choice`]];
 function autosaveWeek() { saveGame(true, `${SAVE_KEY}-week`); }
 function slotSummary(storageKey) {
   try {
@@ -25,7 +26,7 @@ function slotSummary(storageKey) {
 function openSlots(mode) {
   const dialog = document.querySelector('#slots-dialog');
   document.querySelector('#slots-title').textContent = mode === 'save' ? 'Guardar partida' : 'Cargar partida';
-  const slots = mode === 'save' ? SLOTS.slice(2) : SLOTS;
+  const slots = mode === 'save' ? SLOTS.filter(([id]) => id.startsWith('slot')) : SLOTS;
   document.querySelector('#slots-list').replaceChildren(...slots.map(([id, name, storageKey]) => {
     const summary = slotSummary(storageKey), row = document.createElement('div');
     row.className = 'slot-row';
@@ -77,6 +78,7 @@ function loadGame(storageKey = SAVE_KEY) {
     setChapterMap(saved.chapter || 1);
     state.chapter = saved.chapter || 1;
     state.clan = saved.clan || null;
+    state.study = saved.study || null;
     state.expedition = saved.expedition || null;
     state.leader = saved.leader || 'mara';
     state.bench = saved.bench || null;

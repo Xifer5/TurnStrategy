@@ -1,6 +1,6 @@
 # Capítulo IV — Lo que el tiempo no cura (propuesta de diseño)
 
-Nada de esto está programado. Respeta lo confirmado en `campana-capitulos-04-07-regreso-al-rey.md`; lo demás es propuesta.
+Programado completo el 28 de diciembre de 2026 con las propuestas de este documento (quedan por confirmar las decisiones de la sección 9). Respeta lo confirmado en `campana-capitulos-04-07-regreso-al-rey.md`; lo demás es propuesta.
 
 ## 1. El reto
 

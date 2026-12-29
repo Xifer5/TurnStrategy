@@ -71,3 +71,14 @@
 }
 
 .item-art { width: 1.6em; height: 1.6em; vertical-align: middle; }
+
+/* Capítulo IV: tarjetas de la elección y leva de Cantoalba. */
+.study-card { margin: 8px 0; padding: 10px; border: 1px solid #8a7444; border-radius: 8px; text-align: left; }
+.study-card h3 { margin: 0 0 4px; color: #f0d99c; }
+.study-card p { margin: 0 0 6px; font-size: 14px; }
+.study-card .study-lose { color: #e0a99b; }
+.study-actions, .levy-row { display: flex; gap: 8px; align-items: center; }
+.study-actions button { flex: 1; min-height: 40px; }
+.levy-row { margin: 6px 0; }
+.levy-row span { flex: 1; font-size: 14px; text-align: left; }
+.levy-row button { min-height: 40px; min-width: 64px; }
