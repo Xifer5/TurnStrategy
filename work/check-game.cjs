@@ -335,7 +335,11 @@ test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) 
   assert(run("cityData().present() && daysLeft() === 2"));
   run("showScreen('map');");
   run("leaveCitadel(); saveGame(true); state.study = null; loadGame();");
-  assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 0"));
+  assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 1100"));
+  run("state.buildings = new Set(['townHall', 'fort', 'civicHall']);");
+  const gold = run('state.resources.gold');
+  run('state.asleep = true; endDay()');
+  assert.strictEqual(run('state.resources.gold') - gold, 250);
 });
 
 test('el bastón del druida recupera parte de los caídos', ({ run }) => {

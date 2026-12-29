@@ -368,6 +368,8 @@ function startChapterFourDirect() {
   document.querySelector('#scene-dialog').close();
   state.flags.sorcererBeaten = true;
   state.flags.choseReturn = true;
+  // Bastión de ejemplo ya crecido; en una campaña seguida queda como se dejó en el capítulo I.
+  for (const id of ['civicHall', 'councilPalace', 'citadel', 'stoneCastle', 'capitol']) state.buildings.add(id);
   startChapterFour();
 }
 
