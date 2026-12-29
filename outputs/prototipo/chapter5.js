@@ -164,12 +164,8 @@ function joinCaptain() {
   state.bench = { hero: { x, y }, army: { ...army, ...CAPTAIN.escort }, move: MAX_MOVE, asleep: false, destination: null, lastSafePosition: { x, y }, equipment: emptyEquipment() };
 }
 
-// Retratos provisionales: una inicial sobre un fondo de color.
+// Retrato provisional (una inicial sobre color) para quien aún no tenga dibujo.
 const initialPortrait = (letter, color) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="${color}"/><text x="32" y="44" font-size="34" font-family="serif" text-anchor="middle" fill="#f4e7c3">${letter}</text></svg>`)}`;
-Object.assign(PORTRAITS, {
-  'Capitana Ilvane': initialPortrait('I', '#2f6b4a'), 'Castellano Torvel': initialPortrait('T', '#6b4f2f'),
-  'Castellana Nerys': initialPortrait('N', '#2f4f6b'), 'Castellano Aelar': initialPortrait('A', '#5a3d6b'), Hydro: initialPortrait('H', '#31414f')
-});
 
 // --- Mapa ---
 function chapterFiveMap() {

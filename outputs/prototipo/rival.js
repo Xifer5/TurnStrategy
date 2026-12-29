@@ -12,7 +12,7 @@ BOSSES.rival = { name: RIVALS.orco.name, attack: 2, defense: 2, trait: 'El héro
 function nameRival() {
   const kind = RIVALS[rivalFaction()];
   BOSSES.rival.name = kind.name;
-  PORTRAITS[kind.name] = initialPortrait(kind.letter, '#7a2f26');
+  PORTRAITS[kind.name] ||= initialPortrait(kind.letter, '#7a2f26');
 }
 encounterFlags.rival = 'sk_rival';
 rewards.rival = { gold: 300, text: 'El héroe enemigo huye sin su ejército. Ganas 300 de oro.' };

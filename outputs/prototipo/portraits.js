@@ -1,6 +1,11 @@
 // Retratos de quienes hablan o mandan.
 const PORTRAITS = {
-  Mara: 'mara', Gorak: 'gorak', 'Jefa de los Corrales': 'jefa', 'Maestro forjador': 'forjador', 'Portavoz del Consejo': 'portavoz'
+  Mara: 'mara', Gorak: 'gorak', 'Jefa de los Corrales': 'jefa', 'Maestro forjador': 'forjador', 'Portavoz del Consejo': 'portavoz',
+  Consejero: 'consejero', 'El maestro mago': 'maestro', Maestro: 'maestro', 'El druida': 'druida',
+  'Capitana Elen': 'elen', 'Capitana Ilvane': 'ilvane', Hydro: 'hydro', Ozag: 'ozag', Archivista: 'archivista',
+  'Vecina del Vado': 'vecina', 'Jefe disidente': 'disidente',
+  'Castellano Torvel': 'torvel', 'Castellana Nerys': 'nerys', 'Castellano Aelar': 'aelar',
+  'Caudillo Urzag': 'urzag', 'Señor Aldemar': 'aldemar', 'Dama Saelin': 'saelin'
 };
 function portraitImg(name) {
   const img = document.createElement('img');

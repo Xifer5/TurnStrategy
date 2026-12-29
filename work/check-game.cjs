@@ -535,4 +535,9 @@ test('cada edificio élfico tiene su dibujo', ({ run }) => {
   for (const id of run("elfBuildings.map(item => item.id).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/art/elfos-edificios/${id}.webp`), id);
 });
 
+test('cada retrato con nombre tiene su archivo', ({ run }) => {
+  for (const [name, file] of Object.entries(JSON.parse(run('JSON.stringify(PORTRAITS)')))) assert(require('fs').existsSync(`outputs/prototipo/art/retratos/${file}.webp`), name);
+  assert(run('portraitImg("Hydro").src.endsWith("art/retratos/hydro.webp")'));
+});
+
 console.log(`${passed} pruebas del juego correctas`);
