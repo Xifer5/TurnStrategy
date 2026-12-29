@@ -77,7 +77,7 @@ const elfBuildings = [
 const ELF_CITY = { catalog: elfBuildings, units: elfRecruits, evolutions: elfEvolutions, hall: 'elfHall', fort: 'elfFort', training: 'elfDrill', look: 'elf' };
 
 // --- Castillos. El bastión aliado ya es «tuyo»; los otros tres se conquistan. ---
-const ELF_ART = 'art/cantoalba.webp';
+const ELF_ART = 'art/mapa/castillo-elfo.webp';
 const ELF_CASTLES = [
   { id: 'ally', at: '2,9', flag: 'allyTaken', name: 'Bastión del Anillo', short: 'Anillo', art: ELF_ART, city: ELF_CITY },
   { id: 'roots', at: '17,9', flag: 'rootsTaken', name: 'Castillo de las Raíces', short: 'Raíces', art: ELF_ART, city: ELF_CITY },
