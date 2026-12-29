@@ -1,5 +1,7 @@
 /* La paleta, las fuentes y las medidas del juego. Cualquier color nuevo sale de aquí. */
 :root {
+  color-scheme: dark;
+  scrollbar-color: var(--moss-400) transparent;
   /* Bosque: fondos y superficies */
   --ink-900: #0d1310; --ink-800: #141d18; --ink-700: #1d2721; --ink-600: #2a362c; --ink-500: #3b4935;
   /* Musgo y pergamino: bordes y texto */

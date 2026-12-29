@@ -50,6 +50,15 @@ function position(x, y) {
   return { left: probe.style.left, top: probe.style.top };
 }
 
+// En pantallas estrechas el tablero se desliza: al cambiar el turno, deja a la vista quién juega.
+function followTurn(unit) {
+  const field = $('.bf-field'), id = unit?.id;
+  if (!unit || battleUi.followed === id || !(field.scrollWidth > field.clientWidth)) return;
+  battleUi.followed = id;
+  const cell = battleUi.cells.get(`${unit.x},${unit.y}`);
+  if (cell) field.scrollLeft = cell.offsetLeft + cell.offsetWidth / 2 + (cell.offsetParent?.offsetLeft || 0) - field.clientWidth / 2;
+}
+
 function buildBoard() {
   const battle = battleUi.battle;
   const board = $('#battle-board');
@@ -65,6 +74,7 @@ function buildBoard() {
   $('#battle-log-toggle').setAttribute('aria-expanded', 'false');
   battleUi.cells.clear();
   battleUi.units.clear();
+  battleUi.followed = null;
   for (let y = 0; y < battle.rows; y++) {
     for (let x = 0; x < battle.cols; x++) {
       const cell = document.createElement('button');
@@ -412,6 +422,7 @@ function updateScreen() {
     cell.setAttribute('aria-label', `${label}${plan ? `. ${describe(plan)}` : ''}, columna ${x + 1}, fila ${y + 1}`);
     cell.tabIndex = (active ? unit?.id === active.id : k === '0,0') ? 0 : -1;
   }
+  followTurn(active);
   for (const [id, element] of battleUi.units) {
     const unit = Rules.unitById(battle, id);
     element.querySelector('.bf-count').textContent = unit.count;

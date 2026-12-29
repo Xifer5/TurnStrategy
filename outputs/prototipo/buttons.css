@@ -3,7 +3,7 @@
 /* Principal: la acción que hace avanzar. */
 .end-day, .primary-action:not(:disabled), .story-continue, .battle-result button, .bf-close, .bf-result-card button,
 .hs-actions form button, #map-editor button.editor-main,
-.title-menu button.primary, .intro-actions button.primary, dialog button.primary {
+.title-menu button.primary, .intro-actions button.primary, dialog button.primary, dialog.sheet button.sheet-main {
   background: linear-gradient(var(--gold-300), var(--gold-400) 45%, var(--gold-500));
   border: 1px solid var(--gold-600);
   color: var(--on-gold);
@@ -11,7 +11,7 @@
 }
 .end-day:hover:not(:disabled), .primary-action:not(:disabled):hover, .story-continue:hover, .bf-close:hover,
 .bf-result-card button:hover, #map-editor button.editor-main:hover:not(:disabled),
-.title-menu button.primary:hover, .intro-actions button.primary:hover, dialog button.primary:hover:not(:disabled) {
+.title-menu button.primary:hover, .intro-actions button.primary:hover, dialog button.primary:hover:not(:disabled), dialog.sheet button.sheet-main:hover {
   background: var(--gold-300);
 }
 
@@ -19,7 +19,7 @@
 .save-controls button, .panel-switch button, .map-roster button, .map-camera-controls button, .map-orders button,
 .mission-next-step button, .choice-questions button, .choice-again, .close-modal, .level-options button,
 .tv-actions button, .bf-actions button, .bf-corner button, #bf-hero-button, .hs-actions button,
-.title-menu button:not(.primary), .intro-actions button:not(.primary), dialog.sheet button:not(.primary),
+.title-menu button:not(.primary), .intro-actions button:not(.primary), dialog.sheet button:not(.primary):not(.sheet-main),
 #map-editor button:not(.tile):not(.editor-main), .quantity-bar button {
   background: var(--ink-700);
   border: 1px solid var(--gold-600);
@@ -28,7 +28,7 @@
 .save-controls button:hover, .panel-switch button:hover, .map-roster button:hover, .map-camera-controls button:hover,
 .map-orders button:hover:not(:disabled), .level-options button:hover, .tv-actions button:hover:not(:disabled),
 .bf-actions button:hover:not(:disabled), .bf-corner button:hover, #bf-hero-button:hover, .hs-actions button:hover:not(:disabled),
-.title-menu button:not(.primary):hover, dialog.sheet button:not(.primary):hover:not(:disabled) {
+.title-menu button:not(.primary):hover, dialog.sheet button:not(.primary):not(.sheet-main):hover:not(:disabled) {
   background: var(--ink-500);
   border-color: var(--gold-400);
 }
@@ -48,4 +48,28 @@ button:disabled, .primary-action:disabled { opacity: .5; cursor: default; }
 @media (max-width: 600px) {
   .topbar-right { grid-template-columns: 1fr auto; }
   .topbar-right .save-controls { grid-column: 1 / -1; flex-wrap: wrap; }
+}
+
+/* --- Campos, barras de desplazamiento y foco, iguales en todas partes. --- */
+input[type="text"], input[type="number"], input:not([type]), select, textarea {
+  background: var(--ink-900); color: var(--parchment-50);
+  border: 1px solid var(--gold-600); border-radius: var(--radius-m);
+  padding: 6px 10px; font: inherit; min-height: 36px;
+}
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--gold-400); }
+:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; }
+.bf-hex:focus-visible { outline: none; }
+
+/* --- Móvil: todo lo que se pulsa mide al menos 44 px. --- */
+@media (max-width: 600px) {
+  button:not(.bf-hex):not(.tile):not(.bf-unit), input, select { min-height: 44px; }
+  .save-controls button, #battle-log-toggle { min-width: 44px; }
+  summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .day-chip strong::before { content: "Día "; }
+  /* El tablero no se encoge: se desliza, con casillas que se puedan tocar. */
+  .bf-field { container-type: normal; overflow: auto; align-content: center; justify-items: start; }
+  #battle-board { width: 660px; }
+}
+@media (max-width: 600px) {
+  #map-editor button:not(.tile), #map-editor input, #map-editor select, #chronicle-body summary, button#bf-foe { min-height: 44px; }
 }
