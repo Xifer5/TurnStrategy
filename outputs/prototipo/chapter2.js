@@ -71,14 +71,15 @@ function chapterTwoMap() {
 }
 function setChapterMap(chapter) {
   applyChapterHero(chapter);
-  const map = chapter === 6 ? chapterSixMap() : chapter === 5 ? chapterFiveMap() : chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
+  const map = chapter === 0 ? skirmishMap() : chapter === 6 ? chapterSixMap() : chapter === 5 ? chapterFiveMap() : chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
   W = map.w; H = map.h;
-  document.querySelector('#map-dialog-title').textContent = chapter >= 5 ? 'El bosque élfico' : chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
+  document.querySelector('#map-dialog-title').textContent = chapter === 0 ? state.skirmish.map.nombre : chapter >= 5 ? 'El bosque élfico' : chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
   for (const target of [locations, terrainOverrides]) for (const k of Object.keys(target)) delete target[k];
   Object.assign(locations, map.locations);
   Object.assign(terrainOverrides, map.terrain);
 }
 function homeBase() {
+  if (state.chapter === 0) return skirmishHome();
   if (elfChapter()) return { x: 2, y: 9 };
   if (state.chapter === 4) return { x: 10, y: 5 };
   if (state.chapter === 3) return { x: 7, y: 7 };
@@ -170,7 +171,7 @@ const ARMY_LIMIT = 8;
 // Los castillos del capítulo en curso.
 // Los capítulos V y VI se juegan en tierra élfica.
 const elfChapter = () => state.chapter === 5 || state.chapter === 6;
-const castleList = () => elfChapter() ? ELF_CASTLES : STRONGHOLDS;
+const castleList = () => state.chapter === 0 ? skirmishCastles() : elfChapter() ? ELF_CASTLES : STRONGHOLDS;
 const takenStrongholds = () => castleList().filter(castle => state.flags[castle.flag]);
 const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + clanCity(castle.id).income(), 0);
 // Completa los datos que no tenían las partidas guardadas en el primer tramo.
@@ -192,6 +193,7 @@ function takeStronghold(id) {
   const clan = normalizeClan();
   foundClanCity(id);
   clan.takenDays.push(state.day);
+  if (state.chapter === 0) { state.skirmish.owners[id] = skirmishPlayer().id; return; }
   if (elfChapter()) return;
   syncChief();
   revealAround(10, 11);
@@ -209,7 +211,7 @@ function syncBridge() {
   locations['16,7'] = { name: 'Puente del Consejo', type: 'bridge', description: 'El Consejo ha bajado la cadena. El camino del este está abierto.' };
 }
 function strongholdHere() {
-  if (state.chapter !== 2 && !elfChapter()) return null;
+  if (![0, 2].includes(state.chapter) && !elfChapter()) return null;
   return takenStrongholds().find(castle => castle.at === key(state.hero.x, state.hero.y)) || null;
 }
 const atStronghold = () => Boolean(strongholdHere());

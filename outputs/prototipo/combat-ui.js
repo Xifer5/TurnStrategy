@@ -801,7 +801,7 @@ function renderBattle() {
     lesson: ['LECCIÓN DE PRUEBA · NO CUENTA', 'Muñecos y espíritus'],
     sorcerer: ['COMBATE FINAL · SANTUARIO', 'El santuario de Ozag']
   };
-  $('#screen-title').textContent = (titles[battle.scenario] || titles.quarryBandits)[1];
+  $('#screen-title').textContent = (titles[battle.scenario] || skirmishTitle(battle.scenario) || titles.quarryBandits)[1];
   updateScreen();
   if (inSetup()) $('#battle-begin').focus({ preventScroll: true });
   if (!battleUi.busy && !battle.result && activeUnit()?.side === 'enemy') order(Rules.aiAction(battle));

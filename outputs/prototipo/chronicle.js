@@ -240,6 +240,7 @@ function renderChronicle() {
   for (const button of document.querySelectorAll('[data-chronicle]')) button.setAttribute('aria-pressed', String(button.dataset.chronicle === chronicleTab));
 }
 function openChronicle() {
+  if (state.chapter === 0) { notify('La crónica es de la campaña: en una escaramuza no hay historia.'); return; }
   if (!state.campaignStarted) return;
   renderChronicle();
   const dialog = document.querySelector('#chronicle-dialog');

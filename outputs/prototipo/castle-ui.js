@@ -2,7 +2,7 @@
 // Se carga después de game.js y usa sus datos y reglas.
 const castleUi = { selected: null, split: false, window: null, city: null };
 const ARMY_SLOTS = 8;
-const clanChapter = () => [2, 3, 5, 6].includes(state.chapter);
+const clanChapter = () => [0, 2, 3, 5, 6].includes(state.chapter);
 const q = selector => document.querySelector(selector);
 
 function make(tag, className, html) {
@@ -389,7 +389,7 @@ function renderArmies() {
 
 function renderCastle() {
   const city = cityData();
-  q('#castle-screen').dataset.castle = city.id === 'cantoalba' ? '' : city.look || 'clan';
+  q('#castle-screen').dataset.castle = city.id === 'cantoalba' || city.look === 'human' ? '' : city.look || 'clan';
   q('#castle-income').textContent = `${city.income()} de oro al día`;
   q('#castle-build-status').textContent = city.builtToday ? 'Obra de hoy hecha' : '1 obra disponible hoy';
   if (castleUi.selected && !armyOf(castleUi.selected.side)[castleUi.selected.kind]) castleUi.selected = null;

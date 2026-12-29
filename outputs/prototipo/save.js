@@ -75,8 +75,9 @@ function loadGame(storageKey = SAVE_KEY) {
       revealed: new Set(saved.revealed || []), visited: new Set(saved.visited || []), gathered: new Set(saved.gathered || []), ownedSites: new Set(saved.ownedSites || []), buildings: new Set([...(saved.buildings || []), 'fort'])
     });
     state.campaignStarted = true;
-    setChapterMap(saved.chapter || 1);
-    state.chapter = saved.chapter || 1;
+    state.skirmish = saved.skirmish || null;
+    setChapterMap(saved.chapter ?? 1);
+    state.chapter = saved.chapter ?? 1;
     state.clan = saved.clan || null;
     state.study = saved.study || null;
     state.expedition = saved.expedition || null;
@@ -92,7 +93,7 @@ function loadGame(storageKey = SAVE_KEY) {
       revealAround(state.hero.x, state.hero.y);
       state.visited.add(key(state.hero.x, state.hero.y));
     }
-    state.chapter = saved.chapter || 1;
+    state.chapter = saved.chapter ?? 1;
     state.asleep = Boolean(saved.asleep);
     state.destination = saved.destination || null;
     state.army = { spearmen:0, archers:0, pikes:0, royalArchers:0, swordsmen:0, knights:0, trebuchets:0, griffins:0, ...(saved.army || {}) };

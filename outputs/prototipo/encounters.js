@@ -144,6 +144,7 @@ function endBattle(result) {
     gainExperience(b.scenario.startsWith('tower') || castleList().some(castle => castle.id === b.scenario) ? 200 : 120);
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
     if (castleList().some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
+    if (state.chapter === 0 && skirmishWon()) state.flags.pendingEnding = true;
     if (b.scenario === 'council') crownMara();
     if (b.scenario === 'sorcerer' || b.scenario === 'hydroTower') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
@@ -159,6 +160,7 @@ function endBattle(result) {
       if (state.chapter === 2 && !state.flags.gateTaken) regroupExpedition();
       else if (state.chapter === 3) state.army.clanRaiders = 8;
       else if (elfChapter()) state.army.elfScouts = 10;
+      else if (state.chapter === 0) regroupSkirmish();
       else state.army.spearmen = 3;
       state.move = 0;
     }
@@ -169,6 +171,7 @@ function endBattle(result) {
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
+      : state.chapter === 0 ? 'Mara regresa al punto de partida con una pequeña escolta. El enemigo sigue en su puesto.'
       : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'

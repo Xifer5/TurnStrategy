@@ -106,7 +106,7 @@ function endDay() {
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter === 0 ? 'Tus castillos' : elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
@@ -120,13 +120,13 @@ function endDay() {
   if (newWeek) {
     const before = { ...state.recruitStock };
     if (state.chapter === 1) replenishRecruitStock();
-    else if (clanChapter() && growClanStock()) events.lines.push(elfChapter() ? 'Llegan reclutas nuevos a tus castillos.' : 'Los clanes envían nuevos reclutas a tus castillos.');
+    else if (clanChapter() && growClanStock()) events.lines.push(elfChapter() || state.chapter === 0 ? 'Llegan reclutas nuevos a tus castillos.' : 'Los clanes envían nuevos reclutas a tus castillos.');
     const recruits = recruitData.filter(unit => state.recruitStock[unit.id] > (before[unit.id] || 0))
       .map(unit => `+${state.recruitStock[unit.id] - (before[unit.id] || 0)} ${unit.name.toLowerCase()}`);
     if (state.chapter === 1) events.lines.push(`Nueva semana. Reclutas disponibles: ${recruits.join(', ')}.`);
     if (state.chapter < 4 && state.world.growth < GROWTH_CAP) {
       state.world.growth = Math.min(GROWTH_CAP, state.world.growth + WEEKLY_GROWTH);
-      events.lines.push(`Las guarniciones orcas reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
+      events.lines.push(`Las guarniciones ${state.chapter === 0 ? 'enemigas' : 'orcas'} reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
     }
   }
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);

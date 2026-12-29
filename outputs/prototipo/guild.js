@@ -67,7 +67,7 @@ const spellInfo = id => CombatRules.spells[id] || adventureSpells[id];
 const outsideStudies = id => Boolean(state.study?.family && spellInfo(id).family && spellInfo(id).family !== state.study.family);
 // Mara aprende al estar en Cantoalba: basta con visitar el gremio.
 function learnFromGuild() {
-  const here = state.chapter === 2 || state.chapter === 5 ? strongholdHere()?.id : state.chapter === 3 ? heroAtCamp() && castleUi.city : heroAtCastle() && 'cantoalba';
+  const here = state.chapter === 3 ? heroAtCamp() && castleUi.city : clanChapter() ? strongholdHere()?.id : heroAtCastle() && 'cantoalba';
   if (!here) return [];
   const built = here === 'cantoalba' ? state.buildings : clanCity(here).built;
   const learned = [];

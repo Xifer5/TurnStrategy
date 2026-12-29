@@ -446,4 +446,28 @@ test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan',
   assert(run("(() => { try { MapFormat.read({}); return false; } catch { return true; } })()"));
 });
 
+test('escaramuza: dueños de castillo, guardianes por fuerza y varios castillos humanos', ({ run }) => {
+  assert(run("JSON.stringify(MapFormat.check(SKIRMISH_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
+  run('startSkirmish(SKIRMISH_ONE_DATA); sceneQueue.length = 0;');
+  assert(run("state.chapter === 0 && W === 20 && castleList().length === 4 && takenStrongholds().length === 1 && strongholdHere().name === 'Villa del Oeste'"));
+  assert(run("cityData().hall === 'townHall' && cityData().stock.spearmen === 12 && castleIncome() === 100 && state.army.spearmen === 40"));
+  assert(run("hostileEncounter(locations['5,9']) === 'c:5,9' && garrisonFor('c:17,5').troops.length === 5 && garrisonFor('g:13,8').troops.length === 2"));
+  // Tomar un segundo castillo humano: ciudad propia, con su reserva y sus obras.
+  run("Object.assign(state.hero, { x: 5, y: 9 }); startBattle('c:5,9'); endBattle('victory'); showScreen('map');");
+  assert(run("takenStrongholds().length === 2 && state.skirmish.owners['c:5,9'] === 'j1' && strongholdHere().name === 'Fuerte del Molino' && castleIncome() === 200"));
+  run("openStronghold(); const city = cityData(); construct(city.id, city.catalog.find(item => item.id === 'gallery'));");
+  assert(run("state.clan.cities['c:5,9'].built.includes('gallery') && !state.clan.cities['c:2,5'].built.includes('gallery')"));
+  run("showScreen('map'); for (let i = 0; i < 7; i++) { state.asleep = true; endDay(); if (state.screen !== 'map') showScreen('map'); }");
+  assert(run("state.clan.cities['c:2,5'].stock.spearmen > 12"));
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 0 && takenStrongholds().length === 2 && locations['13,2'].guard === 'g:13,2'"));
+  assert(!run('state.flags.pendingEnding'));
+  run("Object.assign(state.hero, { x: 17, y: 5 }); startBattle('c:17,5'); endBattle('victory');");
+  assert(run('skirmishWon() && state.flags.pendingEnding'));
+  run('openStoryEnding();');
+  assert(run('!state.flags.pendingEnding'));
+  run("Object.assign(state.hero, { x: 10, y: 1 }); startBattle('c:10,1'); endBattle('defeat');");
+  assert(run("state.hero.x === 2 && state.army.spearmen === 8"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

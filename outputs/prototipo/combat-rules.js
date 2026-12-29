@@ -714,7 +714,7 @@
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
     meleeSpots, engaged, litStones, warded, CHARGE_LIMIT, dischargeShare, boltDamage, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
-    create, ghosts, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
+    create, addScenario: (id, base) => { scenarios[id] = scenarios[base]; }, ghosts, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
   };
   root.CombatRules = api;
   if (typeof module !== 'undefined') module.exports = api;

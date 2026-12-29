@@ -8,6 +8,7 @@ const MapFormat = (() => {
   const FACTIONS = ['humano', 'orco', 'elfo'];
   // Piezas de historia: solo las usa la campaña, no las ofrece el editor.
   const STORY_PLACES = ['artifact', 'study', 'village', 'trail', 'orcCamp', 'tower', 'frontier'];
+  const STRENGTHS = ['debil', 'media', 'fuerte', 'muy-fuerte'];
   const PIECES = ['castillo', 'mina', 'cofre', 'recurso', 'guardian', 'lugar'];
 
   const at = ([x, y]) => `${x},${y}`;
@@ -58,7 +59,10 @@ const MapFormat = (() => {
       if (piece.tipo === 'cofre' && !isAmount(piece.oro)) fail(`Falta el oro del cofre${where}.`);
       if (piece.tipo === 'castillo' && !FACTIONS.includes(piece.faccion)) fail(`Facción desconocida${where}.`);
       if (piece.tipo === 'lugar' && !STORY_PLACES.includes(piece.clase)) fail(`Lugar desconocido${where}.`);
-      if (piece.tipo === 'guardian' && !piece.guardia) fail(`Los guardianes por fuerza llegan en la etapa 2${where}.`);
+      // Un guardián se describe por facción y fuerza; la campaña puede nombrar una guarnición concreta.
+      if (piece.tipo === 'guardian' && !piece.guardia && !(FACTIONS.includes(piece.faccion) && STRENGTHS.includes(piece.fuerza))) fail(`A un guardián le faltan facción o fuerza${where}.`);
+      if (piece.tipo === 'castillo' && piece.fuerza !== undefined && !STRENGTHS.includes(piece.fuerza)) fail(`Fuerza desconocida${where}.`);
+      if (piece.tipo === 'castillo' && piece.dueno !== undefined && !data.jugadores.some(player => player?.id === piece.dueno)) fail(`El dueño del castillo no es un jugador${where}.`);
     }
     for (const player of data.jugadores) {
       if (!isText(player?.id) || ids.has(player.id)) fail('Hay jugadores sin nombre o repetidos.');

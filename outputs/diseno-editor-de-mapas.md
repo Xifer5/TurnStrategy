@@ -1,6 +1,6 @@
 # Editor de mapas · diseño
 
-Estado: **etapa 1 programada** (formato y capítulo I); el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
+Estado: **etapas 1 y 2 programadas**; el resto es propuesta. Lo marcado como «Propuesta» son decisiones mías que puedes cambiar.
 
 ## 1. Qué es
 
@@ -117,8 +117,15 @@ Reglas del formato:
 - El cargador y la revisión están en `prototipo/map-format.js`; el capítulo I, en `prototipo/maps/capitulo-01.js`.
 - El mapa del capítulo va dentro de un archivo `.js` porque el juego se abre sin servidor y así no puede leer un `.json` suelto. El contenido son los mismos datos. Los mapas que importe el usuario serán `.json`.
 - La campaña usa dos cosas que el editor no ofrecerá: la pieza `lugar` (atalaya, santuario, aldea, rastro, avanzada, torre, frontera) y el campo `guardia`, que nombra una guarnición concreta. La victoria `historia` significa que manda el guion.
-- Los guardianes por facción y fuerza todavía no se admiten: son de la etapa 2.
 - La revisión rechaza nombres con `<` o `>`.
+
+### Lo programado en la etapa 2
+
+- La escaramuza está en `prototipo/skirmish.js` y el mapa de prueba, «Los dos pasos», en `prototipo/maps/escaramuza-01.js`. Se entra desde el menú de campaña nueva.
+- Un castillo tiene `dueno` (un jugador o nadie) y, si quiere, `fuerza` para su guarnición.
+- Hay varios castillos humanos: usan la misma pantalla y reglas de ciudad que orcos y elfos. Cantoalba sigue como estaba en la campaña.
+- Se gana al tomar los castillos del rival. Sin ejército no se pierde: se vuelve al punto de partida con una escolta.
+- El rival no recluta ni se mueve (etapa 3). El héroe sigue siendo Mara; los héroes genéricos están pendientes.
 
 ## 4. Pantallas
 
