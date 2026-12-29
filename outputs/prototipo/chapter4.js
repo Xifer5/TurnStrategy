@@ -26,26 +26,48 @@ function chapterFourMap() {
 
 Object.assign(SCENES, {
   c4Arrive: { title: 'El regreso', lines: [
-    ['', 'La ciudadela sigue en pie, pero nadie habla en voz alta. El consejo gobierna y el rey no ha despertado.'],
+    ['', 'La ciudadela sigue en pie, pero habla en voz baja. Han pasado muchas semanas y las conversaciones se cortan al paso de un desconocido.'],
+    ['', 'En la escalera de la cámara real hay tres niños. La mayor tiene once años y sujeta la mano del pequeño, de tres, para que no empuje la puerta.'],
+    ['', 'Su padre no ha muerto, así que ninguno puede ocupar su sitio. Gobierna el consejo, y cada consejero parece tener ya una opinión sobre quién debería venir después.'],
+    ['', 'Al final del corredor, su maestro. Está más delgado. Carraspea dos veces antes de poder decir nada.'],
+    ['El maestro mago', 'Llegas tarde. Tengo tres estanterías sin ordenar desde que te fuiste.'],
+    ['Mara', 'Yo también me alegro de verle, maestro.'],
+    ['', 'Él la abraza. No lo hacía desde que ella era niña.'],
     ['Consejero', 'Llévame a su cámara.']
   ] },
   c4Curse: { title: 'Un diagnóstico distinto', lines: [
+    ['', 'El consejero conoce al rey desde que nació, y antes conoció a su padre. Se queda mucho rato de pie junto a la cama antes de tocarlo.'],
     ['Consejero', 'Habéis tratado de encontrar una sustancia. Habéis buscado su rastro, su origen, aquello que pudiera neutralizarla.'],
     ['Mara', 'Mi maestro temía que fuera un veneno antiguo.'],
     ['Consejero', 'Fue una sospecha razonable. Pero esto no es un veneno.'],
+    ['', 'Pasa la mano sobre el pecho del rey sin rozarlo. Bajo la piel asoman unas marcas oscuras que un momento antes no estaban, y vuelven a hundirse.'],
     ['Mara', 'Entonces, ¿qué le han hecho?'],
-    ['Consejero', 'Lo han maldecido.']
+    ['Consejero', 'Lo han maldecido.'],
+    ['El maestro mago', 'Llevamos meses dándole antídotos.'],
+    ['Consejero', 'Y sosteniéndolo en estasis. Eso es lo único que lo ha mantenido vivo. No os reprochéis lo primero sin agradeceros lo segundo.'],
+    ['Mara', '¿Y cuánto puede durar así?'],
+    ['El maestro mago', 'Los sanadores se turnan. La semana pasada uno cayó al suelo en mitad de su turno. Cada vez aguantamos menos.'],
+    ['Consejero', 'La estasis no cura: detiene la caída mientras haya quien la sostenga. Cuando no lo haya, la maldición seguirá donde la dejó.'],
+    ['', 'Si el rey muere, hay una hija mayor, un hijo varón y una ley que no dice con claridad cuál va primero. Nadie en la cámara necesita oírlo.']
   ] },
-  c4Relics: { title: 'Las tres reliquias', lines: [
-    ['Consejero', 'Para curarlo harán falta tres reliquias.'],
-    ['Consejero', 'Dos están en los reinos élficos. De la tercera no sé nada.'],
-    ['Mara', 'Entonces empezamos por las dos que sabemos dónde buscar.']
+  c4Relics: { title: 'Lo que el consejero pide', lines: [
+    ['Consejero', 'Dejadnos solos, por favor. A Mara, no.'],
+    ['', 'Se sienta. Por primera vez desde el santuario del brujo, parece cansado.'],
+    ['Consejero', 'Para curarlo harán falta tres reliquias. Con ellas reunidas se puede conjurar contra la maldición; sin ellas, solo acompañarlo.'],
+    ['Consejero', 'Dos están en los reinos de mi pueblo. De la tercera no sé nada, y no voy a fingir que sí.'],
+    ['Mara', '¿Irá usted a buscarlas?'],
+    ['Consejero', 'No puedo dejarlo. Si la maldición cambia, alguien tiene que reconocerlo, y aquí solo yo sé qué está mirando.'],
+    ['Consejero', 'Hace más de doscientos años pedí servir a esta casa sin poder ninguno. No voto, no firmo, no doy órdenes. Nunca me había pesado tanto.'],
+    ['Consejero', 'No puedo mandarte. Te lo pido.']
   ] },
   c4Ring: { title: 'El anillo', lines: [
-    ['Consejero', 'Yo me quedo con él. Alguien que conozca esta maldición tiene que velarlo.'],
-    ['Consejero', 'Toma mi anillo. Hay un bastión que te reconocerá como aliada cuando lo vea.'],
-    ['Mara', '¿Solo uno?'],
-    ['Consejero', 'No puedo prometerte más.']
+    ['', 'El consejero se quita el anillo. Le cuesta: la marca que deja en el dedo es muy vieja.'],
+    ['Consejero', 'Hay un bastión que te reconocerá como aliada cuando lo vea. No te prometo que te crean, ni que te entreguen nada.'],
+    ['Mara', '¿Solo un bastión?'],
+    ['Consejero', 'No puedo prometerte más. Mi pueblo no es una sola voz.'],
+    ['Consejero', 'Me sacaste de una jaula cuando venías a buscarme para otra cosa. Ahora te pido otra cosa más. No creas que no lo sé.'],
+    ['Mara', 'Cuide de él.'],
+    ['Consejero', 'Cuida tú de volver. No solo con las reliquias.']
   ] },
   c4Archive: { title: 'El archivo', lines: [
     ['Archivista', 'Dos de esos objetos figuran en inventarios élficos antiguos. El tercero no aparece en ninguno.'],
@@ -61,29 +83,76 @@ itemCatalog.left_hand_ring = { name: 'Anillo de la Mano Izquierda', slot: 'leftR
 
 // --- El examen: tres cosas que mirar. No se puede fallar. ---
 const EXAM_CLUES = [
-  { id: 'pulse', title: 'El pulso de la estasis', text: 'El consejero escucha un rato largo. «Los vuestros han hecho bien su trabajo: lo sostienen».' },
-  { id: 'hands', title: 'Las manos del rey', text: 'Ni manchas ni quemaduras. Nada que haya entrado por la piel o por la boca ha dejado rastro.' },
-  { id: 'notes', title: 'Las notas de los sanadores', text: 'Cada antídoto que probaron está anotado. Ninguno hizo nada, ni para bien ni para mal.' }
+  { id: 'pulse', title: 'El pulso de la estasis', text: 'Entre un latido y el siguiente caben diez de los de Mara. El consejero escucha un rato largo. «Los vuestros han hecho bien su trabajo: lo sostienen. Pero el hueco entre latidos no es igual que ayer, ¿verdad?». Un sanador asiente sin abrir los ojos.' },
+  { id: 'hands', title: 'Las manos del rey', text: 'Ni manchas ni quemaduras. En la derecha queda la señal del sello real, que le quitaron para que el consejo no tuviera que decidir quién lo guarda. Nada que haya entrado por la piel o por la boca ha dejado rastro.' },
+  { id: 'notes', title: 'Las notas de los sanadores', text: 'Cada antídoto está anotado con fecha y firma. Ninguno hizo nada, ni para bien ni para mal. En el margen, con la letra de tu maestro: «¿Y si no es un veneno?». Está tachado.' }
 ];
 
-// --- Los maestros: Mara puede contar lo que le pasa, una parte o nada. ---
+// --- Los maestros: recuerdos, preguntas y, si Mara quiere, lo que le pasa. ---
 const MASTERS = {
   druid: {
     name: 'El druida', scene: 'Claro del druida',
-    open: [['Mara', 'Hay algo que quería contarte desde antes de volver. Ahora que estoy aquí, preferiría hablar de cualquier otra cosa.'], ['El druida', 'Entonces empieza por eso.']],
+    memory: [
+      ['', 'La casa del bosque huele igual que cada verano: humo, corteza y algo que se está secando en las vigas. Aquí Mara solo venía una vez al año. Se pasaba los otros meses esperándolo.'],
+      ['', 'Un zorro cojo levanta la cabeza desde el umbral, la reconoce y se queja de que ha tardado mucho.'],
+      ['El druida', 'Lleva toda la primavera preguntando por ti. Le dije que tenías cosas de gente.'],
+      ['Mara', 'Había algo que quería contarte desde antes de volver. Ahora que estoy aquí, preferiría hablar de cualquier otra cosa.'],
+      ['El druida', 'Entonces empieza por eso.']
+    ],
+    topics: [
+      ['first', 'Recordar el primer verano', [
+        ['Mara', 'Tenía siete años y quise que un mirlo dejara de cantar. Le grité.'],
+        ['El druida', 'Y él te contestó. Te asustaste tanto que lloraste hasta la cena.'],
+        ['Mara', 'Me dijo que yo estaba debajo de su nido.'],
+        ['El druida', 'Nadie te había enseñado todavía que una criatura que hace ruido suele estar diciendo algo. Ese verano no te enseñé ni un solo conjuro. Solo a callarte.']
+      ]],
+      ['other', 'Preguntar por tu primer maestro', [
+        ['El druida', 'Me escribió cuando te marchaste. Cuatro páginas, y tres eran sobre si habrías llevado ropa de abrigo.'],
+        ['Mara', 'A mí me dijo que volviera con los calderos limpios.'],
+        ['El druida', 'Contigo no sabe decirlo. Yo te veo un mes al año y soy el que cuenta historias. Él te ha visto tener fiebre. No confundas lo que se echa de menos con lo que se debe.']
+      ]],
+      ['king', 'Preguntar qué piensa de la maldición', [
+        ['El druida', 'Los animales de la ciudadela llevan semanas lejos del ala del rey. Los pájaros no anidan en esa cornisa.'],
+        ['Mara', '¿Desde cuándo?'],
+        ['El druida', 'Desde antes de que cayera enfermo, o eso dicen las palomas. No son buenas con las fechas. No sé qué significa, y no voy a inventarlo.']
+      ]]
+    ],
     replies: {
-      all: [['Mara', 'Me dio miedo descubrir que podía gustarme hacer daño. Y luego supe a quiénes vencí, y me había sentido grande.'], ['', 'El druida no responde enseguida. Tampoco aparta la vista.'], ['El druida', 'No voy a decirte que no importa. Vuelve. Lo hablaremos las veces que haga falta.']],
-      part: [['Mara', 'Me dio miedo descubrir que podía gustarme hacer daño.'], ['El druida', 'Te ha costado decirlo. Cuando quieras contar el resto, sigo aquí.']],
-      none: [['Mara', '¿Cómo ha estado el bosque?'], ['El druida', 'Creciendo sin preguntarnos. Siéntate un rato.']]
+      all: [['Mara', 'Me dio miedo descubrir que podía gustarme hacer daño. Mandé castigar a uno de los míos, y me gustó. Y luego supe que a quienes vencí eran viejos y muchachos, y ya me había sentido grande.'], ['', 'El druida no responde enseguida. Tampoco aparta la vista. El zorro sí.'], ['El druida', 'Te enseñé a entender a lo que sufre. Que ahora sepas lo que se siente del otro lado no borra eso. Te obliga a elegirlo.'], ['Mara', '¿Y si elijo mal?'], ['El druida', 'No voy a decirte que no importa. Vuelve. Lo hablaremos las veces que haga falta.']],
+      part: [['Mara', 'Me dio miedo descubrir que podía gustarme hacer daño.'], ['El druida', 'Te ha costado decirlo. Hay algo más detrás; lo noto en cómo te sientas. Cuando quieras contar el resto, sigo aquí.']],
+      none: [['Mara', '¿Cómo ha estado el bosque?'], ['El druida', 'Creciendo sin preguntarnos. Siéntate un rato.'], ['', 'Se quedan callados hasta que oscurece. Él no insiste. Mara casi lo desea.']]
     }
   },
   mage: {
     name: 'El maestro mago', scene: 'Torre del mago',
-    open: [['El maestro mago', 'Has ido más lejos de lo que yo habría sabido enseñarte. Cuéntame.']],
+    memory: [
+      ['', 'La torre está como la dejó, salvo por el polvo. Su pupitre sigue junto a la ventana, con la pata calzada con un trozo de pizarra.'],
+      ['', 'Aquí aprendió a leer. Aquí la trajo él con cuatro años, huérfana, después de verla encender una vela sin tocarla.'],
+      ['El maestro mago', 'Has ido más lejos de lo que yo habría sabido enseñarte. Siéntate. No ahí, ahí hay tinta.']
+    ],
+    topics: [
+      ['first', 'Recordar cómo te encontró', [
+        ['Mara', '¿Se acuerda de la vela?'],
+        ['El maestro mago', 'Me acuerdo de que mordiste al portero.'],
+        ['El maestro mago', 'Yo no sabía cuidar de una niña. Sabía de sellos y de gramática. Te enseñé las letras porque era lo único que se me ocurrió hacer contigo por las noches, cuando no querías dormir.'],
+        ['', 'Mara siempre había creído que las lecciones nocturnas eran un castigo.']
+      ]],
+      ['other', 'Preguntar por el druida', [
+        ['El maestro mago', 'Supongo que ya has ido a verlo. O irás. Antes que a ninguna otra parte.'],
+        ['Mara', 'He venido aquí.'],
+        ['El maestro mago', 'Es mi amigo desde antes de que nacieras, y es mejor que yo en muchas cosas. Eso puedo soportarlo. Lo que me costaba era la cara que ponías al volver del bosque.'],
+        ['El maestro mago', 'Te mandaba fregar calderos. No era por los calderos. Fue injusto y lo sabía mientras lo hacía.']
+      ]],
+      ['general', 'Preguntar qué le costó enviarte', [
+        ['El maestro mago', 'El general me debía un favor y una amistad de treinta años. Gasté las dos cosas.'],
+        ['Mara', 'Me dio el peor bastión del reino.'],
+        ['El maestro mago', 'Y yo le di las gracias. Volví aquí y estuve una hora sentado en tu pupitre, preguntándome si te había abierto un camino o te había mandado a morir por una corazonada mía sobre un veneno. Que además era equivocada.']
+      ]]
+    ],
     replies: {
-      all: [['Mara', 'Vencí a viejos y a muchachos y creí que era una gran guerrera. Y antes descubrí que me gustaba castigar.'], ['El maestro mago', 'Te envié con muy poco. Esa parte me corresponde a mí; la otra no puedo quitártela.']],
-      part: [['Mara', 'Las tierras que crucé no tenían a su ejército. Yo creí que las había vencido por buena.'], ['El maestro mago', 'Saberlo ahora duele. No saberlo nunca habría sido peor.']],
-      none: [['Mara', 'He traído al consejero. Lo demás puede esperar.'], ['El maestro mago', 'Como quieras. La puerta no se cierra.']]
+      all: [['Mara', 'Vencí a viejos y a muchachos y creí que era una gran guerrera. Y antes descubrí que me gustaba castigar.'], ['', 'El maestro se quita los anteojos y los limpia mucho más tiempo del necesario.'], ['El maestro mago', 'Te envié con muy poco, a un sitio donde nadie iba a decirte que pararas. Esa parte me corresponde a mí. La otra no puedo quitártela.'], ['Mara', '¿Todavía me quiere enseñar?'], ['El maestro mago', 'Qué pregunta más tonta. Te eduqué mejor que eso.']],
+      part: [['Mara', 'Las tierras que crucé no tenían a su ejército. Yo creí que las había vencido por buena.'], ['El maestro mago', 'Saberlo ahora duele. No saberlo nunca habría sido peor. Y yo también me equivoqué de cabo a rabo con lo del veneno: tenemos la tarde para estar avergonzados los dos.']],
+      none: [['Mara', 'He traído al consejero. Lo demás puede esperar.'], ['El maestro mago', 'Como quieras. La puerta no se cierra. Nunca se ha cerrado bien, además.']]
     }
   }
 };
@@ -111,16 +180,36 @@ const el = (tag, className, text) => Object.assign(document.createElement(tag), 
 const choiceButton = (text, className, onclick) => Object.assign(el('button', className, text), { type: 'button', onclick });
 const closeChamber = () => document.querySelector('#chamber-dialog').close();
 
+// El consejero no puede ordenar: pide, y Mara puede preguntar antes de contestar.
+const QUEST_QUESTIONS = [
+  ['¿Por qué yo, y no uno de los héroes del rey?', 'Porque ellos fueron a buscar un culpable o un antídoto, y algunos aún no han vuelto. Tú fuiste a buscar a alguien que supiera más que tú. Para esto hace falta eso.'],
+  ['¿Qué son esas reliquias?', 'Cosas anteriores a este reino. Sé en qué tierras se guardan; no quién te dejará tocarlas. Lo que sé de cómo actúan te lo diré cuando las tenga delante, y no antes: a medias sería peligroso.'],
+  ['¿Quién le ha hecho esto?', 'No lo sé. Una maldición así no la aprende cualquiera. Tres reyes vecinos ganarían con su muerte, y eso no prueba que haya sido ninguno.'],
+  ['¿Y si no llego a tiempo?', 'Entonces habrás hecho el camino y él habrá muerto igual. No voy a decirte que no puede pasar. Tres niños se quedarán sin padre, y el consejo discutirá cuál de ellos manda antes de que lo entierren.']
+];
+function openPetition(answer = '') {
+  const note = el('p', 'choice-answer', answer);
+  note.setAttribute('role', 'status');
+  const questions = el('div', 'choice-questions');
+  questions.append(...QUEST_QUESTIONS.map(([question, reply]) => choiceButton(question, '', () => openPetition(`«${reply}»`))));
+  dialogOf('Lo que el consejero pide', el('p', '', '«No puedo mandarte. Te lo pido». El consejero espera. Pregunta lo que necesites antes de contestar.'),
+    questions, note,
+    choiceButton('Iré a buscar las reliquias', 'sheet-main', acceptQuest),
+    choiceButton('Todavía no', 'choice-again', closeChamber));
+}
+function acceptQuest() {
+  if (!state.flags.curseKnown || state.flags.ringGiven) return false;
+  giveItem('left_hand_ring');
+  state.flags.ringGiven = true;
+  closeChamber();
+  playScene('c4Ring');
+  saveGame(true); renderMap();
+  return true;
+}
+
 function openChamber() {
   const four = chapterFour();
-  if (state.flags.curseKnown) {
-    if (state.flags.ringGiven) return openStudyChoice();
-    giveItem('left_hand_ring');
-    state.flags.ringGiven = true;
-    playScene('c4Ring');
-    saveGame(true); renderMap();
-    return;
-  }
+  if (state.flags.curseKnown) return state.flags.ringGiven ? openStudyChoice() : openPetition();
   const note = el('p', 'choice-answer');
   note.setAttribute('role', 'status');
   const clues = el('div', 'choice-questions');
@@ -140,20 +229,28 @@ function openChamber() {
     choiceButton('Salir', 'choice-again', closeChamber));
 }
 
-function openMaster(id) {
+function openMaster(id, topic = '') {
   const master = MASTERS[id];
   if (!state.flags.curseKnown) return notify('Antes hay que saber qué le pasa al rey.');
   if (!spendVisit(id)) return notify('No quedan jornadas antes de que la estasis flaquee.');
   saveGame(true); renderMap();
-  const told = chapterFour().told[id];
+  const four = chapterFour(), told = four.told[id];
+  four.heard ||= {};
+  const heard = four.heard[id] ||= [];
+  if (topic && !heard.includes(topic)) heard.push(topic);
+  const asked = master.topics.find(([key]) => key === topic);
   const lines = el('div');
-  lines.append(...dialogueLines(told ? [...master.open, ...master.replies[told]] : master.open));
-  const options = el('div', 'choice-questions');
+  // Tras preguntar algo, se muestra solo esa conversación.
+  lines.append(...dialogueLines(asked ? asked[2] : told ? master.replies[told] : master.memory));
+  const topics = el('div', 'choice-questions'), options = el('div', 'choice-questions');
+  topics.append(...master.topics.map(([key, label]) => choiceButton(`${heard.includes(key) ? '✓ ' : ''}${label}`, '', () => openMaster(id, key))));
   if (!told) options.append(...TELL_OPTIONS.map(([option, label]) => choiceButton(label, '', () => {
-    chapterFour().told[id] = option;
+    four.told[id] = option;
     saveGame(true); openMaster(id);
   })));
-  dialogOf(master.scene, lines, options, choiceButton(told ? 'Despedirse' : 'Todavía no', 'choice-again', closeChamber));
+  dialogOf(master.scene, lines, topics,
+    ...(told ? [] : [el('p', 'choice-label', 'LO QUE TE PASA · SOLO SI QUIERES'), options]),
+    choiceButton(told ? 'Despedirse' : 'Todavía no', 'choice-again', closeChamber));
 }
 
 function visitPlace(id, scene) {
@@ -236,8 +333,18 @@ function chooseStaff(id) {
 function staffScene(id) {
   const told = chapterFour().told;
   const mine = id === 'mage'
-    ? [['El maestro mago', 'Era del mío antes que mío. Úsalo para algo de lo que puedas hablar después.'], ['El druida', 'No me has quitado nada. El bosque sigue donde estaba, y yo también.']]
-    : [['El druida', 'No es un arma. Recuerda a quien cae, y a veces lo devuelve.'], ['El maestro mago', 'Me habría gustado que fuera el mío. Te seguiré enseñando lo que sepa.']];
+    ? [['', 'El maestro le tiende un bastón gastado justo donde apoya la mano. El druida ya ha dejado el suyo contra la pared.'],
+      ['El maestro mago', 'Era del mío antes que mío. Cuando tenías seis años intentaste usarlo para alcanzar un tarro. Te castigué y luego me reí una hora, sin que me vieras.'],
+      ['El maestro mago', 'Úsalo para algo de lo que puedas hablar después.'],
+      ['Mara', '¿Y tú?'],
+      ['El druida', 'No me has quitado nada. El bosque sigue donde estaba, y yo también. Este verano el zorro volverá a preguntar.'],
+      ['', 'El maestro mago carraspea dos veces, no le salen las palabras y le acomoda el cuello de la capa.']]
+    : [['', 'El druida le tiende una rama que nadie cortó: la recogió del suelo. El maestro mago sostiene la suya un momento más y luego la baja.'],
+      ['El druida', 'No es un arma. Recuerda a quien cae, y a veces lo devuelve.'],
+      ['El maestro mago', 'Me habría gustado que fuera el mío.'],
+      ['', 'Lo dice sin carraspear. Es la primera vez que Mara le oye pedir algo así de claro.'],
+      ['Mara', 'Maestro, yo aprendí a leer en su bastón. Las muescas.'],
+      ['El maestro mago', 'Entonces ya lo llevas puesto. Ve. Te seguiré enseñando lo que sepa.']];
   if (told[id] === 'all') mine.push(['Mara', 'Sabe lo que hice y aun así me lo da.'], [id === 'mage' ? 'El maestro mago' : 'El druida', 'Por eso mismo. No te absuelve: te acompaña.']);
   return mine;
 }

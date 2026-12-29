@@ -286,6 +286,7 @@ test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }
   assert(run("state.chapter === 4 && !state.army.clanRaiders && !state.bench && state.resources.gold <= 1500 && !spendVisit === false"));
   assert(run("locations['7,5'].type === 'chamber' && daysLeft() === 3 && chapterFourAction(locations['2,2']).disabled"));
   run("state.flags.curseKnown = true; openChamber();");
+  assert(run("!state.flags.ringGiven && acceptQuest() && !acceptQuest()"), 'el anillo se entrega al aceptar la petición');
   assert(run("state.flags.ringGiven && state.inventory.includes('left_hand_ring')"));
   run("openMaster('druid'); state.clan.four.told.druid = 'part'; openMaster('druid'); visitPlace('archive', 'c4Archive'); openMaster('mage'); visitPlace('home', 'c4Home');");
   assert(run("daysLeft() === 0 && !state.clan.four.visits.includes('home') && state.clan.four.visits.length === 3"));
@@ -321,7 +322,7 @@ test('la portada se abre al arrancar y cargar una partida la cierra', ({ run, no
 });
 
 test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) => {
-  run("startChapterFourDirect(); sceneQueue.length = 0; state.flags.curseKnown = true; openChamber(); openStudyChoice();");
+  run("startChapterFourDirect(); sceneQueue.length = 0; state.flags.curseKnown = true; openChamber(); acceptQuest(); sceneQueue.length = 0; openMaster('druid'); openMaster('druid', 'first'); closeChamber(); openStudyChoice();");
   assert(run('!readyToLeave()'));
   const before = run('JSON.stringify([state.army, state.heroMagic, state.spells, state.heroStats.xp])');
   run("startLesson('staff', 'druid'); state.battle.result = 'victory'; endBattle('victory'); state.battle = null;");
@@ -332,7 +333,7 @@ test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) 
   run("state.resources.gold = 1000; openCastle();");
   assert(run("cityData().name === 'Bastión de Cantoalba' && !cityData().present() && state.recruitStock.spearmen > 0"));
   run("showScreen('map'); state.hero = { x: 2, y: 5 }; openHome(); sceneQueue.length = 0;");
-  assert(run("cityData().present() && daysLeft() === 2"));
+  assert(run("cityData().present() && daysLeft() === 1 && state.clan.four.heard.druid.includes('first')"));
   run("showScreen('map');");
   run("leaveCitadel(); saveGame(true); state.study = null; loadGame();");
   assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 1100"));
