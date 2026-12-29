@@ -304,8 +304,8 @@ function openDeparture() {
     `Oro: ${state.resources.gold}. Jornadas sin gastar: ${daysLeft()}.`
   ].map(text => el('li', '', text)));
   dialogOf('Fin del capítulo IV', lines, el('p', 'choice-label', 'ESTO CRUZA AL CAPÍTULO V · EL ANILLO Y LA ACUSACIÓN'), list,
-    el('p', '', 'El capítulo V todavía está en preparación.'),
-    choiceButton('Volver al menú principal', 'sheet-main', () => { closeChamber(); showOpeningScreen(); }),
+    choiceButton('Partir al capítulo V →', 'sheet-main', confirmElfRoad),
+    choiceButton('Volver al menú principal', 'choice-again', () => { closeChamber(); showOpeningScreen(); }),
     choiceButton('Seguir en la ciudadela', 'choice-again', closeChamber));
 }
 function leaveCitadel() {

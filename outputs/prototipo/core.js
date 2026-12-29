@@ -187,7 +187,11 @@ const unitSpriteOrder = [
   'wisp', 'ashguards', 'fortArchers', 'warden'
 ];
 
+// Tropas sin dibujo propio todavía: toman prestado otro, teñido.
+const spriteAliases = {};
 function unitSprite(kind) {
+  const alias = spriteAliases[kind];
+  if (alias) { const borrowed = unitSprite(alias.base); borrowed.style.filter = alias.filter; return borrowed; }
   const index = Math.max(0, unitSpriteOrder.indexOf(kind));
   const sprite = document.createElement('span');
   sprite.className = 'unit-sprite';

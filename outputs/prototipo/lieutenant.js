@@ -7,8 +7,8 @@ const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [
 function returnBenchItems() { state.inventory.push(...Object.values(state.bench?.equipment || {}).filter(Boolean)); }
 const leaderName = () => isLieutenant() ? LIEUTENANT.name : 'Mara';
 const benchName = () => isLieutenant() ? 'Mara' : LIEUTENANT.name;
-const leaderSprite = lieutenant => unitSprite(lieutenant ? 'clanBreakers' : 'hero');
-const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: 0, power: 1, schools: {}, morale: 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
+const leaderSprite = lieutenant => unitSprite(lieutenant ? LIEUTENANT.sprite || 'clanBreakers' : 'hero');
+const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: LIEUTENANT.magic || 0, power: LIEUTENANT.power || 1, schools: { ...LIEUTENANT.schools }, morale: 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
 const maraArmy = () => isLieutenant() ? state.bench.army : state.army;
 const benchAt = k => Boolean(state.bench && key(state.bench.hero.x, state.bench.hero.y) === k);
 const heroesTogether = () => Boolean(state.bench && Math.abs(state.hero.x - state.bench.hero.x) + Math.abs(state.hero.y - state.bench.hero.y) <= 1);
@@ -34,7 +34,7 @@ function loseLieutenant() {
 }
 function hireBlocked() {
   if (state.bench) return `${LIEUTENANT.name} ya está contigo.`;
-  if (!strongholdHere()) return 'Mara debe estar en el castillo.';
+  if (!strongholdHere() || (state.chapter === 5 && strongholdHere().id !== 'ally')) return state.chapter === 5 ? 'Solo se la recluta en el Bastión del Anillo.' : 'Mara debe estar en el castillo.';
   return state.resources.gold < LIEUTENANT.cost ? 'Oro insuficiente.' : '';
 }
 function hireLieutenant() {
@@ -54,7 +54,7 @@ function battleBlocked(scenario) {
 
 // --- Castillos lejanos ---
 // Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
-const remoteOrders = () => Boolean(state.clan?.title);
+const remoteOrders = () => (state.chapter === 2 || state.chapter === 3) && Boolean(state.clan?.title);
 const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} ${state.chapter === 3 ? 'en el campamento, nadie entrega reclutas' : 'delante, aquí nadie mueve una piedra'}.`;
 function visitCastle(castle) {
   if (strongholdHere() === castle) openStronghold();
@@ -145,15 +145,16 @@ function openExchange() {
 // --- Contratarlo desde un castillo del clan ---
 function renderHireButton() {
   const button = document.querySelector('#tv-lieutenant');
-  button.hidden = state.chapter !== 2 || Boolean(state.bench);
+  button.hidden = (state.chapter !== 2 && state.chapter !== 5) || Boolean(state.bench);
   if (button.hidden) return;
-  button.title = hireBlocked() || `${LIEUTENANT.name}, lugarteniente del clan: ${LIEUTENANT.cost} de oro, llega con 8 saqueadores`;
+  button.querySelector('span').textContent = state.chapter === 5 ? 'Capitana' : 'Lugarteniente';
+  button.title = hireBlocked() || `${LIEUTENANT.name}: ${LIEUTENANT.cost} de oro, llega con su escolta`;
   button.setAttribute('aria-disabled', String(Boolean(hireBlocked())));
 }
 document.querySelector('#tv-lieutenant').addEventListener('click', () => {
   const reason = hireBlocked();
   if (reason) { setCastleStatus(reason); return; }
-  if (!window.confirm(`${LIEUTENANT.name} manda por ti donde tú no estás. Cuesta ${LIEUTENANT.cost} de oro y llega con 8 saqueadores del clan. ¿Contratarlo?`)) return;
+  if (!window.confirm(`${LIEUTENANT.name} manda por ti donde tú no estás. Cuesta ${LIEUTENANT.cost} de oro y llega con su escolta. ¿Sumar a tu expedición?`)) return;
   hireLieutenant();
   renderCastle(); renderResources();
   setCastleStatus(`✓ ${LIEUTENANT.name} está a tus órdenes. Selecciónalo en el mapa.`);

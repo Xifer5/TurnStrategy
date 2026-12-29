@@ -84,16 +84,16 @@ function maraSheet() {
 function lieutenantSheet() {
   const magic = id => id === 'power' || id === 'knowledge';
   return {
-    level: 'Lugarteniente del clan',
-    primary: id => magic(id) ? 0 : LIEUTENANT[id] + equipmentBonus(id),
+    level: LIEUTENANT.title || 'Lugarteniente del clan',
+    primary: id => magic(id) ? (id === 'power' && LIEUTENANT.power || 0) : LIEUTENANT[id] + equipmentBonus(id),
     bonus: id => magic(id) ? 0 : equipmentBonus(id),
     traits: [
-      ['⚒', 'Especialidad', 'Mando del clan', 'Lleva tropas donde Mara no está. No asalta castillos y, si cae, se pierde.'],
+      ['⚒', 'Especialidad', ...(LIEUTENANT.trait || ['Mando del clan', 'Lleva tropas donde Mara no está. No asalta castillos y, si cae, se pierde.'])],
       ['★', 'Experiencia', '—', 'No sube de nivel.'],
-      ['✧', 'Magia', '0 / 0', 'No lanza hechizos.'],
+      ['✧', 'Magia', LIEUTENANT.magic ? `${LIEUTENANT.magic} / ${LIEUTENANT.magic}` : '0 / 0', LIEUTENANT.magic ? 'La recupera antes de cada combate.' : 'No lanza hechizos.'],
       ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
-      ['🔥', 'Elemental', rankName(0), 'No lanza hechizos.'],
-      ['✚', 'Arcana', rankName(0), 'No lanza hechizos.'],
+      ['🔥', 'Elemental', rankName(LIEUTENANT.schools?.elemental || 0), LIEUTENANT.magic ? 'En combate.' : 'No lanza hechizos.'],
+      ['✚', 'Arcana', rankName(LIEUTENANT.schools?.vital || 0), LIEUTENANT.magic ? 'En combate.' : 'No lanza hechizos.'],
       ['⚑', 'Moral', '0', 'Sus tropas no reciben moral.'],
       ['♣', 'Suerte', '0', 'Sus tropas no reciben suerte.']
     ]

@@ -135,19 +135,20 @@ function endBattle(result) {
     if (b.scenario === 'raid') state.world.raid = null;
     else state.flags[encounterFlags[b.scenario]] = true;
     if (b.scenario === 'chief') state.clan.chief = null;
+    if (state.chapter === 5) afterElfBattle(b.scenario);
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
     state.resources.essence += reward.essence || 0;
-    gainExperience(b.scenario.startsWith('tower') || STRONGHOLDS.some(castle => castle.id === b.scenario) ? 200 : 120);
+    gainExperience(b.scenario.startsWith('tower') || castleList().some(castle => castle.id === b.scenario) ? 200 : 120);
     b.summary = reward.text + (reward.item ? giveItem(reward.item) : '');
-    if (STRONGHOLDS.some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
+    if (castleList().some(castle => castle.id === b.scenario)) takeStronghold(b.scenario);
     if (b.scenario === 'council') crownMara();
     if (b.scenario === 'sorcerer') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
-    if (b.scenario === 'chief' && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
+    if ((b.scenario === 'chief' || b.scenario === 'hunter') && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();
     if (result === 'retreat') survivors();
     else if (!isLieutenant()) {
@@ -156,6 +157,7 @@ function endBattle(result) {
       // Sin castillo en el capítulo II no hay dónde reclutar: se reagrupa la expedición mínima.
       if (state.chapter === 2 && !state.flags.gateTaken) regroupExpedition();
       else if (state.chapter === 3) state.army.clanRaiders = 8;
+      else if (state.chapter === 5) state.army.elfScouts = 10;
       else state.army.spearmen = 3;
       state.move = 0;
     }
@@ -166,6 +168,7 @@ function endBattle(result) {
     if (fallen) loseLieutenant();
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
+      : state.chapter === 5 ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'
         : state.flags.gateTaken ? 'Mara regresa a la Puerta de Adentro con 3 lanceros. El enemigo sigue en su puesto.'

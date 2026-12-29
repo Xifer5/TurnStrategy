@@ -4,7 +4,8 @@ const PORTRAITS = {
 };
 function portraitImg(name) {
   const img = document.createElement('img');
-  img.src = `art/retratos/${PORTRAITS[name]}.webp`;
+  const source = PORTRAITS[name] || '';
+  img.src = source.startsWith('data:') ? source : `art/retratos/${source}.webp`;
   img.alt = '';
   img.className = 'portrait';
   return img;

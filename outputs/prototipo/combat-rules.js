@@ -20,6 +20,12 @@
     // Santuario: tres piedras rituales que protegen al brujo.
     // Lección: muñecos y espíritus en el patio; no es una batalla de verdad.
     lesson: { cols: 11, rows: 9, obstacles: ['5,1', '5,7'] },
+    roots: { cols: 15, rows: 11, obstacles: ['5,2', '5,8', '7,4', '7,6', '9,2', '9,5', '9,8'] },
+    river: { cols: 15, rows: 11, obstacles: ['7,0', '7,1', '7,2', '7,4', '7,5', '7,6', '7,8', '7,9', '7,10'] },
+    lookout: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,4', '10,6'], gateHp: 3, turret: 14 },
+    hunter: { cols: 13, rows: 9, obstacles: ['6,2', '6,6'] },
+    elfWatch1: { cols: 11, rows: 9, obstacles: ['5,2', '5,6'] },
+    elfWatch2: { cols: 11, rows: 9, obstacles: ['4,4', '6,4'] },
     sorcerer: { cols: 15, rows: 11, obstacles: ['4,3', '4,7', '11,3', '11,7'], stones: ['7,1', '9,5', '7,9'] },
     towerTwo: { cols: 15, rows: 11, obstacles: ['10,0', '10,1', '10,2', '10,3', '10,4', '10,7', '10,8', '10,9', '10,10'], gates: ['10,5', '10,6'], turret: 12 }
   };

@@ -66,14 +66,15 @@ function foundClanCity(id) {
   return state.clan.cities[id];
 }
 function clanCity(id) {
-  const castle = STRONGHOLDS.find(entry => entry.id === id);
+  const castle = castleList().find(entry => entry.id === id);
+  const culture = castle.city || { catalog: clanBuildings, units: clanRecruits, evolutions: clanEvolutions, hall: 'orcHall', fort: 'orcFort', training: 'orcDrill', look: 'clan' };
   normalizeClan();
   const data = foundClanCity(id), built = listAsSet(data.built);
-  const effects = () => clanBuildings.filter(item => built.has(item.id)).map(item => item.effects || {});
+  const effects = () => culture.catalog.filter(item => built.has(item.id)).map(item => item.effects || {});
   return {
-    id, name: castle.name, catalog: clanBuildings, built, stock: data.stock, garrison: state.garrisons[id],
-    units: clanRecruits, allUnits: armyUnits(), evolutions: clanEvolutions,
-    hall: 'orcHall', fort: 'orcFort', training: 'orcDrill',
+    id, name: castle.name, catalog: culture.catalog, look: culture.look, refusal: unit => castle.city ? elfRefusal(id, unit) : '', built, stock: data.stock, garrison: state.garrisons[id],
+    units: culture.units, allUnits: armyUnits(), evolutions: culture.evolutions,
+    hall: culture.hall, fort: culture.fort, training: culture.training,
     builtToday: state.lastBuildDay[id] === state.day,
     // En el III los cuatro castillos entregan sus tropas en el campamento.
     present: () => strongholdHere()?.id === id || heroAtCamp(),
@@ -108,7 +109,7 @@ function showStronghold(castle) {
   showScreen('castle');
   notify('');
   const learned = isLieutenant() || !cityData().present() ? [] : learnFromGuild();
-  if (learned.length) notify(`Mara aprende del chamán: ${learned.join(', ')}.`);
-  if (!cityData().present()) setCastleStatus(`Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
+  if (learned.length) notify(`Mara aprende ${state.chapter === 5 ? 'en la fuente' : 'del chamán'}: ${learned.join(', ')}.`);
+  if (!cityData().present()) setCastleStatus(state.chapter === 5 ? 'Para reclutar o mover tropas hace falta un héroe aquí.' : `Mandas como señora de clan: puedes ordenar obras. Para reclutar o mover tropas hace falta un héroe ${state.chapter === 3 ? 'en el campamento' : 'aquí'}.`);
   saveGame(true);
 }

@@ -425,7 +425,7 @@ function updateScreen() {
   $('#battle-wait').disabled = !mine || active.waited;
   $('#battle-defend').disabled = !mine;
   $('#battle-book').disabled = !mine;
-  $('#bf-hero-button').disabled = !mine || isLieutenant();
+  $('#bf-hero-button').disabled = !mine || (isLieutenant() && !LIEUTENANT.magic);
   $('#battle-auto').disabled = Boolean(battle.result) || setup;
   $('#battle-auto').setAttribute('aria-pressed', String(battle.auto));
   $('#retreat-battle').disabled = Boolean(battle.result) || (!setup && !mine && !battle.auto);
@@ -470,7 +470,7 @@ function renderHero() {
     $('#bf-foe').onclick = () => setStatus(foeLine(foe));
     $('#bf-foe-line').textContent = `Enfrente, ${foeLine(foe)}`;
   }
-  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? '—' : `${battle.hero.magic}/${battle.magicMax || maxMagic()}`]]
+  $('#bf-hero-stats').innerHTML = [['Ataque', battle.hero.attack], ['Defensa', battle.hero.defense], ['Magia', isLieutenant() ? (LIEUTENANT.magic ? `${battle.hero.magic}/${LIEUTENANT.magic}` : '—') : `${battle.hero.magic}/${battle.magicMax || maxMagic()}`]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 }
 function renderLog() {
@@ -504,7 +504,7 @@ function spellSummary(id, schools = battleUi.battle.hero.schools) {
 }
 // El mismo libro sirve en el mapa (para consultar) y en combate (para lanzar).
 function openSpellbook() {
-  if (isLieutenant()) { notify(`${LIEUTENANT.name} no usa magia. El libro es de Mara.`); return; }
+  if (isLieutenant() && (!LIEUTENANT.magic || state.screen !== 'battle')) { notify(LIEUTENANT.magic ? `El libro de ${LIEUTENANT.name} se abre en combate.` : `${LIEUTENANT.name} no usa magia. El libro es de Mara.`); return; }
   const fighting = state.screen === 'battle';
   if (fighting && !playerTurn()) return;
   if (fighting) clearPreview();
@@ -725,6 +725,12 @@ function renderBattle() {
   }
   const titles = {
     quarryBandits: ['ENCUENTRO · CANTERA GRIS', 'Saqueadores de la cantera'],
+    roots: ['ASEDIO · BOSQUE VIEJO', 'Castillo de las Raíces'],
+    river: ['ASEDIO · LOS VADOS', 'Castillo del Río'],
+    lookout: ['ASEDIO · LAS TORRES', 'Castillo del Mirador'],
+    hunter: ['CAMPO ABIERTO', 'El castellano sale a cazar'],
+    elfWatch1: ['ENCUENTRO · BOSQUE', 'Guardia del bosque'],
+    elfWatch2: ['ENCUENTRO · VADO', 'Guardia del vado'],
     goldBandits: ['ENCUENTRO · MINA DEL VALLE', 'Banda de la mina'],
     crystals: ['ENCUENTRO · LUZ AZUL', 'Custodios de los cristales'],
     orcScouts: ['ENCUENTRO · ACCESO AL PASO', 'Avanzada orca'],

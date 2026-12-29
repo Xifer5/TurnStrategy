@@ -2,7 +2,7 @@
 // Se carga después de game.js y usa sus datos y reglas.
 const castleUi = { selected: null, split: false, window: null, city: null };
 const ARMY_SLOTS = 8;
-const clanChapter = () => state.chapter === 2 || state.chapter === 3;
+const clanChapter = () => [2, 3, 5].includes(state.chapter);
 const q = selector => document.querySelector(selector);
 
 function make(tag, className, html) {
@@ -93,8 +93,10 @@ function recruit(kind) {
   const max = Math.min(stock, affordableCount(unit.cost));
   // En los castillos de los clanes solo se recluta con un héroe delante.
   const away = clanChapter() && !city.present();
+  const refused = city.refusal?.(unit) || '';
   const reason = !built ? `Construye ${dwelling.name} para reclutar ${unit.name.toLowerCase()}.`
     : away ? farWarning()
+    : refused ? refused
     : stock < 1 ? 'No quedan reclutas. La reserva se repone al empezar la semana.'
       : max < 1 ? 'No te alcanzan los recursos para una unidad.' : '';
   const stats = unitInfo(kind).battle;
@@ -387,7 +389,7 @@ function renderArmies() {
 
 function renderCastle() {
   const city = cityData();
-  q('#castle-screen').dataset.castle = city.id === 'cantoalba' ? '' : 'clan';
+  q('#castle-screen').dataset.castle = city.id === 'cantoalba' ? '' : city.look || 'clan';
   q('#castle-income').textContent = `${city.income()} de oro al día`;
   q('#castle-build-status').textContent = city.builtToday ? 'Obra de hoy hecha' : '1 obra disponible hoy';
   if (castleUi.selected && !armyOf(castleUi.selected.side)[castleUi.selected.kind]) castleUi.selected = null;

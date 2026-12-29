@@ -7,6 +7,10 @@
   background: linear-gradient(#10171233, #101712aa), url("art/cantoalba.webp") center 40% / cover;
 }
 #castle-screen[data-castle="clan"] .tv-stage { background-image: linear-gradient(#2a0f0a99, #180c08cc), url("art/orc/ciudad.webp"); }
+#castle-screen[data-castle="elf"] .tv-stage { background-image: linear-gradient(#0d3a2699, #07180fcc), url("art/cantoalba.webp"); }
+#castle-screen[data-castle="elf"] .building-art { filter: hue-rotate(55deg) saturate(1.15); }
+#castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(16.66% - 8px); }
+@media (max-width: 599px) { #castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(50% - 8px); } }
 /* La ciudad orca tiene doce parcelas: seis por fila. */
 #castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(16.66% - 8px); }
 .tv-head { display: flex; justify-content: flex-end; gap: 8px; }

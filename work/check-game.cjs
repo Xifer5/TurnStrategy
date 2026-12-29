@@ -357,4 +357,39 @@ test('los hechizos nuevos hacen lo que dicen', ({ run }) => {
   assert(after.every((value, i) => value < health[i]));
 });
 
+test('capítulo V: castillos élficos, Confianza, capitana y final', ({ run }) => {
+  run('startChapterFiveDirect(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 5 && trust() === 2 && W === 20 && LIEUTENANT.name === 'Capitana Ilvane'"));
+  run('openStronghold();');
+  assert(run("cityData().name === 'Bastión del Anillo' && cityData().present() && cityData().units.length === 6 && castleIncome() === 500"));
+  run("showScreen('map');");
+  const reserve = run('state.army.spearmen');
+  const win = id => run(`state.army.elfGuards = 400; startBattle('${id}'); endBattle('victory'); sceneQueue.length = 0; showScreen('map');`);
+  win('roots');
+  assert(run("state.flags.rootsTaken && five().pending === 'roots' && !elfDone()"));
+  run("decideElves('free'); sceneQueue.length = 0;");
+  assert(run("trust() === 3 && five().reinforce === 0.15 && elfGarrisonFactor('river') === 1.15"));
+  win('river');
+  run("decideElves('free'); sceneQueue.length = 0;");
+  assert(run("trust() === 4 && state.bench && five().joined"), 'con mucha confianza se une la capitana');
+  run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
+  assert(run("state.chapter === 5 && trust() === 4 && LIEUTENANT.magic === 8 && state.bench"));
+  win('lookout');
+  run("decideElves('take'); sceneQueue.length = 0;");
+  assert(run("trust() === 3 && elfDone() && state.flags.scene_c5Records !== undefined && castleIncome() === 2000"));
+  assert(run(`state.army.spearmen <= ${reserve}`), 'los humanos no se reponen');
+  run('openElfEnding();');
+  assert(run('state.flags.chapterFiveDone'));
+  run('startChapterTwoDirect(); sceneQueue.length = 0;');
+  assert(run("LIEUTENANT.name === 'Gorak' && !LIEUTENANT.magic && castleList() === STRONGHOLDS"));
+});
+
+test('capítulo V: el castellano sale a cazar, la carta llega y perder no bloquea', ({ run }) => {
+  run('startChapterFiveDirect(); sceneQueue.length = 0; writeCounselor();');
+  run("five().hunterDay = state.day; for (let i = 0; i < 14; i++) { state.asleep = true; endDay(); sceneQueue.length = 0; if (state.screen !== 'map') showScreen('map'); }");
+  assert(run("five().answered && trust() === 3 && state.clan.chief && state.clan.chief.id === 'roots'"));
+  run("startBattle('lookout'); endBattle('defeat'); sceneQueue.length = 0;");
+  assert(run("state.army.elfScouts === 10 && state.hero.x === 2 && state.hero.y === 9"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

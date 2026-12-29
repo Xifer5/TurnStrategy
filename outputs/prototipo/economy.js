@@ -47,6 +47,7 @@ const artIndexOf = item => {
   return buildingArtOrder.indexOf(slot === 'fort' ? 'tollgate' : slot);
 };
 function buildingArt(item) {
+  if (item.artFrom) return buildingArt(buildingData.find(entry => entry.id === item.artFrom));
   const art = document.createElement('span');
   const index = item.artFile ? 0 : artIndexOf(item);
   art.className = 'building-art';

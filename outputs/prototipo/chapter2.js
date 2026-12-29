@@ -12,7 +12,9 @@ const clanUnits = [['clanRaiders', 'raiders', 'Saqueadores del clan'], ['clanArc
 // Los arietes derriban una puerta mucho más deprisa que la infantería.
 for (const unit of clanUnits) if (['clanRam', 'clanAssaultRam'].includes(unit.id)) unit.battle = { ...unit.battle, abilities: ['breaker'] };
 for (const unit of clanUnits) unitNameById.set(unit.id, unit.name);
-const armyUnits = () => [...humanFactionData.units, ...clanUnits];
+// Otros pueblos que se añaden en capítulos posteriores.
+const extraUnits = [];
+const armyUnits = () => [...humanFactionData.units, ...clanUnits, ...extraUnits];
 function battleArmy() {
   return armyUnits().filter(unit => (state.army[unit.id] || 0) > 0).map(unit => ({
     ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id],
@@ -68,14 +70,16 @@ function chapterTwoMap() {
   return { w, h, locations: places, terrain };
 }
 function setChapterMap(chapter) {
-  const map = chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
+  applyChapterHero(chapter);
+  const map = chapter === 5 ? chapterFiveMap() : chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
   W = map.w; H = map.h;
-  document.querySelector('#map-dialog-title').textContent = chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
+  document.querySelector('#map-dialog-title').textContent = chapter === 5 ? 'El bosque élfico' : chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
   for (const target of [locations, terrainOverrides]) for (const k of Object.keys(target)) delete target[k];
   Object.assign(locations, map.locations);
   Object.assign(terrainOverrides, map.terrain);
 }
 function homeBase() {
+  if (state.chapter === 5) return { x: 2, y: 9 };
   if (state.chapter === 4) return { x: 10, y: 5 };
   if (state.chapter === 3) return { x: 7, y: 7 };
   if (state.chapter !== 2) return { x: 2, y: 4 };
@@ -163,7 +167,9 @@ const STRONGHOLDS = [
   { id: 'council', at: '21,7', flag: 'councilTaken', name: 'Fortaleza del Consejo', short: 'Clan', art: 'art/orc/castillo-consejo.webp' }
 ];
 const ARMY_LIMIT = 8;
-const takenStrongholds = () => STRONGHOLDS.filter(castle => state.flags[castle.flag]);
+// Los castillos del capítulo en curso.
+const castleList = () => state.chapter === 5 ? ELF_CASTLES : STRONGHOLDS;
+const takenStrongholds = () => castleList().filter(castle => state.flags[castle.flag]);
 const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + clanCity(castle.id).income(), 0);
 // Completa los datos que no tenían las partidas guardadas en el primer tramo.
 function normalizeClan() {
@@ -184,6 +190,7 @@ function takeStronghold(id) {
   const clan = normalizeClan();
   foundClanCity(id);
   clan.takenDays.push(state.day);
+  if (state.chapter === 5) return;
   syncChief();
   revealAround(10, 11);
   revealAround(12, 2);
@@ -200,7 +207,7 @@ function syncBridge() {
   locations['16,7'] = { name: 'Puente del Consejo', type: 'bridge', description: 'El Consejo ha bajado la cadena. El camino del este está abierto.' };
 }
 function strongholdHere() {
-  if (state.chapter !== 2) return null;
+  if (state.chapter !== 2 && state.chapter !== 5) return null;
   return takenStrongholds().find(castle => castle.at === key(state.hero.x, state.hero.y)) || null;
 }
 const atStronghold = () => Boolean(strongholdHere());
