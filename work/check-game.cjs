@@ -369,11 +369,16 @@ test('capítulo V: castillos élficos, Confianza, capitana y final', ({ run }) =
   const win = id => run(`state.army.elfGuards = 400; startBattle('${id}'); endBattle('victory'); sceneQueue.length = 0; showScreen('map');`);
   win('roots');
   assert(run("state.flags.rootsTaken && five().pending === 'roots' && !elfDone()"));
+  assert(run("canConfide() === false && /bastón|rama/.test(JSON.stringify(SCENES.c5Accuse.lines))"));
+  run("state.clan.four.told.druid = 'all'; openCaptainTalk('hydro'); openCaptainTalk('relics');");
+  assert(run("five().talks.join() === 'relics' && confide() && !confide()"), 'las conversaciones se abren con los castillos');
+  run('closeChamber();');
   run("decideElves('free'); sceneQueue.length = 0;");
   assert(run("trust() === 3 && five().reinforce === 0.15 && elfGarrisonFactor('river') === 1.15"));
   win('river');
   run("decideElves('free'); sceneQueue.length = 0;");
   assert(run("trust() === 4 && state.bench && five().joined"), 'con mucha confianza se une la capitana');
+  assert(run("SCENES.lookout.lines.length > 3 && /postigo/.test(SCENES.lookout.lines[0][1]) && chronicleChapterFive().length === 2"));
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
   assert(run("state.chapter === 5 && trust() === 4 && LIEUTENANT.magic === 8 && state.bench"));
   win('lookout');

@@ -125,7 +125,7 @@ function renderHeroSheet() {
   const lieutenant = isLieutenant();
   const sheet = lieutenant ? lieutenantSheet() : maraSheet();
   document.querySelector('#hs-name').textContent = leaderName();
-  document.querySelector('.hs-head .roster-portrait').style.backgroundImage = lieutenant ? 'url("art/retratos/gorak.webp")' : '';
+  document.querySelector('.hs-head .roster-portrait').style.backgroundImage = lieutenant ? `url("${portraitImg(LIEUTENANT.name).src}")` : '';
   document.querySelector('#hs-level').textContent = sheet.level;
   renderHeroTabs();
 
@@ -183,7 +183,7 @@ function renderHeroSheet() {
 
   const book = document.querySelector('#hs-book');
   book.disabled = lieutenant;
-  book.title = lieutenant ? `${LIEUTENANT.name} no tiene libro de hechizos.` : '';
+  book.title = !lieutenant ? '' : LIEUTENANT.magic ? `${LIEUTENANT.name} abre su libro durante el combate.` : `${LIEUTENANT.name} no tiene libro de hechizos.`;
 
   renderArmyRow();
 }

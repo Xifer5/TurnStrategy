@@ -4,9 +4,10 @@
 
 Diferencias entre esta propuesta y lo programado:
 
-- Con Confianza 4 o 5 la capitana se une gratis y los castillos que faltan defienden un 20% menos. No hay escena de parlamento.
+- Con Confianza 4 o 5 la capitana se une gratis y los castillos que faltan defienden un 20% menos. Antes del asalto, el castellano sale a hablar con la capitana.
 - Sale a cazar un castellano cada vez, a partir de cuatro días después de tu primera conquista.
-- Falta la sección 8: lo que arrastran el bastón, los estudios y lo que Mara confesó.
+- Sección 8 programada (29 de diciembre): el bastón cambia la acusación, los estudios la acogida, y Mara puede contarle a la capitana lo que confesó a sus maestros.
+- Añadido: conversaciones con la capitana, carta completa del consejero y reflexión tras el primer castillo. Que Hydro fue maestro de Ilvane es invención mía y falta que lo apruebes.
 
 ## 1. Lo confirmado
 

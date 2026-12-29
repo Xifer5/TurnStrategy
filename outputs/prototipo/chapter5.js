@@ -198,49 +198,154 @@ function chapterFiveMap() {
 }
 
 // --- Escenas. No revelan quién está detrás de Hydro. ---
+// Algunas cambian según lo que Mara trae del capítulo IV y lo que hace aquí: por eso sus líneas se calculan al leerlas.
+const staffRemark = () => state.study?.staff === 'mage'
+  ? [['Mensajero', 'Y pregunta también a quién le quitaste ese bastón de la torre.'], ['Mara', 'Me lo dieron.'], ['Mensajero', 'Eso dicen todos.']]
+  : [['Mensajero', 'Y pregunta qué hace una sierva de demonios con una rama recogida del suelo. Aquí sabemos lo que significa: no le gusta que la traigas.'], ['', 'Varios arqueros miran el bastón, y uno baja el arco.']];
+const studyRemark = () => state.study?.family === 'arcane'
+  ? ['Capitana Ilvane', 'Estudias la rama arcana. Si usas la sangre delante de los míos, no podré defenderte. No te lo digo como amenaza.']
+  : ['Capitana Ilvane', 'Estudias los elementos. Aquí eso se entiende. Lo que no se entiende es que alguien lo aprenda en una ciudad.'];
 Object.assign(SCENES, {
-  c5Arrive: { title: 'La guardia pide pruebas', lines: [
-    ['', 'Las puertas no se abren. Una docena de arcos apunta desde las ramas.'],
+  c5Arrive: { title: 'La guardia pide pruebas', get lines() { return [
+    ['', 'El bosque empieza sin avisar. Durante dos días nadie sale al camino, y durante dos días Mara sabe que la están mirando.'],
+    ['', 'Las puertas del bastión no se abren. Una docena de arcos apunta desde las ramas.'],
     ['Capitana Ilvane', 'Los humanos no cruzan este bosque. Dime por qué no debo disparar.'],
-    ['', 'Mara levanta la mano con el anillo del consejero. La capitana lo mira mucho rato.'],
-    ['Capitana Ilvane', 'Ese anillo no se regala. Puedes entrar. Creerte es otra cosa.']
-  ] },
-  c5Accuse: { title: 'La acusación', lines: [
-    ['', 'Un mensajero llega antes de que Mara termine de dejar las armas.'],
-    ['Mensajero', 'Hydro dice que sirves a los demonios. Y pregunta: ¿dónde está quien garantiza tu palabra?'],
+    ['Mara', 'El rey se muere. Vengo de parte de quien lleva doscientos años a su lado.'],
+    ['', 'Levanta la mano con el anillo. La capitana lo mira mucho rato, y luego mira la mano, y luego la marca vieja que el anillo trae grabada por dentro.'],
+    ['Capitana Ilvane', 'Mi madre le vio llevarlo cuando se marchó a vivir entre los vuestros. Dijo que volvería en un año. Para nosotros un año es poco; no volvió en ninguno.'],
+    ['Capitana Ilvane', 'Ese anillo no se regala. Puedes entrar. Creerte es otra cosa.'],
+    studyRemark(),
+    ['', 'Dentro le dan agua y un banco. Nadie se sienta a su lado. Es la primera vez desde Cantoalba que no tiene a quién mandar ni a quién pedir consejo.']
+  ]; } },
+  c5Accuse: { title: 'La acusación', get lines() { return [
+    ['', 'Un mensajero llega antes de que Mara termine de dejar las armas. Lee en voz alta, en el patio, para que lo oigan todos.'],
+    ['Mensajero', 'Hydro, alto elfo, mago, custodio de dos de las tres, dice: la humana sirve a los demonios.'],
+    ['Mensajero', 'Dice: viene a por lo que hemos guardado desde antes de que existieran sus reyes. Y pregunta: ¿dónde está quien garantiza su palabra?'],
     ['Mara', 'Con el rey. No puede moverse de su lado.'],
-    ['Mensajero', 'Muy conveniente. Tres castillos le han dado la razón.']
-  ] },
-  c5Answer: { title: 'La respuesta del consejero', lines: [
-    ['', 'La carta llega con su letra y con un nombre antiguo que solo él usa.'],
+    ['Mensajero', 'Muy conveniente.'],
+    ...staffRemark(),
+    ['', 'Cuando se marcha, el patio tarda en volver a hablar. Tres castillos ya le han dado la razón.'],
+    ['Capitana Ilvane', 'Hydro no es un necio ni un fanfarrón. Enseñó a la mitad de los magos de este reino. Si quieres que le dejen de creer, no basta con que ganes.']
+  ]; } },
+  c5Answer: { title: 'La respuesta del consejero', get lines() { return [
+    ['', 'La carta llega con su letra y con un nombre antiguo que solo él usa. La capitana la lee primero, sin pedir permiso, y después se la devuelve con las dos manos.'],
+    ['Consejero', '«El anillo se lo di yo. Quien dude puede venir a preguntármelo; estaré donde llevo doscientos años».'],
+    ['Consejero', '«Para ti: el rey sigue como lo dejaste, pero los sanadores se relevan cada vez más seguido. La mayor ha cumplido doce. Pidió pasar el día en la cámara y el consejo discutió una hora si eso significaba algo».'],
+    ['Consejero', '«Tu maestro viene a preguntar si hay noticias. Dice que es por unos índices que dejaste a medias. Carraspea mucho. El del bosque ha mandado un mirlo; no he sabido qué decirle».'],
+    ['', 'Mara vuelve al principio y lo lee otra vez, muy despacio.'],
     ['Capitana Ilvane', 'Es suya. Se lo diré a quien quiera oírlo.'],
     ['Hydro', 'Una carta se falsifica. Un consejero cautivo escribe lo que le dicten.']
-  ] },
+  ]; } },
   c5Records: { title: 'Los registros de custodia', lines: [
-    ['', 'En el archivo del último castillo, los libros de custodia siguen al día.'],
+    ['', 'En el archivo del último castillo, los libros de custodia siguen al día. Generaciones de firmas, una por cada relevo, ninguna saltada.'],
     ['', '«Entregadas a Hydro las dos reliquias, por su mano y bajo su firma». Debajo, la fecha: antes de que Mara llegara al bosque.'],
     ['', 'Al margen, con la misma letra: «Dice saber dónde está la tercera».'],
     ['Capitana Ilvane', 'Nos pidió que te cerráramos el paso cuando ya las tenía.'],
+    ['', 'Nadie en la sala dice nada durante un rato. Los que hace una hora defendían sus puertas miran el suelo.'],
+    ['Capitana Ilvane', 'Murieron aquí por guardar algo que ya no estaba. Voy a tener que contárselo a sus casas.'],
     ['Mara', 'Entonces voy a buscarle.'],
     ['', 'Ha vuelto a vencer a todos los que se le pusieron delante. Esta vez no sabe si eso dice algo bueno de ella.']
   ] },
-  roots: { title: 'Castillo de las Raíces', lines: [
+  c5Night: { title: 'La primera noche con un castillo', get lines() { return [
+    ['', 'Mara no duerme. En los Corrales aprendió que, después de ganar, alguien espera ver qué hace con los que perdieron.'],
+    ...({
+      free: [['Mara', 'Les dejé las armas. Puede que mañana me disparen con ellas.'], ['', 'Lo curioso es que no le parece una tontería. Le parece algo que podría contar en el claro sin bajar la vista.']],
+      disarm: [['Mara', 'Los desarmé. Nadie puede decir que fui cruel.'], ['', 'Tampoco nadie ha dicho otra cosa. Se pregunta si bastaba con no ser cruel.']],
+      take: [['Mara', 'Necesitábamos las reservas.'], ['', 'Es verdad. También era verdad en el territorio orco, cada vez que decía que un castigo era necesario.']]
+    })[state.clan.five.choices[0] || 'disarm'],
+    ['', 'Fuera, alguien canta en una lengua que no entiende. Es una lista de nombres.']
+  ]; } },
+  roots: { title: 'Castillo de las Raíces', get lines() { return [
+    ...parleyLines('Torvel'),
     ['Castellano Torvel', 'Llevas un anillo prestado. No me basta.'],
     ['Mara', 'No he venido a quedarme con tu castillo.'],
     ['Castellano Torvel', 'Traes un ejército a mi puerta. Haz la cuenta.']
-  ] },
-  river: { title: 'Castillo del Río', lines: [
-    ['Castellana Nerys', 'Mi río ha parado a gente con mejores razones que las tuyas.']
-  ] },
-  lookout: { title: 'Castillo del Mirador', lines: [
-    ['Castellano Aelar', 'Desde aquí te he visto llegar. He visto lo que dejas detrás.'],
-    ['Mara', 'Entonces habrás visto lo que hice con los vencidos.'],
-    ['Castellano Aelar', 'Lo he visto. No decide lo que eres.']
-  ] },
+  ]; } },
+  river: { title: 'Castillo del Río', get lines() { return [
+    ...parleyLines('Nerys'),
+    ['Castellana Nerys', 'Mi río ha parado a gente con mejores razones que las tuyas.'],
+    ['Mara', 'Las mías son un hombre que se muere.'],
+    ['Castellana Nerys', 'Los hombres se mueren. Vosotros lo hacéis muy deprisa. Lo que guardamos tiene que durar más que cualquiera de ellos.']
+  ]; } },
+  lookout: { title: 'Castillo del Mirador', get lines() { return [
+    ...parleyLines('Aelar'),
+    ...(state.clan.five.choices.length
+      ? [['Castellano Aelar', 'Desde aquí te he visto llegar. He visto lo que dejas detrás.'], ['Mara', 'Entonces habrás visto lo que hice con los vencidos.'], ['Castellano Aelar', 'Lo he visto. No decide lo que eres.']]
+      : [['Castellano Aelar', 'Has venido primero a por mí. Desde aquí te he visto elegir el camino.'], ['Mara', 'Si eres quien más pesa, quiero hablar contigo.'], ['Castellano Aelar', 'No has traído gente para hablar.']])
+  ]; } },
   hunter: { title: 'A campo abierto', lines: [
     ['', 'El castellano ha dejado sus murallas y viene a buscarte.']
   ] }
 });
+// Con mucha Confianza, el castellano acepta hablar antes: parte de los suyos no luchará.
+function parleyLines(name) {
+  if (trust() < 4) return [];
+  return [
+    ['', `Antes del asalto se abre un postigo. Sale ${name === 'Nerys' ? 'la castellana' : 'el castellano'}, sin armas, y la capitana Ilvane va a su encuentro.`],
+    ['Capitana Ilvane', 'La he visto ganar y la he visto después de ganar. Lo segundo es lo que vengo a contarte.'],
+    ['', 'Hablan hasta que cae la sombra. Las puertas no se rinden, pero parte de la guarnición deja los arcos y se va a casa.']
+  ];
+}
+
+// --- Conversaciones con la capitana: se abren según avanza el capítulo. ---
+// [clave, castillos necesarios, pregunta, líneas]
+const CAPTAIN_TALKS = [
+  ['humans', 0, 'Preguntar por qué desconfían de los humanos', [
+    ['Capitana Ilvane', 'No es odio. Es que os vais enseguida. Firmáis algo, y cuando hay que cumplirlo firma un nieto que no se acuerda.'],
+    ['Mara', 'En mi ciudad vivimos juntos.'],
+    ['Capitana Ilvane', 'En tu ciudad. He oído que quien nace de los dos no es bienvenido en ninguna otra parte, tampoco aquí. No voy a fingir que eso es culpa vuestra.']
+  ]],
+  ['counselor', 0, 'Hablar de la Mano Izquierda', [
+    ['Capitana Ilvane', 'Aquí se cuenta de dos maneras. Que se fue a enseñar a un reino pequeño a no matarse, y que se fue porque no soportaba decidir nada más.'],
+    ['Mara', 'Pidió no tener ningún poder.'],
+    ['', 'La capitana tarda en contestar.'],
+    ['Capitana Ilvane', 'Entonces puede que las dos sean ciertas.']
+  ]],
+  ['relics', 1, 'Preguntar qué significa custodiar las reliquias', [
+    ['Capitana Ilvane', 'Un relevo cada estación. Firmas, cuentas que sigue ahí y no la tocas. Mi abuelo lo hizo cuatrocientas veces.'],
+    ['Mara', '¿Nunca para curar a nadie?'],
+    ['Capitana Ilvane', 'Alguna vez lo pidieron. Se discutió tanto que quien lo pedía murió antes. No estoy orgullosa de eso.']
+  ]],
+  ['hydro', 2, 'Preguntar quién es Hydro para ella', [
+    ['Capitana Ilvane', 'Fue mi maestro. Me enseñó lo poco que sé de magia con una paciencia que yo no merecía.'],
+    ['Capitana Ilvane', 'Desde hace un tiempo duerme mal y habla de cosas que ha visto. Creí que eran los años.'],
+    ['Mara', 'Yo tengo dos maestros. No sé qué haría si tuviera que ir contra uno.'],
+    ['Capitana Ilvane', 'Irías. Y esperarías hasta el último momento que se te ocurriera otra cosa.']
+  ]]
+];
+function openCaptainTalk(topic = '') {
+  if (state.chapter !== 5) return;
+  const talks = five().talks ||= [];
+  const chosen = CAPTAIN_TALKS.find(([id, need]) => id === topic && elfTaken() >= need);
+  if (chosen && !talks.includes(topic)) { talks.push(topic); saveGame(true); }
+  const lines = el('div'), options = el('div', 'choice-questions');
+  lines.append(...dialogueLines(chosen ? chosen[3] : [['', 'La capitana revisa flechas en el patio. Si le preguntas, contesta sin dejar de hacerlo.']]));
+  options.append(...CAPTAIN_TALKS.map(([id, need, label]) => {
+    const locked = elfTaken() < need;
+    const button = choiceButton(locked ? `🔒 ${label} · tras ${need === 1 ? 'un castillo' : `${need} castillos`}` : `${talks.includes(id) ? '✓ ' : ''}${label}`, '', () => openCaptainTalk(id));
+    button.disabled = locked;
+    return button;
+  }));
+  dialogOf('Capitana Ilvane', lines, options, ...(canConfide() ? [choiceButton('Contarle lo que te pesa', 'sheet-main', confide)] : []),
+    choiceButton('Salir', 'choice-again', closeChamber));
+}
+// Solo si ya pudo contárselo, entero o en parte, a alguno de sus maestros.
+const canConfide = () => !five().confided && elfTaken() > 0 && Object.values(state.clan.four?.told || {}).some(how => how === 'all' || how === 'part');
+function confide() {
+  if (!canConfide()) return false;
+  five().confided = true;
+  saveGame(true);
+  dialogOf('Lo que le pesa', ...dialogueLines([
+    ['Mara', 'Cuando mando sobre quienes he vencido, no me fío de mí. Una vez me gustó hacer daño.'],
+    ['', 'Ya lo ha dicho antes, a alguien que la quería. A alguien que apenas la conoce cuesta de otra manera.'],
+    ['Capitana Ilvane', '¿Por qué me lo dices?'],
+    ['Mara', 'Para que me pares si lo ves.'],
+    ['', 'La capitana deja la flecha.'],
+    ['Capitana Ilvane', 'Eso sí se lo puedo contar a los míos. No las palabras. Que lo pediste.']
+  ]), choiceButton('Seguir', 'sheet-main', closeChamber));
+  return true;
+}
+
 // Hydro responde a lo último que hiciste con los vencidos.
 const HYDRO_OPENING = ['Un castillo ha caído ante una humana. Preguntaos quién gana con eso.', 'Dos castillos. Los demonios no necesitan quemar un bosque si alguien lo conquista por ellos.', 'Ha venido por lo que guardamos. Todo lo demás son modales.'];
 const HYDRO_REPLY = {
@@ -261,11 +366,16 @@ const ELF_CHOICES = {
   disarm: { label: 'Desarmarlos', gain: 'La Confianza no cambia.', lose: 'Nadie te lo agradece.' },
   take: { label: 'Tomar sus armas y reservas', gain: `+${SPOILS.gold} de oro, +${SPOILS.wood} de madera y +${SPOILS.stone} de piedra.`, lose: '−1 de Confianza.' }
 };
+const CASTELLAN_FALLEN = {
+  roots: '«He hecho la cuenta», dice Torvel, sentado contra la puerta. «Me salen cuarenta casas sin alguien esta noche».',
+  river: '«Tira mi arco al río si quieres», dice Nerys. «Pero no me digas que ha sido por nuestro bien».',
+  lookout: '«Ahora mandas en la torre más alta», dice Aelar. «Mira bien desde arriba. A ver si distingues a quién has venido a salvar».'
+};
 function openElfDecision() {
   if (state.chapter !== 5 || !five().pending) return;
   const castle = elfCastle(five().pending);
   dialogOf(`Los vencidos de ${castle.short}`, el('p', 'choice-label', `CONFIANZA ${trust()} DE 5`),
-    el('p', '', 'La capitana espera. Los prisioneros también. Lo que decidas se contará en los otros castillos.'),
+    el('p', '', CASTELLAN_FALLEN[castle.id]), el('p', '', 'La capitana espera. Los prisioneros también. Lo que decidas se contará en los otros castillos.'),
     ...Object.entries(ELF_CHOICES).map(([id, choice]) => {
       const card = el('div', 'study-card'), buttons = el('div', 'study-actions');
       buttons.append(choiceButton('Elegir', 'sheet-main', () => decideElves(id)));
@@ -294,14 +404,15 @@ function decideElves(choice) {
   // El diálogo va debajo y la escena encima: se lee primero el mensaje.
   if (count === 2 && !five().family) openFamily();
   playScene(hydroScene(count));
+  if (count === 1) playScene('c5Night');
   if (count === 3) playScene('c5Records');
   renderResources(); saveGame(true); renderMap();
   return true;
 }
 const FAMILY_REPLIES = {
-  listen: ['Escuchar sin decir nada', 'Mara escucha hasta el final. La mujer no le da las gracias.'],
-  sorry: ['Pedir perdón', '«No me lo pidas para dormir mejor», dice la mujer. Mara no sabe si lo hacía por eso.'],
-  explain: ['Explicar por qué estás aquí', 'Mara habla del rey. «El mío tampoco va a despertar», dice la mujer.']
+  listen: ['Escuchar sin decir nada', 'Mara escucha hasta el final: cómo se llamaba, que hacía las cuerdas de los arcos, que el pequeño todavía pregunta. La mujer no le da las gracias. Antes de irse le deja en la mano una cuerda sin montar.'],
+  sorry: ['Pedir perdón', '«No me lo pidas para dormir mejor», dice la mujer. Mara no sabe si lo hacía por eso. «Si quieres hacer algo, aprende su nombre». Lo repite hasta que Mara lo dice bien.'],
+  explain: ['Explicar por qué estás aquí', 'Mara habla del rey y de sus tres hijos. «El mío tampoco va a despertar», dice la mujer. «¿A los míos quién les va a buscar reliquias?». Mara no tiene respuesta y no inventa una.']
 };
 function openFamily() {
   const answer = el('p', 'choice-answer'), options = el('div', 'choice-questions');
@@ -312,7 +423,8 @@ function openFamily() {
     options.replaceChildren();
     answer.textContent = reply;
   })));
-  dialogOf('Una familia pide hablar contigo', el('p', '', 'Una mujer con dos niños espera en el patio. Alguien de su casa murió en tu asalto.'), options, answer,
+  dialogOf('Una familia pide hablar contigo', el('p', '', 'Una mujer con dos niños espera en el patio. No ha venido a pedir nada. Su compañero estaba en la muralla durante tu asalto.'),
+    el('p', '', '«Quería verte la cara», dice.'), options, answer,
     choiceButton('Salir', 'choice-again', closeChamber));
 }
 function writeCounselor() {
@@ -370,10 +482,10 @@ function startChapterFive() {
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld()
   });
   for (const castle of ELF_CASTLES) { delete state.clan.cities?.[castle.id]; delete state.garrisons[castle.id]; state.flags[castle.flag] = false; }
-  Object.assign(state.clan, { chief: null, takenDays: [], five: { trust: 2, choices: [], reinforce: 0, pending: null, letterDay: null, answered: false, hunterDay: null, beaten: [], family: null, joined: false } });
+  Object.assign(state.clan, { chief: null, takenDays: [], five: { trust: 2, choices: [], reinforce: 0, pending: null, letterDay: null, answered: false, hunterDay: null, beaten: [], family: null, joined: false, talks: [], confided: false } });
   state.clan.cities ||= {};
   Object.assign(state.flags, { allyTaken: true, pendingEnding: false, chapterFiveDone: false, hunterBeaten: false, elfWatch1: false, elfWatch2: false });
-  for (const id of ['c5Arrive', 'c5Accuse', 'c5Answer', 'c5Records', 'c5Hydro1', 'c5Hydro2', 'c5Hydro3', 'roots', 'river', 'lookout', 'hunter']) state.flags[`scene_${id}`] = false;
+  for (const id of ['c5Arrive', 'c5Accuse', 'c5Answer', 'c5Records', 'c5Night', 'c5Hydro1', 'c5Hydro2', 'c5Hydro3', 'roots', 'river', 'lookout', 'hunter']) state.flags[`scene_${id}`] = false;
   foundClanCity('ally');
   state.move = maxMove();
   state.heroMagic = maxMagic();
@@ -415,6 +527,8 @@ function openElfEnding() {
   list.append(...[
     `Confianza de los elfos: ${trust()} de 5.`,
     `Las dos reliquias las tiene Hydro, que además sabe dónde está la tercera.`,
+    five().choices.filter(choice => choice === 'free').length >= 2 ? 'En los castillos se cuenta que la humana devuelve las armas.' : five().choices.includes('take') ? 'En los castillos se cuenta que la humana vacía los almacenes.' : 'En los castillos todavía no saben qué contar de ella.',
+    state.bench ? 'La capitana Ilvane cabalga con Mara.' : 'La capitana Ilvane se queda guardando el bosque.',
     `Ejército: ${armyGroups().map(unit => `${state.army[unit.id]} ${unit.name.toLowerCase()}`).join(', ') || 'nadie'}.`
   ].map(text => el('li', '', text)));
   dialogOf('Fin del capítulo V', list, el('p', '', 'El capítulo VI todavía está en preparación.'),
@@ -452,10 +566,11 @@ function renderChapterFiveObjectives() {
   locate.textContent = five().pending ? 'Decidir sobre los vencidos' : 'Mostrar destino en el mapa';
   locate.onclick = five().pending ? openElfDecision : pending ? () => focusMissionTarget(pending.target) : null;
   const title = el('span', '', 'OPCIONAL');
+  const talk = choiceButton('Hablar con la capitana Ilvane', '', () => openCaptainTalk());
   const letter = five().answered ? el('p', '', '✓ El consejero ha respondido.')
     : five().letterDay ? el('p', '', `· La respuesta llega el día ${five().letterDay + LETTER_DAYS}.`)
       : choiceButton('Escribir al consejero', '', writeCounselor);
-  document.querySelector('#optional-objective').replaceChildren(title, letter);
+  document.querySelector('#optional-objective').replaceChildren(title, letter, talk);
 }
 function chronicleChapterFive() {
   const flags = state.flags, list = el('ol');
@@ -464,12 +579,16 @@ function chronicleChapterFive() {
     [true, 'La acusación', 'Hydro, alto elfo y mago, dice que Mara sirve a los demonios y pregunta por qué la Mano Izquierda no ha venido en persona.', 'c5Accuse'],
     [five().answered, 'La respuesta', 'El consejero confirma desde la corte que él le dio el anillo. Hydro responde que la carta es falsa: ninguna prueba basta a quien ya ha decidido.', 'c5Answer'],
     ...five().choices.map((choice, index) => [true, `Vencidos ${index + 1}`, `${ELF_CHOICES[choice].label}.`, hydroScene(index + 1)]),
-    [flags.scene_c5Records, 'Los registros', 'Mientras ella luchaba por las fortalezas, Hydro sacó las dos reliquias de su custodia. Los registros dicen además que sabe dónde está la tercera.', 'c5Records']
+    [five().family, 'La mujer del patio', FAMILY_REPLIES[five().family]?.[1]],
+    ...CAPTAIN_TALKS.filter(([id]) => five().talks?.includes(id)).map(([, , label, lines]) => [true, 'Con la capitana', `${label}.`, null, lines]),
+    [five().confided, 'Lo que pidió', 'Le contó a la capitana lo que le asusta de sí misma y le pidió que la frene si lo ve.'],
+    [flags.scene_c5Records, 'Los registros', 'Hydro había sacado las dos reliquias de su custodia antes de que ella llegara al bosque: cada puerta que forzó ya no guardaba nada. Los registros dicen además que sabe dónde está la tercera.', 'c5Records']
   ];
-  list.append(...steps.filter(([done]) => done).map(([, name, text, scene]) => {
+  list.append(...steps.filter(([done]) => done).map(([, name, text, scene, lines]) => {
     const item = el('li');
     item.append(el('b', '', name), el('p', '', text));
     if (scene && flags[`scene_${scene}`]) item.append(chronicleScene(scene));
+    if (lines) item.append(...dialogueLines(lines));
     return item;
   }));
   return [el('h3', '', 'Capítulo V · El anillo y la acusación'), list];
