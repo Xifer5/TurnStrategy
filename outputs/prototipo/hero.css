@@ -66,3 +66,8 @@
 }
 
 .item-art { width: 1.6em; height: 1.6em; vertical-align: middle; }
+
+/* El lugarteniente no tiene objetos ni libro de hechizos. */
+#hero-sheet.lieutenant :is(.hs-body > div:nth-child(2), .hs-title, #hs-bag, #hs-book) { display: none; }
+#hero-sheet.lieutenant { width: min(560px, 96vw); }
+#hero-sheet.lieutenant .hs-body { grid-template-columns: 1fr; }

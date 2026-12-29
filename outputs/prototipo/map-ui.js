@@ -731,7 +731,8 @@ document.querySelector('#order-spells').addEventListener('click', () => openSpel
 document.addEventListener('keydown', event => {
   if (state.screen !== 'map' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (document.querySelector('.modal-backdrop:not([hidden]), dialog[open]') || event.target.matches?.('input, select, textarea')) return;
-  const button = document.querySelector({ z: '#order-sleep', m: '#order-move', c: '#order-spells', h: '.hero-selector' }[event.key.toLowerCase()] || null);
+  if (event.key.toLowerCase() === 'h') { event.preventDefault(); openHeroSheet(); return; }
+  const button = document.querySelector({ z: '#order-sleep', m: '#order-move', c: '#order-spells' }[event.key.toLowerCase()] || null);
   if (button && !button.disabled) { event.preventDefault(); button.click(); }
 });
 

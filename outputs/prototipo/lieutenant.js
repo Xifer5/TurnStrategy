@@ -75,13 +75,13 @@ function renderHeroRoster() {
   const left = isLieutenant() ? state.move : state.bench.move;
   slot.type = 'button';
   slot.className = `roster-slot lieutenant-slot${isLieutenant() ? ' active' : ''}`;
-  slot.title = `Mover a ${LIEUTENANT.name}`;
+  slot.title = isLieutenant() ? `Ficha de ${LIEUTENANT.name} (H)` : `Mover a ${LIEUTENANT.name}`;
   art.className = 'roster-portrait';
   art.append(portraitImg(LIEUTENANT.name));
   info.className = 'roster-info';
   info.innerHTML = `<span class="roster-name">${LIEUTENANT.name}</span><span class="move-count">➤ ${left}/${MAX_MOVE}</span>`;
   slot.append(art, info);
-  slot.onclick = () => isLieutenant() ? locateHero() : switchHero();
+  slot.onclick = () => isLieutenant() ? openHeroSheet() : switchHero();
   slots.append(slot);
   if (heroesTogether()) {
     const exchange = document.createElement('button');

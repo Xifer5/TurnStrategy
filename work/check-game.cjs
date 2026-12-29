@@ -292,4 +292,13 @@ test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }
   assert(run("state.chapter === 4 && state.flags.ringGiven && state.clan.four.told.druid === 'part' && chronicleChapterFour().length === 2"));
 });
 
+test('cada héroe tiene su ficha', ({ run }) => {
+  run("startChapterTwoDirect(); sceneQueue.length = 0; openHeroSheet();");
+  assert(run("document.querySelector('#hs-name').textContent === 'Mara'"));
+  run("state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 7 }; state.resources.gold = 2000; hireLieutenant(); switchHero(); openHeroSheet();");
+  assert(run("isLieutenant() && document.querySelector('#hs-name').textContent === 'Gorak' && document.querySelector('#hs-level').textContent === 'Lugarteniente del clan'"));
+  run("switchHero(); openHeroSheet();");
+  assert(run("!isLieutenant() && document.querySelector('#hs-name').textContent === 'Mara'"));
+});
+
 console.log(`${passed} pruebas del juego correctas`);

@@ -1,4 +1,4 @@
-// Ficha de Mara: atributos, objetos equipados, mochila y ejército.
+// Ficha del héroe activo: Mara con objetos y mochila; el lugarteniente, con lo que él aporta.
 const HERO_STATS = [
   ['attack', 'Ataque', '⚔', 'Se suma al ataque de todas tus tropas.'],
   ['defense', 'Defensa', '🛡', 'Se suma a la defensa de todas tus tropas.'],
@@ -40,7 +40,57 @@ function itemButton(itemId, label) {
   return button;
 }
 
+// El lugarteniente no lleva objetos, magia ni experiencia: su ficha muestra solo lo que sí hace.
+function statBox(name, icon, value, text) {
+  const box = document.createElement('div');
+  box.tabIndex = 0;
+  box.innerHTML = `<small>${name}</small><b aria-hidden="true">${icon}</b><strong>${value}</strong>`;
+  describeOn(box, `${name} ${value}. ${text}`);
+  return box;
+}
+function traitRow(icon, name, value, text) {
+  const row = document.createElement('div');
+  row.tabIndex = 0;
+  row.innerHTML = `<b aria-hidden="true">${icon}</b><span><small>${name}</small><strong>${value}</strong></span>`;
+  describeOn(row, `${name}: ${value}. ${text}`);
+  return row;
+}
+function renderArmyRow() {
+  const stacks = Object.entries(state.army).filter(([, count]) => count).map(([kind, count]) => {
+    const name = [...armyUnits()].find(unit => unit.id === kind)?.name || evolveData.find(unit => unit.to === kind)?.toName || kind;
+    const box = document.createElement('div');
+    box.tabIndex = 0;
+    const amount = document.createElement('strong');
+    amount.textContent = count;
+    box.append(unitSprite(kind), amount);
+    describeOn(box, `${count} ${name}.`);
+    return box;
+  });
+  while (stacks.length < 7) stacks.push(document.createElement('span'));
+  const row = document.querySelector('#hs-army');
+  row.setAttribute('aria-label', `Ejército de ${leaderName()}`);
+  row.replaceChildren(...stacks);
+}
+function renderLieutenantSheet() {
+  document.querySelector('#hs-level').textContent = 'Lugarteniente del clan';
+  document.querySelector('#hs-primary').replaceChildren(
+    statBox('Ataque', '⚔', LIEUTENANT.attack, 'Se suma al ataque de las tropas que manda.'),
+    statBox('Defensa', '🛡', LIEUTENANT.defense, 'Se suma a la defensa de las tropas que manda.'));
+  document.querySelector('#hs-traits').replaceChildren(
+    traitRow('➤', 'Movimiento', `${state.move} / ${MAX_MOVE}`, 'Pasos que puede dar hoy en el mapa.'),
+    traitRow('⚑', 'Castillos', 'No los asalta', 'Los clanes solo reconocen una victoria de Mara.'),
+    traitRow('✧', 'Magia', 'No usa', 'No lanza hechizos ni lleva objetos.'),
+    traitRow('☠', 'Si cae', 'Se pierde', 'Habrá que contratar a otro en un castillo del clan.'));
+  renderArmyRow();
+}
+
 function renderHeroSheet() {
+  const lieutenant = isLieutenant();
+  heroSheet.classList.toggle('lieutenant', lieutenant);
+  document.querySelector('#hs-name').textContent = leaderName();
+  const portrait = document.querySelector('.hs-head .roster-portrait');
+  portrait.style.backgroundImage = lieutenant ? 'url("art/retratos/gorak.webp")' : '';
+  if (lieutenant) { renderLieutenantSheet(); return; }
   const stats = state.heroStats;
   document.querySelector('#hs-level').textContent = `Nivel ${stats.level} · ${maraProfile.class}${state.chapter >= 2 && state.clan?.title ? ' · Señora de clan' : ''}`;
 
@@ -108,28 +158,17 @@ function renderHeroSheet() {
   }
   document.querySelector('#hs-bag').replaceChildren(...bag);
 
-  const stacks = Object.entries(state.army).filter(([, count]) => count).map(([kind, count]) => {
-    const name = recruitData.find(unit => unit.id === kind)?.name || evolveData.find(unit => unit.to === kind)?.toName || kind;
-    const box = document.createElement('div');
-    box.tabIndex = 0;
-    const amount = document.createElement('strong');
-    amount.textContent = count;
-    box.append(unitSprite(kind), amount);
-    describeOn(box, `${count} ${name}.`);
-    return box;
-  });
-  while (stacks.length < 7) stacks.push(document.createElement('span'));
-  document.querySelector('#hs-army').replaceChildren(...stacks);
+  renderArmyRow();
 }
 
 function openHeroSheet() {
-  if (isLieutenant()) { switchHero(); return; }
   renderHeroSheet();
-  heroNote('Pulsa un objeto de la mochila para equiparlo. Pasa el cursor sobre cualquier dato para saber qué hace.');
+  heroNote(isLieutenant() ? 'Pasa el cursor sobre cualquier dato para saber qué hace.' : 'Pulsa un objeto de la mochila para equiparlo. Pasa el cursor sobre cualquier dato para saber qué hace.');
   if (!heroSheet.open) heroSheet.showModal();
 }
 
-document.querySelector('.hero-selector').addEventListener('click', openHeroSheet);
+// Un clic selecciona al héroe; otro sobre el que ya mandas abre su ficha.
+document.querySelector('.hero-selector').addEventListener('click', () => isLieutenant() ? switchHero() : openHeroSheet());
 document.querySelector('#hs-book').addEventListener('click', () => { heroSheet.close(); openSpellbook(); });
 heroSheet.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'h') { event.stopPropagation(); heroSheet.close(); }
