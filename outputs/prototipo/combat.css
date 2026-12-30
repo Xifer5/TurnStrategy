@@ -238,6 +238,6 @@
 /* Fortificación de los asedios: la dibuja siege-art.js. */
 .bf-ground, .bf-walls { position: absolute; inset: 0; pointer-events: none; }
 .bf-walls { z-index: 1; }
-.bf-ground svg, .bf-walls svg { display: block; overflow: visible; }
+.bf-ground > svg, .bf-walls > svg { display: block; overflow: visible; }
 .siege .bf-hex.obstacle::before, .siege .bf-hex.gate::before, .siege .bf-hex.rubble::before { display: none; }
-.bf-stage .siege .bf-hex.gate.target { background: var(--danger-300); --fill: color-mix(in srgb, var(--danger-500) 85%, transparent); }
+.bf-stage .siege .bf-hex.gate.target { z-index: 2; background: var(--danger-300); --fill: color-mix(in srgb, var(--danger-500) 35%, transparent); }
