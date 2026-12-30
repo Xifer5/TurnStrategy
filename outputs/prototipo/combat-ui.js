@@ -75,6 +75,14 @@ function buildBoard() {
   battleUi.cells.clear();
   battleUi.units.clear();
   battleUi.followed = null;
+  battleUi.walls = null;
+  // En un asedio: el suelo de dentro va bajo las casillas y la muralla, encima.
+  board.classList.toggle('siege', Boolean(battle.gates));
+  if (battle.gates) {
+    board.append(siegeLayer('bf-ground', battle, siegeGround(battle, siegePlan(battle))));
+    battleUi.walls = siegeLayer('bf-walls', battle, '');
+    paintSiege(battle, battleUi.walls);
+  }
   for (let y = 0; y < battle.rows; y++) {
     for (let x = 0; x < battle.cols; x++) {
       const cell = document.createElement('button');
@@ -96,6 +104,7 @@ function buildBoard() {
       board.append(cell);
     }
   }
+  if (battleUi.walls) board.append(battleUi.walls);
   for (const unit of Rules.living(battle)) {
     const element = document.createElement('div');
     element.className = `bf-unit ${unit.side}`;
@@ -183,11 +192,12 @@ function describe(plan) {
 
 function clearPreview() {
   for (const cell of battleUi.cells.values()) {
-    cell.classList.remove('from', 'aimed', 'threat', 'threatened');
+    cell.classList.remove('from', 'aimed', 'threat', 'threatened', 'zone', 'burn');
     cell.style.cursor = '';
   }
   $('#bf-tooltip').hidden = true;
   $('#bf-card').hidden = true;
+  for (const label of document.querySelectorAll('.bf-order')) label.remove();
 }
 const signed = value => value > 0 ? `+${value}` : String(value);
 // De dónde sale cada número, para la ficha completa.
@@ -298,7 +308,8 @@ function hoverCell(x, y, event) {
   let status = defaultStatus();
   battleUi.hover = occupant?.id || null;
   if (battle.ritual?.stones[Rules.key(x, y)] && !occupant) status = 'Piedra ritual: termina un turno encima para apagarla y liberar a un cautivo.';
-  if (occupant) {
+  // Al apuntar un hechizo, ni ficha ni alcance enemigo: taparían la zona.
+  if (occupant && !battleUi.spell) {
     showUnitCard(occupant);
     status = Rules.warded(battle, occupant) ? `${occupant.name} está protegido mientras quede una piedra encendida.` : occupant.side === 'enemy' ? showThreat(occupant) : `Ver ${occupant.name}.`;
     cell.style.cursor = glyph('?', '#ffe098');
@@ -311,9 +322,46 @@ function hoverCell(x, y, event) {
     cell.style.cursor = cursorFor(plan);
     if (plan.spot) battleUi.cells.get(Rules.key(plan.spot.x, plan.spot.y)).classList.add('from');
     status = describe(plan);
+    if (plan.action.type === 'spell') showZone(plan);
     if (plan.action.type !== 'move') showTooltip(cell, status);
   }
   setStatus(status);
+}
+// Todo lo que alcanzará el hechizo apuntado, antes de lanzarlo.
+function showZone({ action, target }) {
+  const battle = battleUi.battle, spell = Rules.spells[action.spell];
+  const hit = Rules.spellTargets(battle, action.spell, target);
+  if (spell.area) for (const [k, cell] of battleUi.cells) {
+    const [x, y] = k.split(',').map(Number);
+    if (Rules.distance(target, { x, y }) <= 1) cell.classList.add('zone');
+  }
+  hit.forEach((unit, i) => {
+    const cell = battleUi.cells.get(Rules.key(unit.x, unit.y));
+    cell.classList.add('zone');
+    cell.classList.toggle('burn', spell.side === 'enemy' && unit.side === 'player');
+    if (!spell.chain) return;
+    const label = document.createElement('span');
+    label.className = 'bf-order';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = i + 1;
+    place(label, unit.x, unit.y);
+    $('#battle-board').append(label);
+  });
+}
+// Las marcas de cada tropa: un icono por efecto, con las rondas que le quedan.
+function paintMarks(element, unit) {
+  let marks = element.querySelector('.bf-marks');
+  if (!marks) {
+    marks = document.createElement('span');
+    marks.className = 'bf-marks';
+    element.append(marks);
+  }
+  marks.replaceChildren(...Object.entries(unit.count ? unit.effects || {} : {}).map(([id, rounds]) => {
+    const mark = document.createElement('span');
+    mark.dataset.branch = branchOf(id);
+    mark.textContent = `${Rules.spells[id].symbol}${rounds}`;
+    return mark;
+  }));
 }
 function showTooltip(cell, text) {
   const tooltip = $('#bf-tooltip'), stage = $('.bf-stage').getBoundingClientRect(), rect = cell.getBoundingClientRect();
@@ -406,6 +454,8 @@ function updateScreen() {
   clearPreview();
   battleUi.touched = null;
   const reach = mine && !battleUi.spell ? Rules.reachable(battle, active) : new Map();
+  if (battleUi.spell) $('#battle-board').dataset.branch = branchOf(battleUi.spell);
+  else delete $('#battle-board').dataset.branch;
   for (const [k, cell] of battleUi.cells) {
     const [x, y] = k.split(',').map(Number);
     // Al apuntar con un hechizo que alza, la tropa caída vuelve a contar en su casilla.
@@ -426,6 +476,7 @@ function updateScreen() {
     cell.setAttribute('aria-label', `${label}${plan ? `. ${describe(plan)}` : ''}, columna ${x + 1}, fila ${y + 1}`);
     cell.tabIndex = (active ? unit?.id === active.id : k === '0,0') ? 0 : -1;
   }
+  if (battleUi.walls) paintSiege(battle, battleUi.walls);
   followTurn(active);
   for (const [id, element] of battleUi.units) {
     const unit = Rules.unitById(battle, id);
@@ -433,8 +484,7 @@ function updateScreen() {
     element.classList.toggle('dead', !unit.count);
     element.classList.toggle('active', id === battle.activeId);
     element.classList.toggle('defending', unit.defending);
-    element.classList.toggle('hasted', Boolean(unit.effects?.haste));
-    element.classList.toggle('shielded', Boolean(unit.effects?.shield));
+    paintMarks(element, unit);
     if (unit.count) place(element, unit.x, unit.y);
   }
 
@@ -538,7 +588,16 @@ function renderLog() {
   }));
 }
 
-const FAMILIES = [['all', 'Todos'], ['elemental', 'Elemental'], ['arcane', 'Arcana']];
+// Cada rama de magia tiene su color, en el libro y sobre el campo.
+const BRANCHES = [['fuego', 'Fuego'], ['aire', 'Aire'], ['agua', 'Agua'], ['tierra', 'Tierra'], ['blanca', 'Blanca'], ['negra', 'Negra'], ['sangre', 'Sangre']];
+const branchOf = id => Rules.spells[id]?.branch || (id === 'march' ? 'negra' : 'blanca');
+function spellType(id) {
+  const spell = Rules.spells[id];
+  if (!spell) return 'Aventura';
+  if (spell.base) return spell.side === 'enemy' ? 'Daño' : 'Curación';
+  if (spell.effect) return spell.side === 'enemy' ? 'Maleficio' : 'Apoyo';
+  return 'Limpieza';
+}
 let bookTab = 'all';
 
 function spellSummary(id, schools = battleUi.battle.hero.schools) {
@@ -586,18 +645,23 @@ function renderBook() {
   const magic = battle ? battle.hero.magic : state.heroMagic;
   const schools = battle ? battle.hero.schools : state.magicSchools;
   $('#spell-magic').textContent = `Magia ${magic} / ${battle?.magicMax || maxMagic()}`;
-  const familyOf = spell => spell.family || 'arcane';
-  $('#spell-tabs').replaceChildren(...FAMILIES.map(([id, name]) => {
+  const known = id => state.spells.includes(id) || Boolean(battle?.lent?.includes(id));
+  const mine = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id]) => known(id));
+  const branches = BRANCHES.filter(([branch]) => mine.some(([id]) => branchOf(id) === branch));
+  if (!branches.some(([branch]) => branch === bookTab)) bookTab = 'all';
+  $('#spell-tabs').replaceChildren(...[['all', 'Todos'], ...branches].map(([id, name]) => {
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-selected', String(id === bookTab));
     tab.textContent = name;
+    if (id !== 'all') tab.dataset.branch = id;
     tab.addEventListener('click', () => { bookTab = id; renderBook(); $('#spell-tabs [aria-selected="true"]').focus(); });
     return tab;
   }));
-  const known = id => state.spells.includes(id) || Boolean(battle?.lent?.includes(id));
-  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => known(id) && (bookTab === 'all' || id === 'dispel' || familyOf(spell) === bookTab)).map(([id, spell]) => {
+  // Ordenados por rama para que cada color quede junto.
+  const order = id => BRANCHES.findIndex(([branch]) => branch === branchOf(id));
+  const cards = mine.filter(([id]) => bookTab === 'all' || branchOf(id) === bookTab).sort(([x], [y]) => order(x) - order(y)).map(([id, spell]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'bf-spell';
@@ -607,10 +671,10 @@ function renderBook() {
     const cost = adventureSpells[id] ? spell.cost : Rules.spellCost(id, rank);
     const poor = magic < cost;
     card.disabled = Boolean(battle && (battle.spellUsed || poor));
-    const family = id === 'dispel' ? 'Ambas' : FAMILIES.find(entry => entry[0] === familyOf(spell))[1];
-    const school = `${family} · ${spell.branch || (id === 'march' ? 'negra' : 'blanca')}`;
+    const branch = BRANCHES.find(entry => entry[0] === branchOf(id))[1];
     const better = adventureSpells[id] || rank >= 3 ? '' : spell.base ? ` · con más maestría: ${Rules.spellPower(id, rank + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}` : spell.mass && rank === 2 ? ' · experta: a todo el bando' : '';
-    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${school} · ${cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
+    card.dataset.branch = branchOf(id);
+    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><i aria-label="${cost} de magia">${cost}</i><em>${spellType(id)} · ${branch}</em><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${poor ? 'No alcanza la magia' : ''}${better.replace(/^ · /, poor ? ' · ' : '')}</small>`;
     card.addEventListener('click', () => {
       if (!battle) {
         if (!adventureSpells[id]) { $('#spell-note').textContent = `${spell.name} solo se puede lanzar en combate.`; return; }
@@ -628,7 +692,7 @@ function renderBook() {
   if (!cards.length) {
     const empty = document.createElement('p');
     empty.className = 'spell-empty';
-    empty.textContent = 'Mara todavía no ha aprendido hechizos de esta familia.';
+    empty.textContent = 'Mara todavía no ha aprendido ningún hechizo.';
     cards.push(empty);
   }
   $('#spell-list').replaceChildren(...cards);
@@ -660,9 +724,10 @@ function renderResult() {
   $('#return-campaign').focus({ preventScroll: true });
 }
 
-function floatText(element, text, kind) {
+function floatText(element, text, kind, branch) {
   const label = document.createElement('span');
   label.className = `bf-float ${kind}`;
+  if (branch) label.dataset.branch = branch;
   label.textContent = text;
   label.style.left = element.style.left;
   label.style.top = element.style.top;
@@ -702,6 +767,7 @@ async function play(events, battle) {
     if (event.type === 'gate') {
       const cell = battleUi.cells.get(event.cell);
       paintGate(cell, event.cell);
+      if (battleUi.walls) paintSiege(battle, battleUi.walls);
       floatText(cell, event.hp ? '✹ puerta' : '✹ ¡brecha!', 'damage');
       flash(cell);
       if (typeof sfx === 'function') sfx('wall');
@@ -730,6 +796,15 @@ async function play(events, battle) {
       continue;
     }
     if (event.type === 'tower') {
+      if (battle.gates && !reducedMotion()) {
+        const from = siegeShotOrigin(battle), there = { left: target.style.left, top: target.style.top };
+        const shot = document.createElement('i');
+        shot.className = 'bf-shot';
+        Object.assign(shot.style, there);
+        $('#battle-board').append(shot);
+        await finished(shot.animate([from, there], { duration: 320 * tempo() }), 320);
+        shot.remove();
+      }
       floatText(target, `🏹 −${event.damage}${event.kills ? ` · caen ${event.kills}` : ''}`, 'damage');
       flash(target);
       if (typeof sfx === 'function') sfx('shoot');
@@ -756,9 +831,9 @@ async function play(events, battle) {
       }
       floatText(target, `−${event.damage}${event.kills ? ` · caen ${event.kills}` : ''}`, 'damage');
       flash(target);
-    } else if (event.damage != null) { floatText(target, `${Rules.spells[event.spell].symbol} −${event.damage}`, 'spark'); flash(target); }
-    else if (event.spell === 'heal') floatText(target, `✚ +${event.restored}`, 'heal');
-    else floatText(target, `${Rules.spells[event.spell].symbol} ${Rules.spells[event.spell].name}`, 'spark');
+    } else if (event.damage != null) { floatText(target, `${Rules.spells[event.spell].symbol} −${event.damage}`, 'spark', branchOf(event.spell)); flash(target); }
+    else if (event.spell === 'heal') floatText(target, `✚ +${event.restored}`, 'heal', 'blanca');
+    else floatText(target, `${Rules.spells[event.spell].symbol} ${Rules.spells[event.spell].name}`, 'spark', branchOf(event.spell));
     target.querySelector('.bf-count').textContent = event.count;
     target.classList.toggle('dead', !event.count);
     await pause(380);

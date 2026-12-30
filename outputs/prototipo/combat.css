@@ -70,8 +70,7 @@
 .bf-unit.spotlight .unit-sprite { filter: drop-shadow(0 0 8px var(--parchment-50)); }
 .bf-unit.hit .unit-sprite { animation: bf-hit .3s; }
 @keyframes bf-hit { 20% { translate: -7% 0; filter: brightness(2.2) sepia(1) saturate(4) hue-rotate(-35deg); } 60% { translate: 5% 0; } }
-.bf-unit.defending::after, .bf-unit.shielded::after { content: "⛨"; position: absolute; top: 4%; right: 4%; color: var(--parchment-100); font-size: var(--text-l); text-shadow: 0 0 3px var(--ink-900), 0 0 3px var(--ink-900); }
-.bf-unit.hasted::before { content: "➤"; position: absolute; top: 4%; left: 4%; z-index: 1; color: var(--gold-300); font-size: var(--text-m); text-shadow: 0 0 3px var(--ink-900), 0 0 3px var(--ink-900); }
+.bf-unit.defending::after { content: "⛨"; position: absolute; top: 4%; right: 4%; color: var(--parchment-100); font-size: var(--text-l); text-shadow: 0 0 3px var(--ink-900), 0 0 3px var(--ink-900); }
 .bf-unit.dead { opacity: 0; translate: 0 18%; }
 
 .bf-float { position: absolute; z-index: 30; width: var(--hex-w); margin-top: -2%; white-space: nowrap; display: flex; justify-content: center; font: 800 clamp(13px, 1.5vw, 20px)/1.2 var(--font-body); text-shadow: 0 0 4px var(--ink-900), 0 0 4px var(--ink-900), 0 1px 2px var(--ink-900); pointer-events: none; animation: bf-rise 1.1s ease-out both; }
@@ -128,16 +127,19 @@
 .bf-book-head h2 { margin: 0; flex: 1; color: var(--gold-300); }
 #spell-magic { margin: 0; font-weight: 700; color: var(--water-400); }
 #spell-tabs { display: flex; gap: 4px; margin: 10px 0 0; flex-wrap: wrap; }
-#spell-tabs button { min-height: 40px; padding: 4px 12px; border: 1px solid var(--gold-600); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--gold-700); color: var(--parchment-50); font: inherit; font-size: var(--text-m); }
-#spell-tabs button[aria-selected="true"] { background: var(--parchment-50); color: var(--leather-700); font-weight: 700; }
+#spell-tabs button { min-height: 40px; padding: 4px 12px; border: 1px solid var(--gold-600); border-bottom: 4px solid var(--branch, var(--gold-400)); border-radius: 8px 8px 0 0; background: var(--gold-700); color: var(--parchment-50); font: inherit; font-size: var(--text-m); }
+#spell-tabs button[aria-selected="true"] { background: var(--branch, var(--parchment-50)); color: #fff; font-weight: 700; }
+#spell-tabs button[aria-selected="true"]:not([data-branch]) { background: var(--parchment-50); color: var(--leather-700); }
 #spell-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 10px 28px; min-height: 290px; padding: 14px; border-radius: 0 8px 8px 8px; color: var(--leather-700);
   background: linear-gradient(90deg, transparent calc(50% - 16px), color-mix(in srgb, var(--gold-600) 33%, transparent) 50%, transparent calc(50% + 16px)), var(--parchment-50); }
-.bf-spell { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-content: start; gap: 2px 10px; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; text-align: left; }
-.bf-spell b { grid-row: span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-l); background: var(--leather-700); color: var(--arcane-300); font-size: var(--text-xxl); font-weight: 400; }
-.bf-spell strong { font-size: var(--text-l); }
-.bf-spell span { font-size: var(--text-m); }
-.bf-spell small { font-size: var(--text-s); color: var(--gold-700); }
-.bf-spell:hover:not(:disabled), .bf-spell:focus-visible { border-color: var(--gold-600); background: var(--parchment-50); }
+.bf-spell { display: grid; grid-template-columns: 52px minmax(0, 1fr) 30px; grid-template-rows: auto auto 1fr auto; align-content: start; gap: 2px 10px; padding: 8px; border: 1px solid transparent; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; text-align: left; }
+.bf-spell b { grid-row: 1 / span 3; align-self: start; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-l); background: var(--branch); color: #fff; font-size: var(--text-xxl); font-weight: 400; }
+.bf-spell strong { grid-column: 2; font-size: var(--text-l); }
+.bf-spell i { grid-column: 3; grid-row: 1; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border: 2px solid var(--branch); border-radius: 50%; font-style: normal; font-weight: 700; font-size: var(--text-m); }
+.bf-spell em { grid-column: 2 / -1; font-style: normal; font-weight: 700; font-size: var(--text-s); color: var(--branch); }
+.bf-spell span { grid-column: 2 / -1; font-size: var(--text-m); }
+.bf-spell small { grid-column: 2 / -1; font-size: var(--text-s); color: var(--gold-700); }
+.bf-spell:hover:not(:disabled), .bf-spell:focus-visible { border-color: var(--branch); background: color-mix(in srgb, var(--branch) 10%, var(--parchment-50)); }
 .bf-spell:disabled { cursor: default; opacity: .55; }
 .spell-empty { grid-column: 1 / -1; align-self: center; margin: 0; text-align: center; }
 #spell-note { margin: 10px 0 0; font-size: var(--text-m); color: var(--parchment-50); }
@@ -216,3 +218,26 @@
 @keyframes bf-breathe { 50% { translate: 0 -3%; } }
 @media (prefers-reduced-motion: reduce) { .bf-unit.active .unit-sprite { animation: none; } }
 
+
+/* Colores por rama de magia: libro, marcas, casillas y destellos. */
+[data-branch="fuego"] { --branch: #a8401f; --glow: #ffb08f; }
+[data-branch="aire"] { --branch: #1f7268; --glow: #8fe8d8; }
+[data-branch="agua"] { --branch: #2b5f9e; --glow: #9fd0ff; }
+[data-branch="tierra"] { --branch: #55682a; --glow: #c9e08a; }
+[data-branch="blanca"] { --branch: #86600c; --glow: #ffe098; }
+[data-branch="negra"] { --branch: #54438f; --glow: #cbbcff; }
+[data-branch="sangre"] { --branch: #8c2f50; --glow: #ffa9c4; }
+.bf-marks { position: absolute; top: 2%; left: 4%; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px; max-width: 92%; }
+.bf-marks span { padding: 0 3px; border: 1px solid var(--glow); border-radius: var(--radius-s); background: var(--branch); color: #fff; font-weight: 700; font-size: var(--text-s); line-height: 1.35; }
+.bf-float[data-branch] { color: var(--glow); }
+#battle-board[data-branch] .bf-hex.spell-target { background: var(--glow); --fill: color-mix(in srgb, var(--branch) 45%, transparent); }
+#battle-board[data-branch] .bf-hex.zone { background: var(--glow); --fill: color-mix(in srgb, var(--branch) 85%, transparent); }
+#battle-board[data-branch] .bf-hex.zone.burn { background: #fff; --fill: repeating-linear-gradient(45deg, #1a0d0a 0 6px, #ffd34d 6px 12px); }
+.bf-order { position: absolute; z-index: 25; width: var(--hex-w); display: flex; justify-content: center; pointer-events: none; color: #fff; font-weight: 800; font-size: var(--text-xl); text-shadow: 0 0 4px #000, 0 0 4px #000; }
+
+/* Fortificación de los asedios: la dibuja siege-art.js. */
+.bf-ground, .bf-walls { position: absolute; inset: 0; pointer-events: none; }
+.bf-walls { z-index: 1; }
+.bf-ground svg, .bf-walls svg { display: block; overflow: visible; }
+.siege .bf-hex.obstacle::before, .siege .bf-hex.gate::before, .siege .bf-hex.rubble::before { display: none; }
+.bf-stage .siege .bf-hex.gate.target { background: var(--danger-300); --fill: color-mix(in srgb, var(--danger-500) 85%, transparent); }
