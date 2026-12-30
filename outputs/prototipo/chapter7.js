@@ -20,9 +20,9 @@ const sevenFort = (id, at, flag, name, short, art) => ({
   get culture() { return state.clan?.seven?.forts?.[id] || 'human'; }
 });
 const SEVEN_FORTS = [
-  sevenFort('ember', '3,9', 'emberTaken', 'Fortaleza de la Brasa', 'Brasa', 'art/mapa/castillo-humano.webp'),
-  sevenFort('chains', '16,9', 'chainsTaken', 'Fortaleza de los Grilletes', 'Grilletes', 'art/mapa/castillo-humano.webp'),
-  sevenFort('sunken', '9,11', 'relicTaken', 'Fortaleza Hundida', 'Hundida', 'art/mapa/castillo-humano.webp')
+  sevenFort('ember', '3,9', 'emberTaken', 'Fortaleza de la Brasa', 'Brasa', 'art/demonios/fortaleza.webp'),
+  sevenFort('chains', '16,9', 'chainsTaken', 'Fortaleza de los Grilletes', 'Grilletes', 'art/demonios/fortaleza.webp'),
+  sevenFort('sunken', '9,11', 'relicTaken', 'Fortaleza Hundida', 'Hundida', 'art/demonios/fortaleza.webp')
 ];
 const SEVEN_FORT_CITY = {
   human: { built: ['townHall', 'fort', 'barracks', 'gallery'], stock: { spearmen: 14, archers: 10, swordsmen: 6 } },
