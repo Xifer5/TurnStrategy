@@ -151,7 +151,7 @@ function renderMap() {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.dataset.x = x; tile.dataset.y = y;
-    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}${state.chapter === 7 && y > SEVEN_ROCK_ROW ? ' under' : ''}`;
+    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}${state.chapter === 7 && y > SEVEN_ROCK_ROW ? ' under' : ''}${state.chapter === 17 ? ' ash' : ''}`;
     tile.setAttribute('role', 'gridcell');
     tile.setAttribute('aria-label', known ? `${terrainName(terrain)}, columna ${x + 1}, fila ${y + 1}` : 'Terreno cubierto por niebla');
     if (known) {

@@ -20,7 +20,7 @@ function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
 function createInitialState() {
   const startingHero = maraProfile.starting;
   return {
-    screen: 'map', difficulty: chosenDifficulty(), growthFrom: null, mapRev: 4, chapter: 1, day: 1, move: MAX_MOVE, asleep: false, destination: null, campaignStarted: false,
+    screen: 'map', difficulty: chosenDifficulty(), growthFrom: null, mapRev: 5, chapter: 1, day: 1, move: MAX_MOVE, asleep: false, destination: null, campaignStarted: false,
     leader: 'mara', bench: null, lastBuildDay: {}, garrisons: { cantoalba: {} },
     resources: { gold: 700, wood: 8, stone: 6, essence: 1 },
     hero: { ...chapterOneMap.start }, lastSafePosition: { ...chapterOneMap.start }, heroHP: startingHero.hp, heroMaxHP: startingHero.hp, heroMagic: startingHero.magic, heroMaxMagic: startingHero.magic, heroStats: { power: 1, knowledge: 1, ...startingHero.stats, pendingChoice: false }, selected: { ...chapterOneMap.start },

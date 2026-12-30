@@ -6,7 +6,7 @@ const MAP_GROWTH = {
   1: [26, 16, 1, 'raiders', '2,4'], 2: [30, 18, 2, 'clans', '1,9'], 3: [32, 19, 3, 'clans', '6,9'],
   4: [34, 20, 4, null, '17,10'], 5: [35, 21, 5, 'raiders', '3,10'], 6: [37, 30, 6, 'raiders', '3,19'],
   7: [39, 30, 7, 'demons', '19,4'], 8: [40, 31, 8, 'demons', '6,24'],
-  14: [34, 20, 4, 'clans', '2,6'], 15: [35, 21, 5, 'dwarves', '2,6'], 16: [37, 22, 6, 'dwarves', '2,6'], 17: [39, 23, 7, 'demons', '2,6']
+  14: [34, 22, 4, 'clans', '3,3'], 15: [35, 23, 5, 'dwarves', '3,11'], 16: [37, 26, 6, 'dwarves', '3,23'], 17: [39, 28, 7, 'demons', '36,25']
 };
 // Donde se llega con poco ejército, los campamentos son más pequeños.
 const WILD_SIZE = { 14: 12 };

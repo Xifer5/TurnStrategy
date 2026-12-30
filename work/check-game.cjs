@@ -509,7 +509,7 @@ test('rama de la horda: de la decisión del III a sus capítulos', ({ run }) => 
   assert(run("battleBlocked('h5Hold').includes('posiciones') && battleBlocked('h5GateA') === ''"));
   run("startHordeChapter(16); sceneQueue.length = 0;");
   assert(run("clanCity('horde16').built.has('dwarfRunes') && clanCity('horde16').stock.dwarfGolem === 2 && !clanCity('horde16').remote"));
-  assert(run("(state.hero = { x: 33, y: 9 }, !reachHordeGoal())"), 'al rey no se llega con los bastiones en pie');
+  assert(run("(state.hero = { x: 34, y: 3 }, !reachHordeGoal())"), 'al rey no se llega con los bastiones en pie');
   run("state.flags.h6FortA = state.flags.h6FortB = true; reachHordeGoal(); sceneQueue.length = 0;");
   assert(run("state.flags.hordeDone && state.flags.scene_h6Emerald"));
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
@@ -585,7 +585,7 @@ test('cada capítulo tiene un mapa mayor, sin atajos y con todo alcanzable', ({ 
     run(`MAP_GROWTH[${chapter}].old = [0, 0];`);
     const result = JSON.parse(run(`JSON.stringify(probe(${chapter}))`));
     assert(result.size && !result.lost, `horda ${chapter}: ${JSON.stringify(result)}`);
-    assert(run(`[...HORDE[${chapter}].foes, HORDE[${chapter}].goal].filter(Boolean).every(spot => locations[spot.at]) && [...HORDE[${chapter}].foes, HORDE[${chapter}].goal].some(spot => spot && Number(spot.at.split(',')[0]) > 24)`), `horda ${chapter}: objetivos repartidos`);
+    assert(run(`[...HORDE[${chapter}].foes, HORDE[${chapter}].goal].filter(Boolean).every(spot => locations[spot.at]) && [...HORDE[${chapter}].foes, HORDE[${chapter}].goal].some(spot => spot && Math.abs(Number(spot.at.split(',')[0]) - hordeHome(${chapter}).x) > 24)`), `horda ${chapter}: objetivos repartidos`);
   }
 });
 
@@ -643,7 +643,7 @@ test('mapas I a III: los pasos no se rodean y una partida anterior vuelve a la e
   assert(!run("around(2, '1,9', '6,9', '12,9')"), 'la Puerta de Adentro se rodea');
   assert(!run("around(3, '6,9', '14,9', '19,9')"), 'el desfiladero se rodea');
   run("startChapterTwoDirect(); sceneQueue.length = 0; state.hero = { x: 12, y: 7 }; state.ownedSites = new Set(['4,5']); delete state.mapRev; saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
-  assert.strictEqual(run("[state.hero.x, state.hero.y, [...state.ownedSites].join(), state.mapRev].join()"), '1,9,4,7,4');
+  assert.strictEqual(run("[state.hero.x, state.hero.y, [...state.ownedSites].join(), state.mapRev].join()"), '1,9,4,7,5');
 });
 
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
