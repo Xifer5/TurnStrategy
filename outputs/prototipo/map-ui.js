@@ -327,6 +327,7 @@ function travelDays(route) {
 }
 // Como en los clásicos: si no llega hoy, avanza lo que puede y recuerda el destino.
 function travelToSelection() {
+  if (mapWalking) return;
   const full = pathTo(state.selected.x, state.selected.y, Infinity);
   const steps = (full?.path || []).filter(step => step.cost <= state.move);
   if (!steps.length) {
@@ -335,6 +336,10 @@ function travelToSelection() {
     return;
   }
   const target = { ...state.selected };
+  if (canAnimateWalk()) walkHero(steps, () => arriveAt(steps, target, true));
+  else arriveAt(steps, target, false);
+}
+function arriveAt(steps, target, walked) {
   const { x, y, cost } = steps[steps.length - 1];
   const arrived = x === target.x && y === target.y;
   state.move -= cost;
@@ -343,7 +348,8 @@ function travelToSelection() {
   for (const step of steps) revealAround(step.x, step.y);
   const previousPosition = { ...state.hero };
   state.hero = { x, y };
-  centerMapAt(x, y);
+  // Tras caminar, la cámara no salta si el héroe ya está a la vista.
+  if (!walked || !mapNearView(x, y)) centerMapAt(x, y);
   state.visited.add(key(x, y));
   revealAround(x, y);
   const loc = tileLocation(x, y);

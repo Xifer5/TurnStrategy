@@ -285,3 +285,9 @@
 #chamber-body p { margin: 0 0 10px; line-height: 1.45; }
 #chamber-body p b { display: block; color: var(--gold-300); }
 #chamber-body .choice-again, #chamber-body .sheet-main { width: 100%; margin-top: 8px; }
+
+/* El héroe caminando: una copia de su figura que se desliza de casilla en casilla. */
+.map-walker { position: fixed; z-index: 60; pointer-events: none; filter: drop-shadow(0 4px 3px #000a); }
+.map-walker > * { position: static !important; display: block; width: 100% !important; height: 100% !important; margin: 0 !important; translate: none !important; }
+.map-walk-shield { position: fixed; inset: 0; z-index: 61; cursor: pointer; }
+.map-grid.walking .hero-tile > .unit-sprite:not(.enemy-map-avatar) { visibility: hidden; }
