@@ -12,7 +12,13 @@
 @media (max-width: 599px) { #castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(50% - 8px); } }
 /* La ciudad orca tiene doce parcelas: seis por fila. */
 #castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(16.66% - 8px); }
-.tv-head { display: flex; justify-content: flex-end; gap: 8px; }
+.tv-head { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+#castle-nav { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+#castle-nav[hidden] { display: none; }
+#castle-nav button { min-width: 44px; min-height: 36px; padding: 0; border: 1px solid var(--gold-600); border-radius: var(--radius-m); background: var(--ink-700); color: var(--on-surface); font-size: 22px; line-height: 1; }
+#castle-nav button:hover { border-color: var(--gold-300); }
+.tv-recruit-slot { border-color: var(--gold-600); cursor: pointer; }
+.tv-recruit-slot.empty { filter: grayscale(.9) brightness(.65); }
 .tv-head span { padding: 5px 12px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--ink-900) 90%, transparent); font-size: var(--text-m); }
 #tv-plots { display: flex; flex-wrap: wrap; justify-content: center; align-content: safe end; gap: 8px; min-height: 0; overflow: auto; }
 

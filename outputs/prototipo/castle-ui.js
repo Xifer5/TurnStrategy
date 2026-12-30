@@ -388,6 +388,42 @@ function renderArmies() {
   if (selected) setCastleStatus(`${unitInfo(selected.kind).name}: pulsa la otra fila para ${castleUi.split ? 'elegir cuántos mover' : 'moverlos todos'}.`);
 }
 
+// Solo se salta entre castillos en los que ahora mismo se puede mandar: donde está el héroe y los que obedecen de lejos.
+function reachableCastles() {
+  if (!clanChapter()) return [];
+  return takenStrongholds().filter(castle => { const city = clanCity(castle.id); return city.present() || city.remote || remoteOrders(); });
+}
+function renderCastleNav() {
+  const list = reachableCastles(), index = list.findIndex(castle => castle.id === cityData().id);
+  q('#castle-nav').hidden = list.length < 2 || index < 0;
+  if (!q('#castle-nav').hidden) q('#castle-nav-name').textContent = `${list[index].short} · ${index + 1} de ${list.length}`;
+}
+function stepCastle(step) {
+  const list = reachableCastles(), index = list.findIndex(castle => castle.id === cityData().id);
+  if (list.length < 2 || index < 0) return;
+  castleUi.city = list[(index + step + list.length) % list.length].id;
+  castleUi.selected = null;
+  castleUi.split = false;
+  showScreen('castle');
+}
+// Lo que hay para reclutar, a la vista: pulsar una casilla abre su reclutamiento.
+function renderStock() {
+  const city = cityData();
+  q('#tv-stock').replaceChildren(...city.units.map(unit => {
+    const built = city.built.has(unit.building), count = built ? city.stock[unit.id] || 0 : 0;
+    const item = make('li'), slot = make('button', `tv-slot tv-recruit-slot${count ? '' : ' empty'}`);
+    slot.type = 'button';
+    slot.dataset.recruit = unit.id;
+    slot.append(unitSprite(unit.id), make('span', '', built ? String(count) : '🔒'));
+    const label = built ? `${unit.name}: ${count} para reclutar` : `${unit.name}: falta ${buildingName(city, unit.building)}`;
+    slot.setAttribute('aria-label', label);
+    slot.title = label;
+    slot.onclick = () => recruit(unit.id);
+    item.append(slot);
+    return item;
+  }));
+}
+
 function renderCastle() {
   const city = cityData();
   q('#castle-screen').dataset.castle = city.id === 'cantoalba' || city.look === 'human' ? '' : city.look || 'clan';
@@ -395,12 +431,15 @@ function renderCastle() {
   q('#castle-build-status').textContent = city.builtToday ? 'Obra de hoy hecha' : '1 obra disponible hoy';
   if (castleUi.selected && !armyOf(castleUi.selected.side)[castleUi.selected.kind]) castleUi.selected = null;
   hideCastleCard();
+  renderCastleNav();
+  renderStock();
   renderPlots();
   setCastleStatus('Pulsa un edificio para usarlo. Para mover tropas, pulsa una y después la otra fila.');
   renderArmies();
   if (q('#tv-window').open) renderWindow();
 }
 
+for (const button of document.querySelectorAll('[data-castle-step]')) button.addEventListener('click', () => stepCastle(Number(button.dataset.castleStep)));
 q('#tv-build').addEventListener('click', () => openWindow('build'));
 q('#tv-recruit').addEventListener('click', () => openWindow('recruit'));
 q('#tv-split').addEventListener('click', () => { castleUi.split = !castleUi.split; renderArmies(); });
@@ -409,6 +448,8 @@ document.addEventListener('keydown', event => {
   if (q('#castle-detail').open || q('#tv-window').open) return;
   const pressed = event.key.toLowerCase();
   if (pressed === 'escape' && castleUi.selected) { castleUi.selected = null; renderCastle(); }
+  else if (pressed === 'arrowleft') stepCastle(-1);
+  else if (pressed === 'arrowright') stepCastle(1);
   else if (pressed === 'b') openWindow('build');
   else if (pressed === 'r') openWindow('recruit');
 });

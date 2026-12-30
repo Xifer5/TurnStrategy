@@ -600,6 +600,15 @@ test('las fortalezas conquistadas quedan como castillos usables', ({ run }) => {
   assert(run(`locations['3,9'].type === 'stronghold' && takenStrongholds().length === 3 && clanCity('ember').look === 'elf' && clanCity('ember').units.length > 0`), 'la Brasa sirve a quien la tomó');
 });
 
+test('las flechas saltan entre los castillos en los que se puede mandar', ({ run }) => {
+  run(`startChapterEightDirect(); sceneQueue.length = 0; openStronghold();`);
+  const first = run('cityData().id');
+  run('stepCastle(1)');
+  assert(run('cityData().id') !== first && run(`state.screen === 'castle'`), 'pasa al otro castillo');
+  run('stepCastle(1)');
+  assert.strictEqual(run('cityData().id'), first, 'y da la vuelta');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));
