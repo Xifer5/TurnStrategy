@@ -139,6 +139,8 @@ function renderMap() {
   mapGrid.style.setProperty('--map-rows', view.height);
   mapGrid.style.aspectRatio = `${view.width} / ${view.height}`;
   mapGrid.style.width = `min(100cqw, ${view.width * 100 / view.height}cqh)`;
+  // Cada región tiene su color (map-terrain.css).
+  mapGrid.dataset.region = REGION_TINTS[state.chapter] || '';
   mapGrid.setAttribute('aria-label', `Mapa de aventura de ${W} por ${H}. Columnas ${view.x + 1} a ${view.x + view.width}, filas ${view.y + 1} a ${view.y + view.height}.`);
   document.querySelector('#map-view-toggle').textContent = mapCamera.mode === 'all' ? 'Acercar' : 'Ver todo';
   document.querySelector('#map-view-toggle').setAttribute('aria-pressed', String(mapCamera.mode === 'all'));
@@ -151,7 +153,7 @@ function renderMap() {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.dataset.x = x; tile.dataset.y = y;
-    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}${state.chapter === 7 && y > SEVEN_ROCK_ROW ? ' under' : ''}${state.chapter === 17 ? ' ash' : ''}`;
+    tile.className = `tile terrain-${terrain}${known ? '' : ' fog'}${state.chapter === 7 && y > SEVEN_ROCK_ROW ? ' under' : ''}`;
     tile.setAttribute('role', 'gridcell');
     tile.setAttribute('aria-label', known ? `${terrainName(terrain)}, columna ${x + 1}, fila ${y + 1}` : 'Terreno cubierto por niebla');
     if (known) {
@@ -275,6 +277,7 @@ function markRoute(route) {
     overviewTiles.get(id)?.classList.add('mini-route');
   }
 }
+const REGION_TINTS = { 2: 'dry', 3: 'grey', 5: 'lush', 6: 'lush', 15: 'snow', 16: 'snow', 17: 'ash' };
 function updateRouteStatus(x, y) {
   const status = document.querySelector('#map-route-status');
   if (!status) return;
