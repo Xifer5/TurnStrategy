@@ -254,8 +254,21 @@ function plotHint(city, base) {
   if (base.id === city.training) return 'Evolucionar tropas';
   return 'Ver';
 }
+// Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
+const CITY_SCENES = {
+  dwarf: {
+    dwarfHall: [37, 40, 24], dwarfGate: [8, 45, 20], dwarfRunes: [72, 42, 18],
+    dwarfMine: [0, 6, 19], dwarfForgeHall: [22, 20, 18], dwarfRange: [59, 20, 18], dwarfFoundry: [79, 18, 20],
+    dwarfPens: [32, 0, 20], market: [53, 1, 18]
+  }
+};
+let sceneView = true;
 function renderPlots() {
-  const city = cityData();
+  const city = cityData(), scene = CITY_SCENES[city.look];
+  q('#castle-view').hidden = !scene;
+  q('#castle-view').textContent = sceneView ? 'Ver lista' : 'Ver paisaje';
+  q('#castle-view').setAttribute('aria-pressed', String(sceneView));
+  q('#tv-plots').classList.toggle('scene', Boolean(scene && sceneView));
   q('#tv-plots').replaceChildren(...city.catalog.filter(item => !item.upgradeOf).map(base => {
     const built = city.built.has(base.id);
     const chain = chainOf(city, base.id);
@@ -266,6 +279,15 @@ function renderPlots() {
     plot.type = 'button';
     plot.dataset.slot = base.id;
     plot.dataset.status = built ? 'built' : buildState(city, base);
+    const place = scene?.[base.id];
+    if (place) {
+      plot.style.setProperty('--x', `${place[0]}%`);
+      plot.style.setProperty('--y', `${place[1]}%`);
+      plot.style.setProperty('--w', `${place[2]}%`);
+      // Lo que está más abajo se dibuja por delante.
+      plot.style.setProperty('--z', String(60 - place[1]));
+    }
+    plot.setAttribute('aria-label', `${current.name}${level}`);
     plot.prepend(buildingArt(current));
     if (upgrade && buildState(city, upgrade) === 'ready') plot.append(make('span', 'tv-upgrade', '▲ Mejorable'));
     plot.onclick = plotAction(city, base);
@@ -481,6 +503,7 @@ function renderCastle() {
 
 for (const button of document.querySelectorAll('[data-castle-step]')) button.addEventListener('click', () => stepCastle(Number(button.dataset.castleStep)));
 q('#exchange-dialog').addEventListener('close', () => { if (state.screen === 'castle') renderCastle(); });
+q('#castle-view').addEventListener('click', () => { sceneView = !sceneView; renderPlots(); });
 q('#tv-build').addEventListener('click', () => openWindow('build'));
 q('#tv-recruit').addEventListener('click', () => openWindow('recruit'));
 q('#tv-split').addEventListener('click', () => { castleUi.split = !castleUi.split; renderArmies(); });
