@@ -6,8 +6,8 @@ const hordeChapter = () => state.chapter >= 14;
 const hordeBranch = () => Boolean(state.flags?.choseStay);
 // Hasta qué capítulo común llega la historia: en la horda no ha pasado nada de la rama de las reliquias.
 const mainChapter = () => hordeBranch() ? Math.min(state.chapter, 3) : state.chapter;
-const HORDE_LORD = 'Lord de la horda';
-const DWARF_KING = 'Rey enano';
+const HORDE_LORD = 'Kharzug';
+const DWARF_KING = 'Bórek';
 
 // --- Enanos. Pintados por el autor (work/make-dwarf-paint.py). ---
 // [clave, nombre, nivel, coste, por semana, silueta equivalente, papel, combate]
@@ -70,39 +70,39 @@ const HORDE = {
   14: {
     roman: 'IV', name: 'Un lugar en la horda', region: 'La estela de la horda', city: 'orc', castle: 'Castillo cedido',
     army: { clanRaiders: 30, clanArchers: 16, clanBoars: 6 }, resources: { gold: 7000, wood: 20, stone: 20, essence: 5 },
-    need: 90, scenes: ['h4Arrive', 'h4Clan', 'h4Audience'],
+    need: 90,
     foes: [
-      { id: 'h4Clan', at: '15,6', name: 'El clan de la prueba', desc: 'Acampan junto a la horda. Quien quiera hablar con el lord pasa antes por ellos.', title: ['PRUEBA · ANTE LA HORDA', 'El clan de la prueba'],
+      { id: 'h4Clan', at: '15,6', name: 'Clan Garra de Hierro', desc: 'El clan de Vorga. Quien quiera hablar con Kharzug pasa antes por ellos.', title: ['PRUEBA · ANTE LA HORDA', 'El clan de la prueba'],
         troops: () => factionEncounter('orc', [['bonebreakers', 30], ['warArchers', 28], ['boarRiders', 12], ['raiders', 45]]), reward: { gold: 1200, text: 'El otro clan cede. El lord quiere oírte.' },
-        boss: { name: 'Jefe del clan rival', attack: 1, defense: 1, trait: 'Sus tropas pegan y aguantan algo más.' }, step: 'Gana la prueba ante el otro clan', hint: 'Al este, junto a la horda.' }
+        boss: { name: 'Vorga', attack: 1, defense: 1, trait: 'Sus tropas pegan y aguantan algo más.' }, step: 'Gana la prueba ante el otro clan', hint: 'Al este, junto a la horda.' }
     ],
     ending: ['Mara tiene un sitio en el mando de la horda.', 'La horda marcha contra un reino enano bajo la cordillera de BurunHavok.'], next: 15
   },
   15: {
     roman: 'V', name: 'La guerra que cada uno espera', region: 'Las puertas de BurunHavok', city: 'orc', castle: 'Castillo de la expedición',
     army: { clanRaiders: 46, clanArchers: 28, clanBreakers: 18, clanBoars: 12 }, resources: { gold: 8000, wood: 22, stone: 22, essence: 6 },
-    scenes: ['h5Offer', 'h5GateA', 'h5Truth', 'h5Message'],
+   
     foes: [
-      { id: 'h5GateA', at: '9,2', name: 'Puerta del norte', desc: 'Una guarnición enana que ya esperaba orcos.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del norte'], base: 'gate1',
+      { id: 'h5GateA', at: '9,2', name: 'Puerta del norte', desc: 'Durna manda aquí, y ya esperaba orcos.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del norte'], base: 'gate1',
         troops: () => dwarfTroops([['dwarfWarriors', 36], ['dwarfCrossbows', 18], ['dwarfShields', 12]]), reward: { gold: 900, text: 'La puerta del norte cae. Los supervivientes quedan en tus manos.' }, step: 'Toma la puerta del norte', hint: 'Al norte del camino.' },
-      { id: 'h5GateB', at: '9,10', name: 'Puerta del sur', desc: 'Cierra el otro paso.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del sur'], base: 'towerOne',
+      { id: 'h5GateB', at: '9,10', name: 'Puerta del sur', desc: 'Harlok cierra el otro paso.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del sur'], base: 'towerOne',
         troops: () => dwarfTroops([['dwarfWarriors', 30], ['dwarfCrossbows', 16], ['dwarfShields', 14], ['dwarfRiders', 6]]), reward: { gold: 900, text: 'La puerta del sur cae.' }, step: 'Toma la puerta del sur', hint: 'Al sur del camino.' },
       { id: 'h5Hold', at: '16,6', name: 'Fortaleza de los pasos', desc: 'Quien mande aquí sabrá adónde ha ido el rey.', title: ['ASEDIO · BURUNHAVOK', 'Fortaleza de los pasos'], base: 'lookout', after: ['h5GateA', 'h5GateB'],
         troops: () => dwarfTroops([['dwarfShields', 24], ['dwarfCrossbows', 24], ['dwarfWarriors', 36], ['dwarfCannon', 2], ['dwarfGolem', 2]]), reward: { gold: 1500, essence: 2, text: 'La fortaleza se rinde.' },
-        boss: { name: 'Alcaide enano', attack: 0, defense: 2, gateHp: 1, trait: 'Sus tropas resisten más y la puerta aguanta un golpe extra.' }, step: 'Toma la Fortaleza de los pasos', hint: 'Antes hay que tener las dos puertas.' }
+        boss: { name: 'Rógin', attack: 0, defense: 2, gateHp: 1, trait: 'Sus tropas resisten más y la puerta aguanta un golpe extra.' }, step: 'Toma la Fortaleza de los pasos', hint: 'Antes hay que tener las dos puertas.' }
     ],
     ending: ['Los enanos se preparaban contra un ataque orco apoyado por fuerzas oscuras: lo mismo que la horda temía de ellos.', 'Mara envía a la horda que no ataque: llevará la prueba del engaño.', 'El rey enano ha partido a MinasUrght a por la Gran Esmeralda.'], next: 16
   },
   16: {
     roman: 'VI', name: 'El destello de MinasUrght', region: 'El camino a MinasUrght', city: 'dwarf', castle: 'Castillo enano de paso',
     army: { clanRaiders: 30, clanArchers: 20, clanBreakers: 12, clanBoars: 8, dwarfWarriors: 20, dwarfCrossbows: 12 }, resources: { gold: 8000, wood: 22, stone: 22, essence: 6 },
-    scenes: ['h6Arrive', 'h6FortA', 'h6Emerald', 'h6Truce'],
+   
     foes: [
-      { id: 'h6FortA', at: '9,3', name: 'Bastión del escudo', desc: 'No ha recibido ningún mensaje y sus órdenes son cerrar el paso.', title: ['ASEDIO · MINASURGHT', 'Bastión del escudo'], base: 'gate1',
+      { id: 'h6FortA', at: '9,3', name: 'Bastión del escudo', desc: 'Brinna no ha recibido ningún mensaje; sus órdenes son cerrar el paso.', title: ['ASEDIO · MINASURGHT', 'Bastión del escudo'], base: 'gate1',
         troops: () => dwarfTroops([['dwarfShields', 24], ['dwarfCrossbows', 20], ['dwarfWarriors', 34]]), reward: { gold: 1000, text: 'El bastión cae. Sus órdenes hablaban de una invasión ya en marcha.' }, step: 'Supera el Bastión del escudo', hint: 'Camino del norte.' },
-      { id: 'h6FortB', at: '11,9', name: 'Bastión de la forja', desc: 'Su mando no cree a una humana que llega con orcos.', title: ['ASEDIO · MINASURGHT', 'Bastión de la forja'], base: 'towerTwo',
+      { id: 'h6FortB', at: '11,9', name: 'Bastión de la forja', desc: 'Odrik no cree a una humana que llega con orcos.', title: ['ASEDIO · MINASURGHT', 'Bastión de la forja'], base: 'towerTwo',
         troops: () => dwarfTroops([['dwarfRiders', 14], ['dwarfCrossbows', 22], ['dwarfShields', 18], ['dwarfCannon', 2], ['dwarfGolem', 3]]), reward: { gold: 1500, essence: 2, text: 'El bastión cae. El camino al rey queda libre.' },
-        boss: { name: 'Maestro artillero', attack: 1, defense: 1, trait: 'Sus cañones y ballestas pegan más.' }, step: 'Supera el Bastión de la forja', hint: 'Camino del sur.' }
+        boss: { name: 'Odrik', attack: 1, defense: 1, trait: 'Sus cañones y ballestas pegan más.' }, step: 'Supera el Bastión de la forja', hint: 'Camino del sur.' }
     ],
     goal: { at: '16,6', name: 'La cámara de la esmeralda', desc: 'Allí ha llegado el rey enano.', action: 'Alcanzar al rey →', flag: 'h6King', after: ['h6FortA', 'h6FortB'], step: 'Alcanza al rey enano', hint: 'Al fondo, tras los dos bastiones.' },
     ending: ['La Gran Esmeralda ha desaparecido. El rey enano está gravemente herido.', 'No habrá guerra entre la horda y los enanos.', 'Orcos y enanos prometen ayuda si Mara descubre quién los manipuló.'], next: 17
@@ -110,7 +110,7 @@ const HORDE = {
   17: {
     roman: 'VII', name: 'La noticia que llegó antes', region: 'El camino de vuelta', city: 'orc', castle: 'Último campamento del clan',
     army: { clanRaiders: 40, clanArchers: 26, clanBreakers: 16, clanBoars: 10, dwarfWarriors: 16, dwarfCrossbows: 10 }, resources: { gold: 6000, wood: 16, stone: 16, essence: 4 },
-    scenes: ['h7Road', 'h7Demons', 'h7News', 'h7Thought'],
+   
     foes: [
       { id: 'h7Demons', at: '8,6', name: 'Sabuesos en el camino', desc: 'No deberían estar tan cerca del reino.', title: ['CAMINO DE VUELTA', 'Demonios en el camino'],
         troops: () => demonTroops([['demonHound', 30], ['demonImp', 40]]), reward: { gold: 700, text: 'El camino sigue.' }, step: 'Abre paso entre los demonios', hint: 'Camino adelante.' },
@@ -177,81 +177,9 @@ function hordeMap(chapter) {
   };
   for (const foe of data.foes) places[foe.at] = site(foe.name, 'tower', foe.desc, foe.id);
   if (data.goal) places[data.goal.at] = site(data.goal.name, 'ruins', data.goal.desc);
+  places[data.extra.at] = { ...site(data.extra.name, 'ruins', data.extra.desc), extra: true };
   return { w, h, locations: places, terrain };
 }
-
-// --- Escenas. ---
-Object.assign(SCENES, {
-  h4Arrive: { title: 'Un castillo para continuar', lines: [
-    ['', 'El consejero parte hacia la corte con los guerreros humanos de escolta. Mara se queda con los clanes que la nombraron.'],
-    ['', 'La horda le concede un castillo. No es un ejército: es un sitio desde el que reunirlo, y la horda ya está en marcha.'],
-    ['Ozag', 'Antes de que corras tras ellos: elige qué vas a aprender de mí.']
-  ] },
-  h4Clan: { title: 'Ser señora de clan no basta', lines: [
-    [HORDE_LORD, 'Tu título vale en tus cuatro fuertes. Aquí todavía no eres nadie. Ese clan dirá si mereces hablar.']
-  ] },
-  h4Audience: { title: 'El destino de la marcha', lines: [
-    ['', 'El otro clan cede. Con el brujo a su lado, Mara explica la advertencia del gran mal y que quizá marchan contra quien no es.'],
-    ['Mara', 'Si sabemos que viene una amenaza, necesitamos saber contra quién vamos a luchar.'],
-    [HORDE_LORD, 'Los enanos se están preparando.'],
-    ['Mara', 'Eso no me dice qué creen que viene hacia ellos.']
-  ] },
-  h5Offer: { title: 'Ofrecerse como prueba', lines: [
-    ['Mara', 'Si los enanos no son el enemigo, podéis gastar vuestra fuerza mientras quien os amenazó espera. Dejadme averiguarlo.'],
-    [HORDE_LORD, '¿Y si lo son?'],
-    ['Mara', 'Entonces yo seré quien llegue primero. No toda la horda.'],
-    ['', 'El lord acepta. Detrás de ella marchan orcos que también pueden morir por esa frase.']
-  ] },
-  h5GateA: { title: 'La primera puerta', lines: [
-    ['', 'Los enanos ven orcos y cierran. Para ellos es el ataque que les habían anunciado. No hay ocasión de explicar nada antes de la sangre.'],
-    ['', 'Mara perdona a los que quedan. Eso no devuelve a los demás.']
-  ] },
-  h5Truth: { title: 'Advertencias enfrentadas', lines: [
-    ['', 'El alcaide escucha porque ya no puede hacer otra cosa. Les dijeron que la horda venía a destruirlos, apoyada por fuerzas oscuras.'],
-    ['Mara', 'A la horda le dijeron lo mismo de vosotros.'],
-    ['', 'El rey enano ha partido hacia MinasUrght a buscar la Gran Esmeralda. Le revelaron dónde está. Cree que con ella podrá impedir que los aniquilen.'],
-    ['Mara', '¿Quién le dijo dónde buscar?']
-  ] },
-  h5Message: { title: 'No ataquéis', lines: [
-    ['', 'Le dejan seguir. Mara envía a la horda un jinete con su sello de clan y el testimonio de ambos lados: que no ataquen. Llevará prueba del engaño.']
-  ] },
-  h6Arrive: { title: 'Un aliado no son todas las guarniciones', lines: [
-    ['', 'La fortaleza de los pasos le presta un castillo. Más adentro nadie ha recibido el mensaje, y quien lo ha oído no tiene por qué creerlo.']
-  ] },
-  h6FortA: { title: 'Órdenes escritas', lines: [
-    ['', 'En la sala de guardia, la orden sigue clavada: la horda ya marcha, no se parlamenta. Alguien la escribió antes de que la horda saliera.']
-  ] },
-  h6Emerald: { title: 'El destello', lines: [
-    ['', 'Cuando Mara llega, el rey ya tiene la Gran Esmeralda en las manos. La gema brilla.'],
-    ['', 'La luz es blanca y no hace ruido hasta después. Cuando se apaga, la esmeralda no está. A su alrededor hay familiares y amigos del rey que no vuelven a levantarse.'],
-    [DWARF_KING, '¿La tienen ellos?'],
-    ['Mara', 'No lo sé.'],
-    [DWARF_KING, 'Si la horda sabe cómo estamos…'],
-    ['Mara', 'Por eso tienen que saber qué os ha pasado. Alguien quería que tuvierais miedo unos de otros antes de llegar hasta aquí.']
-  ] },
-  h6Truce: { title: 'Una tregua y dos promesas', lines: [
-    ['', 'Mara cuenta, ante los clanes y las guarniciones, que a su propio rey también lo atacaron, y que todo podría estar unido.'],
-    ['', 'No habrá guerra. Se conocen demasiado para fiarse, pero ninguno quiere ser el títere de un tercero.'],
-    [DWARF_KING, 'Dinos quién fue y tendrás hachas.'],
-    [HORDE_LORD, 'Y la horda.']
-  ] },
-  h7Road: { title: 'El camino de vuelta', lines: [
-    ['', 'Vuelve con una guerra que no ocurrió y una esmeralda que no pudo retener. Los primeros demonios aparecen antes que las primeras aldeas.']
-  ] },
-  h7Demons: { title: 'En los libros', lines: [
-    ['', 'Nadie en la columna había visto uno. Los enanos dejan de discutir con los orcos el resto del día.']
-  ] },
-  h7News: { title: 'La noticia', lines: [
-    ['', 'El mensajero trae un pliego de la corte. El rey no estaba envenenado: estaba maldecido.'],
-    ['', 'Fujur encontró las tres piezas de un artefacto contra la maldición. La Mano Izquierda volvió con la escolta humana, y con el maestro mago hizo el rito. El rey fue dado por salvado hace unos días.'],
-    ['', 'Desde entonces llegan noticias de demonios que se acercan. A Mara se le pide prepararse para una gran batalla.']
-  ] },
-  h7Thought: { title: 'Dos misiones', lines: [
-    ['', 'Había imaginado volver con pruebas. Explicar por qué me quedé, por qué valía la pena no regresar antes.'],
-    ['', 'Fujur había encontrado las piezas. El rey había despertado. Durante un momento quise creer que, esta vez, las dos misiones habían terminado bien.'],
-    ['', 'Después vi que también había demonios en nuestro camino.']
-  ] }
-});
 
 // --- Llegada ---
 function startHordeChapter(chapter) {
@@ -280,7 +208,7 @@ function startHordeChapter(chapter) {
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderResources(); renderMap(); showScreen('map'); saveGame(true);
-  playScene(data.scenes[0]);
+  for (const id of data.open) playScene(id);
   if (chapter === 14 && !state.study?.family) openHordeStudy();
 }
 // El brujo ocupa el lugar de los dos maestros: enseña una familia, sin bastón.
@@ -318,21 +246,16 @@ function confirmHorde(chapter) {
 // --- Avance ---
 const hordeDone = data => hordeFlags(data).every(flag => state.flags[flag]);
 function hordeScenes() {
-  const data = hordeData(), flags = state.flags;
-  if (state.chapter === 14 && flags.h4Clan) playScene('h4Audience');
-  if (state.chapter === 15) {
-    if (flags.h5GateA || flags.h5GateB) playScene('h5GateA');
-    if (flags.h5Hold) { playScene('h5Truth'); playScene('h5Message'); }
-  }
-  if (state.chapter === 16) {
-    if (flags.h6FortA) playScene('h6FortA');
-    if (flags.h6King) { playScene('h6Emerald'); playScene('h6Truce'); }
-  }
-  if (state.chapter === 17) {
-    if (flags.h7Demons) playScene('h7Demons');
-    if (flags.h7News) { playScene('h7News'); playScene('h7Thought'); }
-  }
-  return data;
+  for (const [flag, ids] of Object.entries(hordeData().after)) if (state.flags[flag]) for (const id of ids) playScene(id);
+}
+function visitHordeExtra() {
+  const extra = hordeData()?.extra;
+  if (!extra || key(state.hero.x, state.hero.y) !== extra.at || state.flags[`scene_${extra.scene}`]) return false;
+  for (const [resource, amount] of Object.entries(extra.reward)) state.resources[resource] += amount;
+  playScene(extra.scene);
+  notify(extra.text);
+  renderResources(); renderMap(); saveGame(true);
+  return true;
 }
 function openHordeFindings() {
   state.flags.pendingEnding = false;
@@ -361,7 +284,10 @@ function reachHordeGoal() {
   return true;
 }
 function hordeAction(loc) {
-  const data = hordeData(), goal = data.goal;
+  const data = hordeData(), goal = data.goal, extra = data.extra;
+  if (loc.name === extra.name) {
+    return state.flags[`scene_${extra.scene}`] ? { text: 'Ya has estado aquí', run: visitHordeExtra, disabled: true } : { text: extra.action, run: visitHordeExtra };
+  }
   if (state.flags.hordeDone && (loc.type === 'ruins' || loc.type === 'tower')) return { text: 'Ver el final del capítulo →', run: openHordeEnding };
   if (goal && loc.name === goal.name) {
     return goal.after.every(flag => state.flags[flag]) ? { text: goal.action, run: reachHordeGoal } : { text: 'Todavía no se puede llegar', run: reachHordeGoal, disabled: true };
@@ -393,7 +319,7 @@ function renderHordeObjectives() {
   locate.hidden = !pending;
   locate.textContent = 'Mostrar destino en el mapa';
   locate.onclick = pending ? () => focusMissionTarget(pending.target) : null;
-  document.querySelector('#optional-objective').replaceChildren(el('span', '', 'RAMA DE LA HORDA'), el('p', '', 'Fujur busca las reliquias lejos de aquí. Mara no sabe cómo le va.'));
+  document.querySelector('#optional-objective').replaceChildren(el('span', '', 'RAMA DE LA HORDA'), el('p', '', state.flags[`scene_${data.extra.scene}`] ? 'Fujur busca las reliquias lejos de aquí. Mara no sabe cómo le va.' : `Fuera del camino: ${data.extra.name}.`));
 }
 // Lo vivido en la rama: cada capítulo completo o en curso, con sus escenas vistas.
 function chronicleHorde() {

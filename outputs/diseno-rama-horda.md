@@ -22,3 +22,14 @@ Programada el 29 de diciembre de 2026 a partir de [tu documento](campana-rama-ho
 ## Provisional
 
 Nombres de posiciones y jefes. Las tropas, edificios, castillo y retratos enanos ya son los tuyos (`work/make-dwarf-paint.py`).
+
+## Personajes y desvíos (historia en `horde-story.js`)
+
+| Capítulo | Con nombre | Pista que deja | Desvío opcional |
+| --- | --- | --- | --- |
+| IV | Kharzug, Vorga, Ghazza | La amenaza «que no puede morir» no nombraba enanos al principio | Los que no marchan |
+| V | Durna, Harlok, Rógin | El aviso es anterior a la marcha; la frase de la voz aparece en un aviso enano | Relevo abandonado |
+| VI | Brinna, Odrik, Bórek, Vélda, Dorin, Torm | La puerta cedía antes de llegar Mara; dibujo en el pedestal | La bocamina vieja |
+| VII | Alda, la carta de la Mano Izquierda | Los demonios vienen del lado del reino | La aldea vacía |
+
+Ghazza y Torm son nombres nuevos míos; el resto sale de tu registro de personajes. Mara empieza en el IV una carta a su maestro druida que no termina.

@@ -9,7 +9,7 @@ const PORTRAITS = {
   'El rey': 'rey', Nhazir: 'nhazir', // No hablan: solo salen en la crónica.
   Fujur: 'fujur', Ardan: 'ardan', 'El Azuzador': 'azuzador', 'El Cortacaminos': 'cortacaminos', 'El Portero': 'portero',
   'Capitán del rey demonio': 'capitan', Nereth: 'capitan',
-  'Lord de la horda': 'lord', 'Rey enano': 'rey-enano'
+  Kharzug: 'lord', 'Bórek': 'rey-enano'
 };
 function portraitImg(name) {
   const img = document.createElement('img');

@@ -527,6 +527,18 @@ test('desde el IV de la horda, los castillos orcos obedecen sin héroe', ({ run 
   assert(run("!obeysFromAfar(STRONGHOLDS[0])"), 'antes de ser respetada, hace falta un héroe');
 });
 
+test('rama de la horda: escenas con sus personajes y un desvío por capítulo', ({ run }) => {
+  assert(run("Object.values(HORDE).every(data => data.scenes.every(id => SCENES[id]))"));
+  for (const chapter of [14, 15, 16, 17]) {
+    run(`startHordeDirect(${chapter}); sceneQueue.length = 0; var extra = hordeData().extra;`);
+    assert(run("hordeData().open.every(id => state.flags['scene_' + id]) && locations[extra.at].name === extra.name"), `llegada ${chapter}`);
+    run("var [x, y] = extra.at.split(',').map(Number); state.hero = { x, y }; var before = JSON.stringify(state.resources);");
+    assert(run("visitHordeExtra() && JSON.stringify(state.resources) !== before && !visitHordeExtra()"), `desvío ${chapter}`);
+    run("sceneQueue.length = 0; for (const flag of Object.keys(hordeData().after)) state.flags[flag] = true; openHordeFindings(); sceneQueue.length = 0;");
+    assert(run("hordeData().scenes.every(id => state.flags['scene_' + id])"), `todas las escenas ${chapter}`);
+  }
+});
+
 test('rama de la horda: el VIII con castillos a elegir y su epílogo', ({ run }) => {
   run("startHordeDirect(8); sceneQueue.length = 0;");
   assert(run("state.chapter === 8 && state.move === 0 && takenStrongholds().length === 0"));
