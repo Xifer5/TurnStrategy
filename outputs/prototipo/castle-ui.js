@@ -257,9 +257,9 @@ function plotHint(city, base) {
 // Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
 const CITY_SCENES = {
   dwarf: {
-    dwarfHall: [37, 40, 24], dwarfGate: [8, 45, 20], dwarfRunes: [72, 42, 18],
-    dwarfMine: [0, 6, 19], dwarfForgeHall: [22, 20, 18], dwarfRange: [59, 20, 18], dwarfFoundry: [79, 18, 20],
-    dwarfPens: [32, 0, 20], market: [53, 1, 18]
+    dwarfHall: [38, 43, 20], dwarfGate: [12, 46, 16], dwarfRunes: [72, 43, 15],
+    dwarfMine: [1, 8, 18], dwarfForgeHall: [21, 24, 16], dwarfRange: [60, 24, 16], dwarfFoundry: [79, 17, 19],
+    dwarfPens: [33, 2, 19], market: [54, 3, 17]
   }
 };
 let sceneView = true;
