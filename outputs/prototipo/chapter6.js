@@ -94,8 +94,9 @@ Object.assign(SCENES, {
     ['Mara', '¿Quién te enseñaba esas cosas?'],
     ['Hydro', 'Nunca me pidió nada. Solo decía su nombre antes de irse, como quien se despide de un amigo.'],
     ['Hydro', `${DEMON_NAME}.`],
-    ['', 'Mara lo ha oído antes. En un santuario, en voz baja, de la boca de un orco muy viejo que creía hablar con un espíritu.'],
+    ['', 'Mara lo ha oído antes. En un santuario, de la boca de un orco muy viejo que creía que todavía le respondía algo.'],
     ['', 'Y lo ha leído. En los archivos de la ciudadela, en una lista muy vieja de los que mandaban bajo tierra. Es el nombre de un demonio.'],
+    ['', 'Entre los papeles de Hydro hay un cántico para el cetro. Termina una vuelta después que el que copió el consejero.'],
     ['Mara', 'El brujo dijo ese nombre. Yo escuché «espíritu» y lo guardé con las cosas que no entendía de sus dioses. ¿Cuántas decisiones tomamos él, Hydro y yo sin saber quién estaba hablando?']
   ] },
   c6Papers: { title: 'Los papeles de la torre', lines: [

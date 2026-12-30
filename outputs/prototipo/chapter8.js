@@ -5,9 +5,9 @@ const eight = () => state.clan.eight;
 // Nombre PROVISIONAL del héroe élfico.
 const ELF_HERO = 'Ardan';
 const CAPTAIN_FOE = 'Capitán del rey demonio';
-const EPILOGUE = ['c8Confess1', 'c8Confess2', 'c8Confess3', 'c8Laugh', 'c8Pawn'];
+const EPILOGUE = ['c8Confess1', 'c8Confess2', 'c8Confess3', 'c8Laugh', 'c8Pawn', 'c8Door'];
 const HORDE_EPILOGUE = ['c8hConfess2', 'c8hConfess3', 'c8hPawn'];
-const epilogueScenes = () => hordeBranch() ? ['c8Confess1', 'c8hConfess2', 'c8hConfess3', 'c8Laugh', 'c8hPawn'] : EPILOGUE;
+const epilogueScenes = () => hordeBranch() ? ['c8Confess1', 'c8hConfess2', 'c8hConfess3', 'c8Laugh', 'c8hPawn', 'c8Door'] : EPILOGUE;
 
 // --- Castillos ---
 const EIGHT_CASTLES = [
@@ -172,7 +172,11 @@ Object.assign(SCENES, {
     ['', 'Mara y Fujur ponen las tres reliquias sobre la mesa, delante del consejero y del maestro mago.'],
     ['Mara', 'La tercera nos la dejaron. No sé por qué.'],
     ['Maestro', 'Carraspea. «Lo preguntaremos. Después».'],
-    ['', 'Mara quiere seguir hablando. La puerta ya se está cerrando.']
+    ['Mara', 'Y el cántico que encontramos no termina igual que el suyo.'],
+    ['Consejero', 'Las piezas responden. Eso demuestra lo que pueden hacer. No demuestra todo lo que harán sobre estas marcas.'],
+    ['Maestro', '¿Cuánto necesitaríamos para estar seguros?'],
+    ['Consejero', 'Más de lo que puedo prometerte que él aguante.'],
+    ['', 'Se miran largo rato. Van a intentarlo. La puerta se cierra con las preguntas de Mara fuera.']
   ] },
   c8Rite: { title: 'Tres días', lines: [
     ['', 'El primer día la luz bajo la puerta es blanca. Fujur duerme sentado.'],
@@ -217,39 +221,35 @@ Object.assign(SCENES, {
     [ELF_HERO, 'Entonces dejemos de prepararlo como si fueras a luchar sola.']
   ] },
   // Epílogo del Libro I (outputs/libro-01-epilogo-capitulo-08.md), rama de las reliquias.
-  c8Confess1: { title: 'El encierro', lines: [
+  c8Confess1: { title: 'El manto', lines: [
     ['', 'El capitán ha caído. Fujur no baja el arma. Mara espera una última amenaza. El demonio se ríe, pero esta vez consigue hablar.'],
-    [CAPTAIN_FOE, 'Todavía pensáis que habéis llegado a tiempo.'],
-    ['Mara', '¿A tiempo de qué?'],
-    [CAPTAIN_FOE, 'De impedirlo. De salvar algo. Podéis escuchar ahora: lo que teníais que hacer ya lo habéis hecho.'],
-    [CAPTAIN_FOE, 'Después de la tercera guerra nos enterrasteis. Nos cerrasteis el paso con vuestra magia antigua. No podíamos alcanzar la superficie.'],
-    [CAPTAIN_FOE, 'Entonces llegó vuestra cuarta guerra. Sentimos que el encierro cedía. Debieron de morir algunos de vuestros grandes magos élficos. No lo suficiente para liberarnos. Lo suficiente para que pudiéramos rozar pensamientos al otro lado.'],
-    [CAPTAIN_FOE, 'Doscientos años escuchando deseos. Ambiciones. Miedos. Seres que se creían a salvo porque no podían vernos.'],
-    [ELF_HERO, 'El rey…'],
-    [CAPTAIN_FOE, 'Necesitábamos a alguien fuera de la prisión. Un cuerpo sobre el que escribir. Trabajamos cien años en aquel manto. Y un general nos ayudó a vestir con él a su propio rey.']
+    ['Nereth', 'Nereth. Quiero que sepáis quién os lo contó.'],
+    ['Nereth', 'Nos enterrasteis y cerrasteis el paso. Cuando vuestra cuarta guerra mató a quienes sostenían el encierro, pudimos rozar pensamientos al otro lado. Doscientos años escuchando deseos y miedos.'],
+    ['Nereth', 'Necesitábamos a alguien fuera. Un cuerpo sobre el que escribir. Cien años tejimos aquel manto, y uno de vuestros generales se lo abrochó a su propio rey.'],
+    ['Mara', 'El manto entró en custodia. Lo firmó Rodan.'],
+    ['Nereth', 'Le temblaban las manos, me han dicho. Teníamos a alguien suyo. Aun así cerró el último broche.'],
+    ['', '«Muchacha». Pocos hombres y un castillo en ruinas. El mejor amigo de su maestro. Mara no consigue decir nada.']
   ] },
   c8Confess2: { title: 'El Cetro Sagrado', lines: [
-    ['', 'Mara recuerda las marcas que habían descrito los sanadores.'],
-    [CAPTAIN_FOE, 'Pero las runas necesitaban energía. Tenían que hacerse una con la esencia mágica. Y para eso necesitábamos algo que vosotros buscaríais con toda vuestra desesperación: una cura.'],
+    ['Nereth', 'Las runas estaban vacías. Para llenarlas hacía falta algo que buscarais con toda vuestra desesperación: una cura.'],
     ['Fujur', 'El cetro.'],
-    [CAPTAIN_FOE, 'El Cetro Sagrado. Vuestros antiguos elfos lo usaron para sanar maldiciones. Vosotros lo recordabais. Nosotros también.'],
-    [CAPTAIN_FOE, 'Había elfos que podían escuchar nuestras visiones. Enanos que podían creer nuestras promesas. Orcos que pedían respuestas a sus dioses. Y humanos dispuestos a correr hasta el último rincón del mundo por una esperanza.'],
-    [CAPTAIN_FOE, 'Alteramos las piezas. Dejamos que las encontrarais. La tercera necesitó un poco más de ayuda. ¡Y qué deprisa dejasteis de preguntar cuando pudisteis llevárosla!'],
+    ['Nereth', 'Un instrumento que cura de verdad. Solo le añadimos una vuelta al cántico.'],
+    ['Mara', 'La vimos. La preguntamos.'],
+    ['Nereth', 'Y con qué prisa dejasteis de preguntar. Hasta la tercera pieza os la dejamos a mano.'],
     ['Mara', 'Las marcas desaparecieron.'],
-    [CAPTAIN_FOE, 'Sí. Las llenasteis. Reunisteis las piezas y las llevasteis al cuerpo que habíamos preparado. Los escudos se rompieron aquel día.']
+    ['Nereth', 'Porque las llenasteis. Desaparecieron hacia dentro. Los escudos se rompieron aquel día.']
   ] },
   c8Confess3: { title: 'Lejos del frente', lines: [
-    ['', 'El capitán vuelve a reír y necesita detenerse antes de continuar.'],
-    [CAPTAIN_FOE, 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. La puerta mágica no cayó sola. Había que convencer a unos de que sus enemigos iban a destruirlos y a otros de que la Gran Esmeralda podía salvarlos.'],
-    [CAPTAIN_FOE, 'También eso lo consiguieron para nosotros.'],
+    ['Nereth', 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. A unos les contamos que iban a aniquilarlos. A otros, que la Gran Esmeralda podía salvarlos.'],
+    ['Mara', 'No estuve allí.'],
+    ['Nereth', 'No hacía falta. Estabas buscando otra cosa.'],
     ['Fujur', 'Habéis perdido este castillo.'],
-    [CAPTAIN_FOE, 'Y habéis venido hasta aquí para quitármelo. Con vuestros ejércitos. Con vuestros mejores esfuerzos. Lejos de donde mi rey os habría encontrado molestos.'],
-    [CAPTAIN_FOE, 'Fuera ya marchan sus huestes. Fuera no estaban preparados. Mientras ganabais esta batalla, otros perdían aquello que creíais estar protegiendo.'],
-    ['', 'El demonio mira a los tres.'],
-    [CAPTAIN_FOE, 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
+    ['Nereth', 'Y habéis venido hasta aquí para quitármelo. Con vuestros ejércitos. Lejos de donde mi rey os habría encontrado molestos.'],
+    ['Nereth', 'Fuera ya marchan sus huestes. Mientras ganabais esta batalla, otros perdían lo que creíais estar protegiendo.'],
+    ['Nereth', 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
   ] },
   c8Laugh: { title: 'La risa', lines: [
-    ['', 'La risa se interrumpe, vuelve y finalmente cesa. El capitán muere.'],
+    ['', 'La risa se interrumpe, vuelve y finalmente cesa. Nereth muere.'],
     ['', 'Era uno de los siete capitanes del rey demonio. Ninguno de los tres dice nada.']
   ] },
   c8Pawn: { title: 'Mara', lines: [
@@ -263,8 +263,18 @@ Object.assign(SCENES, {
 
 // --- Variantes de la horda: Mara no estuvo en la entrega ni reunió las piezas. ---
 Object.assign(SCENES, {
+  // La última imagen responde a la primera del prólogo.
+  c8Door: { title: 'La salida', lines: [
+    ['', 'Mara sube la escalera de la catacumba. Arriba debería ser de día.'],
+    ['', 'El cielo está rojo por el lado del reino. No son campanas lo que se oye.'],
+    ['Fujur', '¿Cuánto tardamos en volver?'],
+    [ELF_HERO, 'Demasiado.'],
+    ['Mara', 'Entonces contemos a quién tenemos. Y esta vez apuntemos también lo que no sabemos.'],
+    ['', 'Muy lejos, un hombre sigue esperando que le devuelvan a alguien. Nadie ha venido.']
+  ] },
   c8hRecap: { title: 'Lo que ocurrió sin Mara', lines: [
     ['', 'Se lo cuentan al llegar: Fujur entregó las tres piezas a la Mano Izquierda y al maestro mago. Ella estaba en MinasUrght.'],
+    ['Fujur', 'El consejero dudó. Las piezas respondían, pero no sabía qué harían sobre esas marcas. Esperar era perder al rey.'],
     ['', 'Tres días de conjuraciones tras una puerta cerrada. Después, las campanas.']
   ] },
   c8hAttack: { title: 'Lo que no termina de encajar', lines: [
@@ -273,25 +283,22 @@ Object.assign(SCENES, {
     ['', 'La corte da a Mara y a Fujur un castillo a cada uno. Quién los guarnece lo deciden ellos.']
   ] },
   c8hConfess2: { title: 'El Cetro Sagrado', lines: [
-    ['', 'Fujur recuerda las marcas que le habían descrito.'],
-    [CAPTAIN_FOE, 'Pero las runas necesitaban energía. Tenían que hacerse una con la esencia mágica. Y para eso necesitábamos algo que vosotros buscaríais con toda vuestra desesperación: una cura.'],
+    ['Nereth', 'Las runas estaban vacías. Para llenarlas hacía falta algo que buscarais con toda vuestra desesperación: una cura.'],
     ['Fujur', 'El cetro.'],
-    [CAPTAIN_FOE, 'El Cetro Sagrado. Vuestros antiguos elfos lo usaron para sanar maldiciones. Vosotros lo recordabais. Nosotros también.'],
-    [CAPTAIN_FOE, 'Había elfos que podían escuchar nuestras visiones. Enanos que podían creer nuestras promesas. Orcos que pedían respuestas a sus dioses. Y humanos dispuestos a correr hasta el último rincón del mundo por una esperanza.'],
-    [CAPTAIN_FOE, 'Alteramos las piezas. Dejamos que las encontraras. ¡Y qué deprisa dejaste de preguntar cuando pudiste llevártelas!'],
+    ['Nereth', 'Un instrumento que cura de verdad. Solo le añadimos una vuelta al cántico.'],
+    ['Fujur', 'No coincidía con la copia del consejero. Lo preguntamos. Nadie supo decir qué cambiaba.'],
+    ['Nereth', 'Y el rey se moría, así que cantasteis. Hasta la tercera pieza te la dejamos a mano.'],
     ['Fujur', 'Las marcas desaparecieron.'],
-    [CAPTAIN_FOE, 'Sí. Las llenasteis. Las llevaste al cuerpo que habíamos preparado. Los escudos se rompieron aquel día.']
+    ['Nereth', 'Porque las llenaste. Desaparecieron hacia dentro. Los escudos se rompieron aquel día.']
   ] },
   c8hConfess3: { title: 'Lejos del frente', lines: [
-    ['', 'El capitán vuelve a reír y necesita detenerse antes de continuar.'],
-    [CAPTAIN_FOE, 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. La puerta mágica no cayó sola. Había que convencer a unos de que sus enemigos iban a destruirlos y a otros de que la Gran Esmeralda podía salvarlos.'],
+    ['Nereth', 'Y mientras tanto, orcos y enanos abrían el camino hacia el otro objeto. A unos les contamos que iban a aniquilarlos. A otros, que la Gran Esmeralda podía salvarlos.'],
     ['Mara', 'El destello de MinasUrght.'],
-    [CAPTAIN_FOE, 'También eso lo consiguieron para nosotros.'],
-    ['Fujur', 'Habéis perdido este castillo.'],
-    [CAPTAIN_FOE, 'Y habéis venido hasta aquí para quitármelo. Con vuestros ejércitos. Con vuestros mejores esfuerzos. Lejos de donde mi rey os habría encontrado molestos.'],
-    [CAPTAIN_FOE, 'Fuera ya marchan sus huestes. Fuera no estaban preparados. Mientras ganabais esta batalla, otros perdían aquello que creíais estar protegiendo.'],
-    ['', 'El demonio mira a los tres.'],
-    [CAPTAIN_FOE, 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
+    ['Nereth', 'Esa puerta llevaba semanas cediendo cuando llegaste.'],
+    ['Mara', 'La guerra que queríais no ocurrió.'],
+    ['Nereth', 'No. Y por eso os prefería aquí, con todos esos ejércitos que no llegasteis a perder.'],
+    ['Nereth', 'Fuera ya marchan las huestes de mi rey. Mientras ganabais esta batalla, otros perdían lo que creíais estar protegiendo.'],
+    ['Nereth', 'Muero habiendo servido a mi rey. ¿Podéis decir lo mismo?']
   ] },
   c8hPawn: { title: 'Mara', lines: [
     ['', 'Vi desaparecer la esmeralda. Vi a los enanos caer alrededor de su rey. Creí que lo importante era conseguir que dejaran de preparar la guerra equivocada.'],
@@ -486,7 +493,7 @@ function chronicleChapterEight() {
     [eight().asked, 'La condición de Ardan', 'No saldrá mientras haya gente suya en el camino.', 'c8Plea'],
     [flags[LINDE.flag], 'La alianza', 'Los carros llegaron y el bastión cumplió sin pedir nada más.', 'c8Allied'],
     [flags.captainDown, 'La catacumba', 'Creyó que no podría. No lo hizo sola.', 'captain'],
-    [flags.captainDown, 'El encierro', 'El capitán confiesa: desterrados, los demonios solo podían rozar pensamientos. Un general vistió a su rey con el manto de las runas.', 'c8Confess1'],
+    [flags.captainDown, 'El encierro', 'El capitán confiesa: desterrados, los demonios solo podían rozar pensamientos. El general Rodan vistió a su rey con el manto de las runas.', 'c8Confess1'],
     [flags.captainDown, 'El Cetro Sagrado', 'Las tres reliquias eran un solo objeto. Al llevarlo ante el rey, los escudos se rompieron.', hordeBranch() ? 'c8hConfess2' : 'c8Confess2'],
     [flags.captainDown, 'Lejos del frente', 'La Gran Esmeralda fue el segundo objetivo. La catacumba los alejó de donde avanza el enemigo.', hordeBranch() ? 'c8hConfess3' : 'c8Confess3'],
     [flags.captainDown, 'La risa', 'Murió riéndose, seguro de haber servido a su rey.', 'c8Laugh'],

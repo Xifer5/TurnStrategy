@@ -30,14 +30,18 @@ Object.assign(SCENES, {
   ] },
   c3Rear: { title: 'Los que quedaron', get lines() { return rearLines(); } },
   c3Night: { title: 'Lo que dejaron atrás', portrait: 'Mara', get lines() { return nightLines(); } },
-  c3Why: { title: 'Lo que buscaba el brujo', lines: [
+  c3Why: { title: 'Lo que buscaba el brujo', get lines() { return [
     [SORCERER, 'Los dioses llevan mucho sin contestar. Solo queda una voz.'],
     [SORCERER, 'Hace cerca de un año nos avisó: viene una guerra, contra un enemigo formidable.'],
     [SORCERER, 'La horda se ha ido al otro lado a prepararse. No va contra los tuyos.'],
     ['Consejero', 'Nos usasteis sin preguntar.'],
     [SORCERER, 'Sí. Los tuyos están más cerca de los dioses, y yo no tenía otro camino hasta ellos.'],
-    ['', 'Después dice en voz baja el nombre que le dio la voz. Mara no lo ha oído nunca. Se lo guarda.']
-  ] },
+    ['Mara', '¿Quién te habla?'],
+    [SORCERER, `${DEMON_NAME}. Así me dijo que se llamaba.`],
+    ['Mara', '¿Es uno de vuestros dioses?'],
+    [SORCERER, 'No he dicho eso. He dicho que todavía responde.'],
+    ['', 'Mara no ha oído nunca ese nombre. Lo anota en el margen de su cuaderno.']
+  ]; } },
   c3Ask: { title: 'Dos peticiones', lines: [
     [SORCERER, 'Puedes juzgar lo que hice. Pero no confundas mi derrota con la desaparición de lo que viene. Ayúdanos.'],
     ['Consejero', 'Te está pidiendo algo que puede importar a muchos. Yo te pido que recuerdes por qué has venido. Si el rey muere, no sabremos detener todo lo que su muerte puede poner en marcha.'],
@@ -121,7 +125,7 @@ function chronicleChapterThree() {
     [flags.sorcererBeaten, 'Los cautivos', 'El brujo usaba los cuerpos de los elfos para gritar hacia sus dioses. Ahora están libres, y el consejero ya sabe que su amigo el rey ha caído.', 'c3Free'],
     [flags.sorcererBeaten, 'Los que quedaron', 'La horda se había ido. Las torres, los castillos, el título: todo lo ganó contra quienes eran demasiado viejos o demasiado jóvenes para seguirla.', 'c3Rear'],
     [flags.sorcererBeaten, 'Lo que dejaron atrás', 'Se había sentido superior por vencer. No puede devolver la vida a nadie cambiando el nombre de lo que hizo.', 'c3Night'],
-    [flags.sorcererBeaten, 'La voz', 'Los dioses orcos callan. Un espíritu avisó hace un año de una guerra, y el brujo pronunció un nombre que Mara no olvida. Su miedo era real; eso no borra lo que hizo a los cautivos.', 'c3Why'],
+    [flags.sorcererBeaten, 'La voz', 'Los dioses orcos callan. Un espíritu avisó hace un año de una guerra, y el brujo pronunció un nombre: Nhazir. Su miedo era real; eso no borra lo que hizo a los cautivos.', 'c3Why'],
     [flags.sorcererBeaten, 'Dos peticiones', 'El brujo, vencido, pide ayuda contra lo que viene. El consejero pide volver antes de que el rey muera. No puede conducir las dos marchas.', 'c3Ask'],
     [chosenPath(), 'La decisión', chosenPath()?.title || '']
   ];

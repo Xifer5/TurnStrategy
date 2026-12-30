@@ -1,9 +1,10 @@
 // Portada, opciones e introducción de la aventura.
 const INTRO_SLIDES = [
+  ['La noche del manto', 'art/cantoalba.webp', 'Alguien abrocha un manto sobre los hombros del rey. «Pesa», dice él, y sonríe: se lo trae un amigo. El otro no sonríe. Sabe que le va a hacer daño. Sabe también a quién matarán si no lo hace. Le tiemblan las manos. Cierra el último broche.'],
   ['La larga paz', 'art/ruinas.webp', 'Hace doscientos años, nueve reinos de humanos, elfos y enanos se unieron contra los no muertos y vencieron. Desde entonces hay paz, y casi nadie recuerda cómo se gana una guerra.'],
   ['El reino del sur', 'art/cantoalba.webp', 'El más joven de los reinos humanos es puerto de paso de tres culturas. Humanos, elfos, enanos y mestizos comparten sus calles bajo un rey que ha sabido mantenerlos juntos.'],
-  ['El rey ha caído', 'art/cantoalba.webp', 'La corte cree que lo han envenenado. Sanadores y magos lo sostienen en una estasis que no durará. Sus hijos son menores: si muere, habrá guerra entre hermanos, y quizá entre reinos.'],
-  ['Mara', 'art/retratos/mara.webp', 'Aprendiz de hechicera, huérfana, capaz de hablar con los animales. Su maestro consigue que participe en la búsqueda de la cura. El general le da pocos soldados y el bastión más pobre. Ahí empiezas tú.']
+  ['El rey ha caído', 'art/cantoalba.webp', 'A la mañana siguiente no despierta. La corte cree que lo han envenenado; sanadores y magos lo sostienen en una estasis que no durará. Sus hijos son menores: si muere, habrá guerra por la corona, y quizá entre reinos.'],
+  ['Mara', 'art/retratos/mara.webp', 'Dieciséis años, huérfana, aprendiz de dos maestros. Sabe leer lenguas muertas y hablar con los animales; no sabe mandar a nadie. Su maestro pide a un viejo amigo, el general Rodan, que la deje buscar la cura. Él le da pocos soldados y el bastión más pobre. Ahí empiezas tú.']
 ];
 let introStep = 0, introDone = null;
 
@@ -26,7 +27,7 @@ function renderIntro() {
   document.querySelector('#intro-title').textContent = title;
   document.querySelector('#intro-text').textContent = text;
   document.querySelector('#intro-art').style.backgroundImage = `url("${art}")`;
-  document.querySelector('#intro-art').classList.toggle('grim', title === 'El rey ha caído');
+  document.querySelector('#intro-art').classList.toggle('grim', title === 'El rey ha caído' || title === 'La noche del manto');
   document.querySelector('#intro-back').disabled = introStep === 0;
   document.querySelector('#intro-skip').hidden = last;
   document.querySelector('#intro-next').textContent = !last ? 'Siguiente →' : introDone ? 'Empezar la aventura →' : 'Cerrar';

@@ -140,7 +140,9 @@ Object.assign(SCENES, {
   c7Below: { title: 'Lo que había en los libros', lines: [
     ['', 'Debajo hay calzadas, fortalezas y ríos de fuego. No es una madriguera. Es un reino.'],
     ['Mara', 'Los archivos lo llaman «dominios». Creí que era una manera de hablar.'],
-    ['Fujur', 'Grande o pequeño, se entra por el mismo sitio.']
+    ['Fujur', 'Grande o pequeño, se entra por el mismo sitio.'],
+    ['', 'Un explorador vuelve herido. El demonio que lo persigue llega hasta una piedra tallada, intenta cruzar y se detiene con un grito. El explorador ya está al otro lado.'],
+    ['Mara', 'Algo de lo que hicieron los antiguos todavía los retiene. Nosotros podemos entrar. Ellos no pueden salir.']
   ] },
   c7Orders: { title: 'Las tablillas de la Brasa', lines: [
     ['', 'Órdenes grabadas en pizarra, apiladas por años. Las de abajo están gastadas. Mara reconoce la forma de las fechas y tiene que contarlas dos veces.'],

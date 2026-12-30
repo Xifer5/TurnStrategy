@@ -13,7 +13,7 @@ function openStoryIntro() {
   showStory({
     eyebrow: 'CAPÍTULO I · EL ENCARGO',
     title: 'El bastión más pobre',
-    text: 'El rey está en estasis: la corte cree que lo han envenenado. Tu maestro sospecha un veneno antiguo, y quien podría reconocerlo, el consejero elfo, partió a territorio orco unos días antes para rescatar a unos elfos secuestrados. El general te entrega pocos hombres y un bastión casi en ruinas. «La puerta no cierra y el almacén está vacío —dice la capitana Elen—. Primero levantamos esto. Después, las dos torres que cierran el paso».',
+    text: 'El rey está en estasis: la corte cree que lo han envenenado. Los sanadores no han aislado ningún tóxico; solo dibujaron unas líneas bajo su piel. Tu maestro sospecha un veneno antiguo, y quien podría reconocerlo, el consejero elfo, partió a territorio orco unos días antes para rescatar a unos elfos secuestrados. El general Rodan te entrega pocos hombres y un bastión casi en ruinas. «La puerta no cierra y el almacén está vacío —dice la capitana Elen—. Primero levantamos esto. Después, las dos torres que cierran el paso».',
     label: 'CAPÍTULO I', next: 'Un bastión en ruinas', button: 'Llegar a Cantoalba'
   });
 }
@@ -50,7 +50,12 @@ document.querySelector('#close-story').addEventListener('click', () => {
 const SCENES = {
   master: { title: 'Antes de partir', lines: [
     ['Maestro', 'No sé qué lo está consumiendo. Eso es lo primero que debes recordar cuando alguien te prometa una respuesta fácil.'],
-    ['Mara', '¿Y él podría reconocerlo?'],
+    ['Mara', 'El informe dice que le retiraron un manto.'],
+    ['Maestro', 'Retiraron todo lo que había tocado. Ningún paño ha dado rastro de nada.'],
+    ['Mara', '¿Y dónde está ahora?'],
+    ['General Rodan', 'Bajo custodia, muchacha. Hay gente para los registros. Tu pista es el consejero.'],
+    ['Maestro', 'Carraspea. «Rodan firmó la entrada él mismo. Si hay alguien cuidadoso en esta casa, es él».'],
+    ['Mara', '¿Y el consejero podría reconocer lo que tiene el rey?'],
     ['Maestro', 'Ha conocido cosas que para nosotros solo existen en los márgenes de los libros. Preguntarle no sería una cura. Sería un comienzo.']] },
   arrival: { title: 'La llegada a Cantoalba', lines: [
     ['Capitana Elen', 'La puerta no cierra, la mitad de las salas no sirve y en el almacén hay más polvo que grano.'],

@@ -54,6 +54,7 @@ Object.assign(SCENES, {
     ['Consejero', 'Dejadnos solos, por favor. A Mara, no.'],
     ['', 'Se sienta. Por primera vez desde el santuario del brujo, parece cansado.'],
     ['Consejero', 'Para curarlo harán falta tres reliquias. Con ellas reunidas se puede conjurar contra la maldición; sin ellas, solo acompañarlo.'],
+    ['Consejero', 'Las tres son un solo objeto: el Cetro Sagrado. Mi pueblo lo usaba para sanar maldiciones. Llévate esta copia del cántico, tal como yo lo oí cantar.'],
     ['Consejero', 'Dos están en los reinos de mi pueblo. De la tercera no sé nada, y no voy a fingir que sí.'],
     ['Mara', '¿Irá usted a buscarlas?'],
     ['Consejero', 'No puedo dejarlo. Si la maldición cambia, alguien tiene que reconocerlo, y aquí solo yo sé qué está mirando.'],
@@ -530,7 +531,7 @@ function chronicleChapterFour() {
   const steps = [
     [true, 'El regreso', 'Vuelve con la Mano Izquierda a una ciudadela que habla en voz baja. Los hijos del rey esperan en la escalera y su maestro, envejecido, la abraza antes de saber decir nada.', 'c4Arrive'],
     [flags.curseKnown, 'No era un veneno', 'Meses de antídotos contra algo que no estaba. El consejero hace asomar las marcas bajo la piel: el rey ha sido maldecido.', 'c4Curse'],
-    [flags.curseKnown, 'Tres reliquias', 'El consejero no puede dejar al rey ni puede dar órdenes: pide. Dos reliquias están en reinos élficos; de la tercera no sabe nada.', 'c4Relics'],
+    [flags.curseKnown, 'Tres reliquias', 'El consejero no puede dejar al rey ni puede dar órdenes: pide. Son las tres piezas del Cetro Sagrado: dos están en reinos élficos; de la tercera no sabe nada.', 'c4Relics'],
     [flags.ringGiven, 'El anillo', 'Se quita un anillo que ha dejado marca en su dedo. Con él un bastión la reconocerá, aunque nadie le promete que la crean.', 'c4Ring'],
     [chapterFour().visits.includes('druid'), 'El druida', HOW[told.druid] || 'Volvió a la casa del bosque y todavía no ha dicho lo que la trae.', null, 'druid'],
     [chapterFour().visits.includes('mage'), 'El maestro mago', HOW[told.mage] || 'Volvió a su pupitre junto a la ventana y todavía no ha dicho lo que la trae.', null, 'mage'],
