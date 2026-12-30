@@ -141,7 +141,7 @@ function endDay() {
       events.lines.push(`Las guarniciones ${state.chapter === 0 ? 'enemigas' : 'orcas'} reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
     }
   }
-  if (difficultyGrowth() > previousGrowth) events.lines.push(`${difficulty().name}: los enemigos reciben refuerzos (+${Math.round(difficultyGrowth() * 100)}% sobre el inicio del capítulo).`);
+  if (difficultyGrowth() > previousGrowth) events.lines.push(`${difficulty().name}: los enemigos reciben refuerzos (+${Math.round(difficultyGrowth() * 100)}% sobre lo normal).`);
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
   moveRaid(events);
   moveChief(events);

@@ -1,10 +1,10 @@
-// Dificultad: cuánto crecen las tropas enemigas cada semana desde que empieza el capítulo.
-// «Fácil» es el juego sin crecimiento extra.
+// Dificultad: cuánto más numeroso es el enemigo al empezar el capítulo, cuánto crece cada semana
+// y hasta dónde. «Fácil» es el juego sin extras. El tope evita que tardar vuelva imposible un combate.
 const DIFFICULTIES = {
-  facil: { name: 'Fácil', weekly: 0 },
-  medio: { name: 'Medio', weekly: 0.05 },
-  dificil: { name: 'Difícil', weekly: 0.1 },
-  leyenda: { name: 'Leyenda', weekly: 0.18 }
+  facil: { name: 'Fácil', start: 0, weekly: 0, cap: 0 },
+  medio: { name: 'Medio', start: 0.1, weekly: 0.04, cap: 0.25 },
+  dificil: { name: 'Difícil', start: 0.2, weekly: 0.07, cap: 0.55 },
+  leyenda: { name: 'Leyenda', start: 0.3, weekly: 0.12, cap: 0.9 }
 };
 const DIFFICULTY_KEY = 'cantoalba-dificultad';
 function chosenDifficulty() {
@@ -14,10 +14,15 @@ function chosenDifficulty() {
 const difficulty = () => DIFFICULTIES[state.difficulty] || DIFFICULTIES.facil;
 // Semanas completas desde que empezó el capítulo actual.
 function difficultyWeeks() {
-  if (state.growthFrom?.chapter !== state.chapter || state.growthFrom.day > state.day) state.growthFrom = { chapter: state.chapter, day: state.day };
+  // El II empieza sin castillos: hasta tomar el primero no hay dónde reclutar, así que el enemigo no crece.
+  const waiting = state.chapter === 2 && !takenStrongholds().length;
+  if (waiting || state.growthFrom?.chapter !== state.chapter || state.growthFrom.day > state.day) state.growthFrom = { chapter: state.chapter, day: state.day };
   return Math.floor((state.day - state.growthFrom.day) / 7);
 }
-const difficultyGrowth = () => difficulty().weekly * difficultyWeeks();
+const difficultyGrowth = () => {
+  const { start, weekly, cap } = difficulty();
+  return Math.min(cap, start + weekly * difficultyWeeks());
+};
 // Los jefes y brujos son uno solo: no se multiplican.
 function reinforced(troops) {
   const factor = 1 + difficultyGrowth();
@@ -35,7 +40,8 @@ function renderDifficulty() {
     if (!select.options?.length) for (const [id, level] of Object.entries(DIFFICULTIES)) {
       const option = document.createElement('option');
       option.value = id;
-      option.textContent = level.weekly ? `${level.name}: enemigos +${Math.round(level.weekly * 100)}% por semana` : `${level.name}: sin crecimiento extra`;
+      const percent = value => Math.round(value * 100);
+      option.textContent = level.cap ? `${level.name}: +${percent(level.start)}%, +${percent(level.weekly)}% semanal, tope ${percent(level.cap)}%` : `${level.name}: sin refuerzos extra`;
       select.append(option);
     }
     select.value = state.difficulty || chosenDifficulty();
