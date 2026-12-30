@@ -256,6 +256,11 @@ function plotHint(city, base) {
 }
 // Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
 const CITY_SCENES = {
+  human: {
+    townHall: [41, 42, 19], fort: [12, 45, 18], mageGuild: [72, 41, 16],
+    barracks: [1, 24, 18], gallery: [22, 25, 16], stables: [61, 25, 17], aerie: [80, 23, 18],
+    workshop: [9, 1, 20], market: [33, 3, 18], training: [55, 0, 21]
+  },
   clan: {
     orcHall: [40, 42, 19], orcFort: [10, 45, 17], stormNest: [74, 40, 17], mageGuild: [59, 47, 13],
     raiderCamp: [0, 26, 18], warHunt: [23, 25, 17], bonePit: [66, 26, 17],

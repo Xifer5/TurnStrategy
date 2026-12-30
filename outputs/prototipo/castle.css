@@ -34,6 +34,7 @@
 .tv-plot[data-status="ready"] .tv-label span { color: #b4f5c2; }
 #castle-view { min-height: 30px; padding: 2px 10px; border: 1px solid var(--gold-600); border-radius: var(--radius-m); background: var(--ink-700); color: var(--on-surface); font: inherit; font-size: var(--text-s); }
 #castle-view[hidden] { display: none; }
+#castle-screen[data-castle=""] .tv-stage { background: url("art/humanos/fondo.webp") center 60% / cover, var(--ink-900); }
 #castle-screen[data-castle="dwarf"] .tv-stage { background: url("art/enanos/fondo.webp") center 60% / cover, var(--ink-900); }
 @media (min-width: 600px) {
   #tv-plots.scene { display: block; position: relative; height: 100%; min-height: 300px; container-type: size; overflow: hidden; }
