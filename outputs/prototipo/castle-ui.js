@@ -350,6 +350,45 @@ function unitSheet(side, kind) {
     action: 'Cerrar', confirm: () => {}
   });
 }
+// Casilla del castillo que se está mirando.
+const castleSpot = () => cityData().id === 'cantoalba' ? '2,4' : takenStrongholds().find(castle => castle.id === cityData().id)?.at;
+function heroButton(text, title, onclick, portrait) {
+  const button = make('button', 'tv-hero-button');
+  button.type = 'button';
+  button.title = title;
+  button.setAttribute('aria-label', title);
+  if (portrait) button.append(portraitImg(portrait));
+  button.append(make('span', '', text));
+  button.onclick = onclick;
+  return button;
+}
+// Como en los clásicos: un héroe puede quedarse de guarnición y el otro pasar de visita.
+function takeCommand() {
+  switchHero();
+  renderCastle();
+  setCastleStatus(`Ahora mandas a ${leaderName()}.`);
+}
+function stationLeader() {
+  const who = leaderName(), place = cityData().name;
+  state.asleep = true;
+  state.destination = null;
+  switchHero();
+  const city = cityData();
+  if (city.present() || city.remote || remoteOrders()) renderCastle();
+  else showScreen('map');
+  const text = `${who} se queda de guarnición en ${place}. Ahora mandas a ${leaderName()}.`;
+  setCastleStatus(text);
+  notify(text);
+}
+function renderCastleHeroes() {
+  const spot = castleSpot(), waiting = Boolean(state.bench && spot && benchAt(spot));
+  q('#tv-garrison-hero').replaceChildren(...waiting ? [heroButton(benchName(), `${benchName()} está de guarnición: tomar el mando`, takeCommand, benchName())] : []);
+  const actions = [];
+  if (state.bench && spot === key(state.hero.x, state.hero.y)) actions.push(heroButton('Dejar aquí', `Dejar a ${leaderName()} de guarnición y mandar a ${benchName()}`, stationLeader));
+  if (waiting && heroesTogether()) actions.push(heroButton('⇄ Tropas', 'Intercambiar tropas entre los dos héroes', openExchange));
+  q('#tv-hero-actions').replaceChildren(...actions);
+}
+
 function renderArmies() {
   const present = cityData().present();
   const selected = castleUi.selected;
@@ -382,6 +421,7 @@ function renderArmies() {
     }));
   }
   renderHireButton();
+  renderCastleHeroes();
   q('#tv-hero-row').classList.toggle('away', !present);
   q('#tv-hero-label').textContent = present ? leaderName() : `${leaderName()} (fuera)`;
   q('#tv-split').setAttribute('aria-pressed', String(castleUi.split));
@@ -440,6 +480,7 @@ function renderCastle() {
 }
 
 for (const button of document.querySelectorAll('[data-castle-step]')) button.addEventListener('click', () => stepCastle(Number(button.dataset.castleStep)));
+q('#exchange-dialog').addEventListener('close', () => { if (state.screen === 'castle') renderCastle(); });
 q('#tv-build').addEventListener('click', () => openWindow('build'));
 q('#tv-recruit').addEventListener('click', () => openWindow('recruit'));
 q('#tv-split').addEventListener('click', () => { castleUi.split = !castleUi.split; renderArmies(); });

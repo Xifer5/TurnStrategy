@@ -46,7 +46,13 @@
 .tv-actions button[aria-pressed="true"] { background: var(--gold-700); border-color: var(--gold-300); }
 .tv-actions button[hidden] { display: none; }
 .tv-armies { display: grid; gap: 4px; min-width: 0; }
-.tv-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 6px; }
+.tv-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 6px; }
+.tv-who { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.tv-who span:empty { display: none; }
+.tv-who > span { display: flex; flex-wrap: wrap; gap: 2px; }
+.tv-hero-button { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 1px 6px; border: 1px solid var(--gold-600); border-radius: var(--radius-s); background: var(--ink-700); color: var(--on-surface); font: inherit; font-size: var(--text-s); }
+.tv-hero-button:hover { border-color: var(--gold-300); }
+.tv-hero-button .portrait { width: 30px; height: 30px; border-radius: var(--radius-s); }
 .tv-row strong { font-size: var(--text-m); color: var(--gold-400); }
 .tv-row ol { display: grid; grid-template-columns: repeat(8, minmax(0, 58px)); justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .tv-slot { position: relative; width: 100%; height: 54px; padding: 0; border: 1px solid var(--moss-400); border-radius: var(--radius-s); background: var(--ink-500); }

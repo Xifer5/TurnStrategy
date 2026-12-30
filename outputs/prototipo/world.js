@@ -82,7 +82,9 @@ function moveRaid(events) {
     return;
   }
   const place = locations[raid.target.id].name;
-  if (state.chapter === 8 && !state.ownedSites.has(raid.target.id)) {
+  if (state.chapter === 8 && !state.ownedSites.has(raid.target.id) && benchAt(raid.target.id)) {
+    events.lines.push(`${benchName()} guarnece ${place}: la partida se retira sin botín.`);
+  } else if (state.chapter === 8 && !state.ownedSites.has(raid.target.id)) {
     const lost = Math.floor(state.resources.gold * 0.15);
     state.resources.gold -= lost;
     events.lines.push(`Las murallas aguantan, pero la partida quema los almacenes de fuera: pierdes ${lost} de oro.`);

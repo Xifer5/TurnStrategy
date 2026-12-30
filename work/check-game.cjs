@@ -609,6 +609,15 @@ test('las flechas saltan entre los castillos en los que se puede mandar', ({ run
   assert.strictEqual(run('cityData().id'), first, 'y da la vuelta');
 });
 
+test('un héroe puede quedarse de guarnición y el otro tomar el mando', ({ run }) => {
+  run(`startChapterEightDirect(); sceneQueue.length = 0; openStronghold();`);
+  assert(run('Boolean(state.bench)'), 'hay dos héroes');
+  const before = run('[leaderName(), cityData().id, key(state.hero.x, state.hero.y)].join("|")').split('|');
+  run('stationLeader()');
+  assert.strictEqual(run('benchName()'), before[0], 'se queda quien estaba');
+  assert(run(`benchAt('${before[2]}') && state.bench.asleep`), 'y sigue en su castillo');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));
