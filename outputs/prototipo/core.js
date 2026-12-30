@@ -20,7 +20,7 @@ function initialWorld() { return { growth: 0, raid: null, lostSites: [] }; }
 function createInitialState() {
   const startingHero = maraProfile.starting;
   return {
-    screen: 'map', difficulty: chosenDifficulty(), growthFrom: null, chapter: 1, day: 1, move: MAX_MOVE, asleep: false, destination: null, campaignStarted: false,
+    screen: 'map', difficulty: chosenDifficulty(), growthFrom: null, mapRev: 2, chapter: 1, day: 1, move: MAX_MOVE, asleep: false, destination: null, campaignStarted: false,
     leader: 'mara', bench: null, lastBuildDay: {}, garrisons: { cantoalba: {} },
     resources: { gold: 700, wood: 8, stone: 6, essence: 1 },
     hero: { ...chapterOneMap.start }, lastSafePosition: { ...chapterOneMap.start }, heroHP: startingHero.hp, heroMaxHP: startingHero.hp, heroMagic: startingHero.magic, heroMaxMagic: startingHero.magic, heroStats: { power: 1, knowledge: 1, ...startingHero.stats, pendingChoice: false }, selected: { ...chapterOneMap.start },
@@ -83,10 +83,11 @@ function moveCost(x, y) {
   const terrain = terrainAt(x, y);
   return terrain === 'forest' || terrain === 'hill' ? 2 : terrain === 'marsh' ? 3 : 1;
 }
-function revealAround(x, y) {
-  for (let yy = Math.max(0, y - 2); yy <= Math.min(H - 1, y + 2); yy++) {
-    for (let xx = Math.max(0, x - 2); xx <= Math.min(W - 1, x + 2); xx++) {
-      if (Math.abs(xx - x) + Math.abs(yy - y) <= 3) state.revealed.add(key(xx, yy));
+function revealAround(x, y, reach = state.chapter === 3 ? 2 : 3) {
+  const side = Math.max(2, reach - 1);
+  for (let yy = Math.max(0, y - side); yy <= Math.min(H - 1, y + side); yy++) {
+    for (let xx = Math.max(0, x - side); xx <= Math.min(W - 1, x + side); xx++) {
+      if (Math.abs(xx - x) + Math.abs(yy - y) <= reach) state.revealed.add(key(xx, yy));
     }
   }
 }

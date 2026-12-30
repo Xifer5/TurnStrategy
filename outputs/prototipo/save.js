@@ -134,10 +134,11 @@ function loadGame(storageKey = SAVE_KEY) {
     }
     document.querySelectorAll('.modal-backdrop').forEach(modal => { modal.hidden = true; });
     if (state.screen === 'battle' && !state.battle) state.screen = 'map';
+    const moved = migrateDrawnMap(saved);
     renderMap(); showScreen(state.screen || 'map');
     if (state.flags.pendingEnding) openStoryEnding(); else openLevelUp();
     maybeIncident();
-    refreshSaveStatus(); notify('Partida cargada.');
+    refreshSaveStatus(); notify(moved ? 'Partida cargada. El mapa de este capítulo cambió: vuelves a su entrada.' : 'Partida cargada.');
     return true;
   } catch {
     notify('No se pudo cargar la partida guardada.');

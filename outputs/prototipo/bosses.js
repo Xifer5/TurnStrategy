@@ -4,7 +4,7 @@ const BOSSES = {
   forge: { name: 'Maestro forjador', attack: 0, defense: 2, gateHp: 1, trait: 'Sus tropas resisten más y la puerta aguanta un golpe extra.' },
   council: { name: 'Portavoz del Consejo', attack: 1, defense: 1, morale: 2, order: { round: 3, rounds: 2, defense: 3, name: 'Cerrad filas' }, trait: 'Moral alta. En las rondas 3 y 4 ordena cerrar filas: +3 de defensa.' }
 };
-const CHIEF_HOME = { x: 10, y: 11 }, CHIEF_SPEED = 3, CHIEF_SIGHT = 7, CHIEF_DELAY = 2, CHIEF_REST = 2;
+const CHIEF_HOME = { x: 12, y: 14 }, CHIEF_SPEED = 3, CHIEF_SIGHT = 7, CHIEF_DELAY = 2, CHIEF_REST = 2;
 // Quién manda la defensa de un combate. Si la Jefa está fuera, los Corrales se quedan sin ella.
 function foeFor(scenario) {
   if (state.chapter === 0) return skirmishFoe(scenario);

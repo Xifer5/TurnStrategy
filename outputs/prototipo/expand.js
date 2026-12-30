@@ -3,7 +3,7 @@
 
 // capítulo: [ancho, alto, orden en la campaña, pueblo de los campamentos, casilla de partida]
 const MAP_GROWTH = {
-  1: [26, 16, 1, 'raiders', '2,4'], 2: [30, 18, 2, 'clans', '1,7'], 3: [32, 19, 3, 'clans', '7,7'],
+  1: [26, 16, 1, 'raiders', '2,4'], 2: [30, 18, 2, 'clans', '1,9'], 3: [32, 19, 3, 'clans', '6,9'],
   4: [34, 20, 4, null, '10,5'], 5: [35, 21, 5, 'raiders', '2,9'], 6: [37, 22, 6, 'raiders', '2,9'],
   7: [39, 23, 7, 'demons', '9,2'], 8: [40, 24, 8, 'demons', '3,10'],
   14: [34, 20, 4, 'clans', '2,6'], 15: [35, 21, 5, 'dwarves', '2,6'], 16: [37, 22, 6, 'dwarves', '2,6'], 17: [39, 23, 7, 'demons', '2,6']
@@ -45,8 +45,25 @@ function roadFinds(locations, terrain, spots, chapter, count) {
   }
 }
 
+// Los capítulos dibujados a mano (maps/campana.js) traen su tamaño: aquí solo se añade lo opcional.
+function drawnExtras(map, chapter) {
+  const [, , rank, people] = MAP_GROWTH[chapter];
+  const terrain = { ...map.terrain }, locations = { ...map.locations };
+  const mines = { 'Veta apartada': 'gold', 'Talas lejanas': 'wood', 'Cantera del confín': 'stone', 'Grieta azul': 'essence' };
+  for (const [name, k] of Object.entries(DRAWN_EXTRAS[chapter])) {
+    if (mines[name]) locations[k] = { name, type: mines[name], description: 'En tierras que nadie ha reclamado.' };
+    else if (name.startsWith('Cofre')) locations[k] = { name: 'Cofre perdido', type: 'chest', gold: 300 + rank * 150, description: 'Lejos de todo camino conocido.' };
+    else if (name.startsWith('Acopio')) locations[k] = { name, type: 'pile', resource: 'wood', amount: 4 + rank, description: 'Alguien lo juntó y no volvió.' };
+    else locations[k] = wildCamp(chapter, Number(name.slice(4)), people, rank);
+  }
+  const roads = Object.keys(terrain).filter(k => terrain[k] === 'road').map(k => k.split(',').map(Number));
+  roadFinds(locations, terrain, roads, chapter, 3);
+  return { w: map.w, h: map.h, terrain, locations };
+}
+
 // La horda dibuja sus propios mapas grandes (horde.js).
 function expandMap(map, chapter) {
+  if (DRAWN_EXTRAS[chapter]) return drawnExtras(map, chapter);
   const growth = MAP_GROWTH[chapter];
   if (!growth || chapter >= 14) return map;
   const [w, h, rank, people, start] = growth;

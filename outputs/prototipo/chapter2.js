@@ -29,42 +29,30 @@ const later = text => ({ type: 'closed', description: text });
 const site = (name, type, description, guard) => ({ name, type, description, ...(guard ? { guard } : {}) });
 
 function chapterTwoMap() {
-  const w = 24, h = 14, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  [[0,0,23,0],[0,1,4,3],[0,11,3,13],[0,4,0,5],[0,9,0,10],[8,1,9,4],[15,1,15,2],[21,1,23,2]].forEach(a => box('mountain', ...a));
-  [[10,1,14,3],[18,2,20,3]].forEach(a => box('hill', ...a));
-  [[3,9,6,12],[5,3,7,4],[18,10,21,12]].forEach(a => box('forest', ...a));
-  box('marsh', 14, 10, 15, 13);
-  // Caminos.
-  [[1,7,15,7],[17,7,21,7],[9,8,9,11],[10,11,11,11],[11,2,11,6],[12,2,12,2],[21,4,21,6],[22,4,23,4]].forEach(a => box('road', ...a));
-  // El río parte el mapa; el puente está cerrado hasta vencer a los Corrales y la Forja.
-  box('water', 16, 1, 16, 13); box('water', 17, 11, 17, 13);
+  const w = 30, h = 18, terrain = drawnTerrain(DRAWN_ROWS[2]);
   const places = {
-    '6,7': site('Puerta de Adentro', 'stronghold', 'El primer castillo de los clanes. Aquí no hay mercado ni reclutas para quien no lo haya tomado.', 'gate1'),
-    '10,11': site('Los Corrales', 'stronghold', 'Llanura abierta y muchos jabalíes. Quien los tenga, se mueve deprisa.', 'corrals'),
-    '12,2': site('La Forja', 'stronghold', 'Humo y martillos tras una puerta doble. De aquí salen las armas de los clanes.', 'forge'),
-    '16,7': { name: 'Puente del Consejo', ...later('El Consejo solo recibe a quien haya vencido a los Corrales y a la Forja.') },
-    '21,7': site('Fortaleza del Consejo', 'stronghold', 'El cuarto castillo. Quien venza aquí tendrá que ser reconocido por todos los clanes.', 'council'),
-    '23,4': { name: 'Camino del brujo', ...later('Nadie en los clanes habla de adónde lleva.') },
-    '4,5': site('Veta del camino', 'gold', 'Los clanes la dejaron a medio explotar.'),
-    '13,11': site('Mina del pantano', 'gold', 'Oro difícil, pero oro.'),
-    '19,5': site('Mina del Consejo', 'gold', 'Pertenece al Consejo.'),
-    '4,9': site('Talas del sur', 'wood', 'Troncos marcados con signos de clan.'),
-    '7,3': site('Bosque de las hachas', 'wood', 'Un aserradero sin guardia.'),
-    '10,4': site('Cantera negra', 'stone', 'La piedra de la que viven las forjas.'),
-    '14,2': site('Grietas azules', 'essence', 'Esencia entre las rocas.'),
-    '3,8': { name: 'Carro volcado', type: 'chest', gold: 300, description: 'Víveres y monedas de una caravana.' },
-    '8,6': { name: 'Escondite de saqueo', type: 'chest', gold: 400, description: 'Alguien pensaba volver a por él.' },
-    '12,9': { name: 'Ofrenda abandonada', type: 'chest', gold: 450, description: 'Nadie se atreve a tocarla. Mara sí.' },
-    '14,5': { name: 'Leña de guerra', type: 'pile', resource: 'wood', amount: 5, description: 'Apilada para un asedio que no llegó.' },
-    '18,9': { name: 'Bloques sueltos', type: 'pile', resource: 'stone', amount: 5, description: 'Al otro lado del río.' },
-    '8,8': site('Cobradores del paso', 'orcCamp', 'Exigen peaje a quien use el camino del sur.', 'clanRoad1'),
-    '10,9': site('Cazadores sin clan', 'orcCamp', 'No obedecen a nadie.', 'clanRoad2'),
-    '11,5': site('Centinelas de la Forja', 'orcCamp', 'Vigilan la subida a la montaña.', 'clanRoad3'),
-    '15,7': site('Guardia del puente', 'orcCamp', 'Nadie cruza sin permiso del Consejo.', 'clanRoad4')
+    '6,9': site('Puerta de Adentro', 'stronghold', 'El primer castillo de los clanes. Aquí no hay mercado ni reclutas para quien no lo haya tomado.', 'gate1'),
+    '12,14': site('Los Corrales', 'stronghold', 'Llanura abierta y muchos jabalíes. Quien los tenga, se mueve deprisa.', 'corrals'),
+    '12,3': site('La Forja', 'stronghold', 'Humo y martillos tras una puerta doble. De aquí salen las armas de los clanes.', 'forge'),
+    '20,9': { name: 'Puente del Consejo', ...later('El Consejo solo recibe a quien haya vencido a los Corrales y a la Forja.') },
+    '25,9': site('Fortaleza del Consejo', 'stronghold', 'El cuarto castillo. Quien venza aquí tendrá que ser reconocido por todos los clanes.', 'council'),
+    '28,3': { name: 'Camino del brujo', ...later('Nadie en los clanes habla de adónde lleva.') },
+    '4,7': site('Veta del camino', 'gold', 'Los clanes la dejaron a medio explotar.'),
+    '17,14': site('Mina del pantano', 'gold', 'Oro difícil, pero oro.'),
+    '23,13': site('Mina del Consejo', 'gold', 'Pertenece al Consejo.'),
+    '9,15': site('Talas del sur', 'wood', 'Troncos marcados con signos de clan.'),
+    '14,5': site('Bosque de las hachas', 'wood', 'Un aserradero sin guardia.'),
+    '11,2': site('Cantera negra', 'stone', 'La piedra de la que viven las forjas.'),
+    '15,2': site('Grietas azules', 'essence', 'Esencia entre las rocas.'),
+    '3,13': { name: 'Carro volcado', type: 'chest', gold: 300, description: 'Víveres y monedas de una caravana.' },
+    '9,8': { name: 'Escondite de saqueo', type: 'chest', gold: 400, description: 'Alguien pensaba volver a por él.' },
+    '18,4': { name: 'Ofrenda abandonada', type: 'chest', gold: 450, description: 'Nadie se atreve a tocarla. Mara sí.' },
+    '15,12': { name: 'Leña de guerra', type: 'pile', resource: 'wood', amount: 5, description: 'Apilada para un asedio que no llegó.' },
+    '23,3': { name: 'Bloques sueltos', type: 'pile', resource: 'stone', amount: 5, description: 'Al otro lado del río.' },
+    '12,11': site('Cobradores del paso', 'orcCamp', 'Exigen peaje a quien use el camino del sur.', 'clanRoad1'),
+    '9,12': site('Cazadores sin clan', 'orcCamp', 'No obedecen a nadie.', 'clanRoad2'),
+    '12,6': site('Centinelas de la Forja', 'orcCamp', 'Vigilan la subida a la montaña.', 'clanRoad3'),
+    '19,9': site('Guardia del puente', 'orcCamp', 'Nadie cruza sin permiso del Consejo.', 'clanRoad4')
   };
   for (const castle of STRONGHOLDS) places[castle.at].art = castle.art;
   return { w, h, locations: places, terrain };
@@ -86,9 +74,9 @@ function homeBase() {
   if (state.chapter === 7) return sevenHome();
   if (state.chapter === 8) return eightHome();
   if (state.chapter === 4) return { x: 10, y: 5 };
-  if (state.chapter === 3) return { x: 7, y: 7 };
+  if (state.chapter === 3) return { x: 6, y: 9 };
   if (state.chapter !== 2) return { x: 2, y: 4 };
-  return state.flags.gateTaken ? { x: 6, y: 7 } : { x: 1, y: 7 };
+  return state.flags.gateTaken ? { x: 6, y: 9 } : { x: 1, y: 9 };
 }
 
 // --- Combates del capítulo II ---
@@ -125,7 +113,7 @@ function regroupExpedition() {
 }
 function startChapterTwo() {
   setChapterMap(2);
-  const entry = { x: 1, y: 7 };
+  const entry = { x: 1, y: 9 };
   Object.assign(state, {
     chapter: 2, screen: 'map', leader: 'mara', bench: null, hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null,
@@ -143,7 +131,7 @@ function startChapterTwo() {
   state.move = maxMove();
   state.heroMagic = maxMagic();
   revealAround(entry.x, entry.y);
-  revealAround(6, 7);
+  revealAround(6, 9);
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderMap(); showScreen('map'); saveGame(true);
@@ -166,10 +154,10 @@ function startChapterTwoDirect() {
 
 // --- Castillos de los clanes (la ciudad está en clan-city.js) ---
 const STRONGHOLDS = [
-  { id: 'gate1', at: '6,7', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta', art: 'art/orc/castillo-puerta.webp' },
-  { id: 'corrals', at: '10,11', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral', art: 'art/orc/castillo-corrales.webp' },
-  { id: 'forge', at: '12,2', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', art: 'art/orc/castillo-forja.webp' },
-  { id: 'council', at: '21,7', flag: 'councilTaken', name: 'Fortaleza del Consejo', short: 'Clan', art: 'art/orc/castillo-consejo.webp' }
+  { id: 'gate1', at: '6,9', flag: 'gateTaken', name: 'Puerta de Adentro', short: 'Puerta', art: 'art/orc/castillo-puerta.webp' },
+  { id: 'corrals', at: '12,14', flag: 'corralsTaken', name: 'Los Corrales', short: 'Corral', art: 'art/orc/castillo-corrales.webp' },
+  { id: 'forge', at: '12,3', flag: 'forgeTaken', name: 'La Forja', short: 'Forja', art: 'art/orc/castillo-forja.webp' },
+  { id: 'council', at: '25,9', flag: 'councilTaken', name: 'Fortaleza del Consejo', short: 'Clan', art: 'art/orc/castillo-consejo.webp' }
 ];
 const ARMY_LIMIT = 8;
 // Los castillos del capítulo en curso.
@@ -220,8 +208,8 @@ function syncForts() {
 // El puente solo se abre cuando los Corrales y la Forja han caído.
 function syncBridge() {
   if (state.chapter !== 2 || !state.flags.corralsTaken || !state.flags.forgeTaken) return;
-  terrainOverrides['16,7'] = 'road';
-  locations['16,7'] = { name: 'Puente del Consejo', type: 'bridge', description: 'El Consejo ha bajado la cadena. El camino del este está abierto.' };
+  terrainOverrides['20,9'] = 'road';
+  locations['20,9'] = { name: 'Puente del Consejo', type: 'bridge', description: 'El Consejo ha bajado la cadena. El camino del este está abierto.' };
 }
 function strongholdHere() {
   if (![0, 2, 7, 8, 14, 15, 16, 17].includes(state.chapter) && !elfChapter()) return null;
@@ -342,12 +330,12 @@ document.querySelector('#incident-dialog').addEventListener('cancel', event => e
 function chapterTwoGoals() {
   const clan = state.clan, flags = state.flags;
   return [
-    { done: flags.gateTaken, text: 'Toma la Puerta de Adentro', next: 'Avanza por el camino y asalta el primer castillo.', target: '6,7' },
-    { done: clan?.recruitDay != null || flags.councilTaken, text: 'Recluta tropas del clan', next: 'Entra en la Puerta de Adentro y recluta.', target: '6,7' },
-    { done: Boolean(clan?.incident) || flags.councilTaken, text: 'Hazte obedecer', next: 'Termina el día con tus nuevos reclutas.', target: '6,7' },
-    { done: flags.corralsTaken, text: 'Toma los Corrales', next: 'Baja al sur y toma los Corrales. El orden con la Forja es libre.', target: '10,11' },
-    { done: flags.forgeTaken, text: 'Toma la Forja', next: 'Sube al norte y toma la Forja. Lleva refuerzos: su puerta es doble.', target: '12,2' },
-    { done: flags.councilTaken, text: 'Toma la Fortaleza del Consejo', next: 'Cruza el puente y asalta la fortaleza. Es el asedio más duro.', target: '21,7' }
+    { done: flags.gateTaken, text: 'Toma la Puerta de Adentro', next: 'Avanza por el camino y asalta el primer castillo.', target: '6,9' },
+    { done: clan?.recruitDay != null || flags.councilTaken, text: 'Recluta tropas del clan', next: 'Entra en la Puerta de Adentro y recluta.', target: '6,9' },
+    { done: Boolean(clan?.incident) || flags.councilTaken, text: 'Hazte obedecer', next: 'Termina el día con tus nuevos reclutas.', target: '6,9' },
+    { done: flags.corralsTaken, text: 'Toma los Corrales', next: 'Baja al sur y toma los Corrales. El orden con la Forja es libre.', target: '12,14' },
+    { done: flags.forgeTaken, text: 'Toma la Forja', next: 'Sube al norte y toma la Forja. Lleva refuerzos: su puerta es doble.', target: '12,3' },
+    { done: flags.councilTaken, text: 'Toma la Fortaleza del Consejo', next: 'Cruza el puente y asalta la fortaleza. Es el asedio más duro.', target: '25,9' }
   ];
 }
 

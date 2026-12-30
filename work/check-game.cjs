@@ -62,7 +62,7 @@ test('las ranuras manuales son independientes del autoguardado', ({ run }) => {
 });
 
 test('terminar el día cobra ingresos y la semana repone reclutas', ({ run }) => {
-  run("state.ownedSites.add('0,3'); state.asleep = true;");
+  run("state.ownedSites.add('1,3'); state.asleep = true;");
   const gold = run('state.resources.gold');
   run('endDay()');
   assert.strictEqual(run('state.day'), 2);
@@ -78,11 +78,11 @@ test('el crecimiento de las guarniciones tiene tope', ({ run }) => {
 });
 
 test('la incursión sale, avanza y arrasa una mina sin defensa', ({ run }) => {
-  run("state.asleep = true; state.ownedSites.add('0,3'); state.hero = { x: 2, y: 4 }; state.day = RAID_FIRST_DAY - 1; endDay();");
+  run("state.asleep = true; state.ownedSites.add('1,3'); state.hero = { x: 2, y: 4 }; state.day = RAID_FIRST_DAY - 1; endDay();");
   assert(run('state.world.raid'), 'no salió la incursión');
   run("for (let i = 0; i < 8 && state.world.raid; i++) endDay();");
   assert(run("!state.world.raid"), "la incursión no llegó");
-  assert(run("!state.ownedSites.has('0,3') && state.world.lostSites.includes('0,3')"), "la mina no fue arrasada");
+  assert(run("!state.ownedSites.has('1,3') && state.world.lostSites.includes('1,3')"), "la mina no fue arrasada");
 });
 
 test('el mercado compra y vende con diferencia de precio', ({ run }) => {
@@ -144,9 +144,9 @@ test('la crónica cuenta solo lo ya vivido y no adelanta la maldición', ({ run 
 test('el capítulo II llega con la expedición, sus reclutas y la moral del clan', ({ run }) => {
   run("state.army.spearmen = 2; state.army.archers = 0; state.army.swordsmen = 0; state.resources.gold = 5000; state.flags.chapterComplete = true; startChapterTwo();");
   assert.strictEqual(run("[W, H, state.chapter, state.resources.gold, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '30,18,2,1000,24,16,8');
-  assert.strictEqual(run("hostileEncounter(locations['6,7'])"), 'gate1');
-  assert(run("pathTo(6, 7, Infinity) !== null && pathTo(17, 7, Infinity) === null"));
-  run("state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory');");
+  assert.strictEqual(run("hostileEncounter(locations['6,9'])"), 'gate1');
+  assert(run("pathTo(6, 9, Infinity) !== null && pathTo(22, 9, Infinity) === null"));
+  run("state.hero = { x: 6, y: 9 }; startBattle('gate1'); endBattle('victory');");
   assert(run("state.flags.gateTaken && atStronghold() && castleIncome() === 500 && clanCity('gate1').stock.clanRaiders === 20"));
   run("state.army.clanRaiders = 10; state.clan.recruitDay = state.day; startBattle('clanRoad1');");
   assert.strictEqual(run("CombatRules.moraleOf(state.battle, state.battle.units.find(u => u.kind === 'clanRaiders'))"), -1);
@@ -158,11 +158,11 @@ test('el capítulo II llega con la expedición, sus reclutas y la moral del clan
 
 test('perder antes del primer castillo no deja la partida sin salida', ({ run }) => {
   run("startChapterTwo(); startBattle('gate1'); endBattle('defeat');");
-  assert.strictEqual(run("[state.hero.x, state.hero.y, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '1,7,24,16,8');
+  assert.strictEqual(run("[state.hero.x, state.hero.y, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '1,9,24,16,8');
 });
 
 test('Corrales y Forja abren el puente y traen dos incidentes más', ({ run }) => {
-  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.clan.recruitDay = state.day; state.day += 1; maybeIncident(); resolveIncident('look');");
+  run("startChapterTwo(); state.hero = { x: 6, y: 9 }; startBattle('gate1'); endBattle('victory'); state.clan.recruitDay = state.day; state.day += 1; maybeIncident(); resolveIncident('look');");
   assert(run("pathTo(17, 7, Infinity) === null && dueIncident() === 0"));
   run("startBattle('corrals'); endBattle('victory'); state.day += 1; maybeIncident();");
   run("state.resources.gold = 1000; resolveIncident('settle');");
@@ -175,12 +175,12 @@ test('Corrales y Forja abren el puente y traen dos incidentes más', ({ run }) =
   assert.strictEqual(run("[state.clan.orders[3], state.clan.morale, strongholdIncome()].join()"), 'punish,2,1500');
   run("state.flags.clanRoad4 = true; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) state.revealed.add(key(x, y));");
   assert(run("pathTo(17, 7, Infinity) !== null"));
-  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); state.hero = { x: 12, y: 2 };");
-  assert(run("locations['16,7'].type === 'bridge' && clanCity('forge').stock.clanRam === 1 && strongholdHere().id === 'forge'"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); state.hero = { x: 12, y: 3 };");
+  assert(run("locations['20,9'].type === 'bridge' && clanCity('forge').stock.clanRam === 1 && strongholdHere().id === 'forge'"));
 });
 
 test('la ciudad orca construye, recluta, guarda guarnición y mejora tropas', ({ run }) => {
-  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); showScreen('map'); openStronghold();");
+  run("startChapterTwo(); state.hero = { x: 6, y: 9 }; startBattle('gate1'); endBattle('victory'); showScreen('map'); openStronghold();");
   assert.strictEqual(run("[state.screen, cityData().id, cityData().income(), renderCastle()].join()"), 'castle,gate1,500,');
   run("Object.assign(state.resources, { gold: 20000, wood: 50, stone: 50, essence: 10 }); construct('gate1', clanBuildings.find(b => b.id === 'clanLodge'));");
   assert.strictEqual(run("cityData().income()"), 750);
@@ -195,16 +195,16 @@ test('la ciudad orca construye, recluta, guarda guarnición y mejora tropas', ({
 
 test('el Consejo cierra el capítulo II con título, revelación y monólogo', ({ run }) => {
   run("startChapterTwo(); for (const id of ['gate1', 'corrals', 'forge']) { startBattle(id); endBattle('victory'); }");
-  assert(run("!state.flags.chapterTwoComplete && locations['21,7'].guard === 'council'"));
+  assert(run("!state.flags.chapterTwoComplete && locations['25,9'].guard === 'council'"));
   run("state.clan.orders = { 2: 'punish' }; startBattle('council'); endBattle('victory'); openStoryEnding();");
   assert(run("state.clan.title && state.clan.morale >= 1 && state.flags.scene_revelation && state.flags.scene_monologue"));
   assert(run("SCENES.monologue.lines.at(-1)[1].startsWith('Y volví')"));
   run("state.clan.orders = {}; saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
-  assert(run("state.flags.chapterTwoComplete && SCENES.monologue.lines.at(-1)[1].startsWith('Después') && locations['23,4'].description.startsWith('Por aquí')"));
+  assert(run("state.flags.chapterTwoComplete && SCENES.monologue.lines.at(-1)[1].startsWith('Después') && locations['28,3'].description.startsWith('Por aquí')"));
 });
 
 test('el lugarteniente se contrata, alterna, intercambia tropas y cae sin arrastrar a Mara', ({ run }) => {
-  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.resources.gold = 2000;");
+  run("startChapterTwo(); state.hero = { x: 6, y: 9 }; startBattle('gate1'); endBattle('victory'); state.resources.gold = 2000;");
   assert(run("hireLieutenant() && state.resources.gold === 500 && !hireLieutenant()"));
   assert(run("passTroops('spearmen', true, 5) && state.bench.army.spearmen === 5"));
   const spearmen = run("state.army.spearmen"), xp = run("state.heroStats.xp"), mana = run("state.heroMagic");
@@ -220,21 +220,21 @@ test('el lugarteniente se contrata, alterna, intercambia tropas y cae sin arrast
 });
 
 test('los castillos lejanos avisan hasta que Mara es señora de clan', ({ run }) => {
-  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory'); state.hero = { x: 2, y: 7 }; showScreen('map'); visitCastle(STRONGHOLDS[0]);");
+  run("startChapterTwo(); state.hero = { x: 6, y: 9 }; startBattle('gate1'); endBattle('victory'); state.hero = { x: 2, y: 9 }; showScreen('map'); visitCastle(STRONGHOLDS[0]);");
   assert(run("state.screen === 'map' && farWarning().startsWith('Sin Mara delante')"));
   run("state.clan.title = true; visitCastle(STRONGHOLDS[0]);");
   assert(run("state.screen === 'castle' && !cityData().present()"));
 });
 
 test('los jefes mandan sus castillos y la Jefa sale a cazar hasta que la vencen', ({ run }) => {
-  run("startChapterTwo(); state.hero = { x: 6, y: 7 }; startBattle('gate1'); assert = null;".replace(' assert = null;', ''));
+  run("startChapterTwo(); state.hero = { x: 6, y: 9 }; startBattle('gate1'); assert = null;".replace(' assert = null;', ''));
   assert(run("!state.battle.foe"));
   run("endBattle('victory'); startBattle('forge');");
   assert(run("state.battle.foe.name === 'Maestro forjador' && state.battle.gates['10,5'] === 5"));
-  run("endBattle('retreat'); state.hero = { x: 6, y: 7 }; state.day = 3; moveChief({ lines: [] });");
-  assert(run("state.clan.chief.x === 10 && foeFor('corrals') === null && tileLocation(10, 11).guard === 'chief'"));
-  run("state.hero = { x: 10, y: 9 }; globalThis.events = { lines: [] }; moveChief(events);");
-  assert(run("events.chief && state.clan.chief.y === 10"));
+  run("endBattle('retreat'); state.hero = { x: 6, y: 9 }; state.day = 3; moveChief({ lines: [] });");
+  assert(run("state.clan.chief.x === 12 && foeFor('corrals') === null && tileLocation(12, 14).guard === 'chief'"));
+  run("state.hero = { x: 12, y: 12 }; globalThis.events = { lines: [] }; moveChief(events);");
+  assert(run("events.chief && state.clan.chief.y === 13"));
   run("startBattle('chief'); endBattle('victory'); moveChief({ lines: [] });");
   assert.strictEqual(run("[state.flags.chiefBeaten, Boolean(state.clan.chief), foeFor('corrals')?.name, state.battle.scenario, state.battle.result].join()"), 'true,false,Jefa de los Corrales,chief,victory');
 });
@@ -244,14 +244,14 @@ test('el capítulo III recluta en el campamento, lleva un jefe y derriba tótems
   assert(run("state.chapter === 3 && state.clan.title && castleIncome() > 0 && ritualLevel() === 1"));
   run("showStronghold(STRONGHOLDS[0]);");
   assert(run("cityData().name === STRONGHOLDS[0].name && !cityData().present()"));
-  run("state.hero = { x: 7, y: 7 };");
+  run("state.hero = { x: 6, y: 9 };");
   assert(run("cityData().present()"));
   run("state.clan.companion = 'forge'; startBattle('totemBone');");
   assert(run("state.battle.hero.defense === effectiveHeroStat('defense') + 2 && !state.battle.foe"));
   run("endBattle('victory'); state.day += 7;");
   assert(run("state.flags.totemBone && ritualLevel() === 2"));
   run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
-  assert(run("state.chapter === 3 && state.flags.totemBone && locations['7,7'].type === 'camp' && state.clan.companion === 'forge'"));
+  assert(run("state.chapter === 3 && state.flags.totemBone && locations['6,9'].type === 'camp' && state.clan.companion === 'forge'"));
 });
 
 test('el brujo está protegido hasta apagar las tres piedras y los tótems cambian el combate', ({ run }) => {
@@ -298,14 +298,14 @@ test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }
 test('cada héroe tiene su ficha', ({ run }) => {
   run("startChapterTwoDirect(); sceneQueue.length = 0; openHeroSheet();");
   assert(run("document.querySelector('#hs-name').textContent === 'Mara'"));
-  run("state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 7 }; state.resources.gold = 2000; hireLieutenant(); switchHero(); openHeroSheet();");
+  run("state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 9 }; state.resources.gold = 2000; hireLieutenant(); switchHero(); openHeroSheet();");
   assert(run("isLieutenant() && document.querySelector('#hs-name').textContent === 'Gorak' && document.querySelector('#hs-level').textContent === 'Lugarteniente del clan'"));
   run("switchHero(); openHeroSheet();");
   assert(run("!isLieutenant() && document.querySelector('#hs-name').textContent === 'Mara'"));
 });
 
 test('cada héroe lleva sus objetos y la mochila es común', ({ run }) => {
-  run("startChapterTwoDirect(); sceneQueue.length = 0; state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 7 }; state.resources.gold = 2000; hireLieutenant();");
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.flags.gateTaken = true; takeStronghold('gate1'); state.hero = { x: 6, y: 9 }; state.resources.gold = 2000; hireLieutenant();");
   run("state.inventory = ['mason_helmet', 'road_boots']; switchHero(); openHeroSheet(); toggleItem('helmet', 'mason_helmet'); toggleItem('boots', 'road_boots');");
   assert(run("lieutenantCombat().defense === LIEUTENANT.defense + 1 && maxMove() === MAX_MOVE + 2 && state.inventory.length === 0"));
   run("switchHero();");
@@ -556,6 +556,8 @@ test('cada capítulo tiene un mapa mayor, sin atajos y con todo alcanzable', ({ 
   run(`var probe = chapter => {
     setChapterMap(chapter);
     const [w, h, , , start] = MAP_GROWTH[chapter];
+    // El puente del Consejo se abre al vencer a los Corrales y la Forja.
+    if (chapter === 2) terrainOverrides['20,9'] = 'road';
     const seen = new Set([start]), queue = [start.split(',').map(Number)];
     while (queue.length) {
       const [cx, cy] = queue.shift();
@@ -631,9 +633,22 @@ test('la dificultad hace crecer a los enemigos cada semana', ({ run }) => {
   assert.strictEqual(run(`reinforced([{ count: 1 }])[0].count`), 1, 'los jefes siguen siendo uno');
 });
 
+test('mapas I a III: los pasos no se rodean y una partida anterior vuelve a la entrada', ({ run }) => {
+  run(`var around = (chapter, start, block, goal) => { setChapterMap(chapter); const seen = new Set([start]), queue = [start.split(',').map(Number)];
+    while (queue.length) { const [a, b] = queue.shift(); for (const [x, y] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) {
+      const k = x + ',' + y; if (x < 0 || y < 0 || x >= W || y >= H || seen.has(k) || k === block || ['mountain', 'water'].includes(terrainAt(x, y))) continue;
+      seen.add(k); queue.push([x, y]); } }
+    return seen.has(goal); };`);
+  assert(!run("around(1, '2,4', '20,8', '25,8')"), 'la torre de la entrada se rodea');
+  assert(!run("around(2, '1,9', '6,9', '12,9')"), 'la Puerta de Adentro se rodea');
+  assert(!run("around(3, '6,9', '14,9', '19,9')"), 'el desfiladero se rodea');
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.hero = { x: 12, y: 7 }; state.ownedSites = new Set(['4,5']); delete state.mapRev; saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert.strictEqual(run("[state.hero.x, state.hero.y, [...state.ownedSites].join(), state.mapRev].join()"), '1,9,4,7,2');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
-  assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));
+  assert(run("W === 26 && H === 16 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,3'].guard === 'quarryBandits'"));
   run("globalThis.bad = change => { const data = JSON.parse(JSON.stringify(CHAPTER_ONE_DATA)); change(data); return MapFormat.check(data); };");
   assert(run("bad(d => { d.formato = 9; }).errors.length === 1"));
   assert(run("bad(d => { d.terreno[0] = 'X'.repeat(20); }).errors[0].includes('terreno')"));

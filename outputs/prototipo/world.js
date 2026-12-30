@@ -1,7 +1,7 @@
 // El mundo entre un día y otro: guarniciones que crecen, incursiones orcas,
 // cofres, montones de recursos y el resumen del amanecer.
 const WEEKLY_GROWTH = 0.07, GROWTH_CAP = 0.35;
-const RAID_EVERY = 14, RAID_FIRST_DAY = 15, RAID_SPEED = 4, RAID_START = { x: 15, y: 5 };
+const RAID_EVERY = 14, RAID_FIRST_DAY = 15, RAID_SPEED = 4, RAID_START = { x: 18, y: 8 };
 const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 'esencia' };
 
 // Guarnición actual: la base más el crecimiento acumulado mientras siga en pie.

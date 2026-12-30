@@ -58,5 +58,5 @@ function openChapterTwoEnding() {
 }
 function syncEnding() {
   if (state.chapter !== 2 || !state.flags.chapterTwoComplete) return;
-  locations['23,4'] = { name: 'Camino del brujo', type: 'sorcererRoad', description: 'Por aquí se llevaron a los cautivos.' };
+  locations['28,3'] = { name: 'Camino del brujo', type: 'sorcererRoad', description: 'Por aquí se llevaron a los cautivos.' };
 }

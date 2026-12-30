@@ -137,6 +137,7 @@ function endBattle(result) {
     if (state.chapter === 0) skirmishAfterBattle(b, result);
     if (b.scenario === 'raid') state.world.raid = null;
     else state.flags[encounterFlags[b.scenario]] = true;
+    revealSector(b.scenario);
     if (b.scenario === 'chief') state.clan.chief = null;
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);

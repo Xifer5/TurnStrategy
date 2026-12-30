@@ -1,39 +1,29 @@
 // Capítulo III: las Tierras Calladas, el campamento, los tres tótems y el santuario del brujo.
 // El cierre y la bifurcación están en ending3.js.
 const SORCERER = 'Ozag'; // nombre provisional
-const CAMP = { x: 7, y: 7 };
+const CAMP = { x: 6, y: 9 };
 
 function chapterThreeMap() {
-  const w = 24, h = 14, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  // El desfiladero es la única entrada al santuario.
-  [[0,0,23,0],[0,1,3,1],[15,1,23,4],[15,10,23,13],[16,5,18,5],[16,9,18,9],[0,9,0,10]].forEach(a => box('mountain', ...a));
-  [[8,3,9,4],[14,4,14,5],[14,9,14,9]].forEach(a => box('hill', ...a));
-  [[2,3,4,5],[9,10,11,12],[17,6,18,6]].forEach(a => box('forest', ...a));
-  box('marsh', 7, 10, 8, 12);
-  [[1,7,21,7],[7,8,7,11],[12,3,12,6],[13,8,13,10]].forEach(a => box('road', ...a));
+  const w = 32, h = 19, terrain = drawnTerrain(DRAWN_ROWS[3]);
   const totem = (name, guard, description) => ({ ...site(name, 'totem', description, guard), art: 'art/orc/shaman-1.webp' });
   const ruins = (name, description) => ({ name, type: 'ruins', description });
   const places = {
-    '7,7': { name: 'Campamento de los clanes', type: 'camp', description: 'Tu base. Aquí llegan los reclutas de tus cuatro castillos y esperan los jefes.', art: 'art/orc/raiders-2.webp' },
-    '12,2': totem('Tótem de Hueso', 'totemBone', `Mientras siga en pie, ${SORCERER} podrá levantar a parte de sus caídos.`),
-    '13,11': totem('Tótem de Humo', 'totemSmoke', `Mientras siga en pie, su humo cegará a tus tiradores en el santuario.`),
-    '7,11': totem('Tótem de Voz', 'totemVoice', `Mientras siga en pie, tus tropas del clan dudarán de ti ante ${SORCERER}.`),
+    '6,9': { name: 'Campamento de los clanes', type: 'camp', description: 'Tu base. Aquí llegan los reclutas de tus cuatro castillos y esperan los jefes.', art: 'art/orc/raiders-2.webp' },
+    '18,2': totem('Tótem de Hueso', 'totemBone', `Mientras siga en pie, ${SORCERER} podrá levantar a parte de sus caídos.`),
+    '26,14': totem('Tótem de Humo', 'totemSmoke', `Mientras siga en pie, su humo cegará a tus tiradores en el santuario.`),
+    '14,16': totem('Tótem de Voz', 'totemVoice', `Mientras siga en pie, tus tropas del clan dudarán de ti ante ${SORCERER}.`),
     '2,2': ruins('Puesto abandonado del norte', 'Las hogueras llevan semanas apagadas. Las huellas de carros no van hacia el paso de los humanos.'),
-    '3,12': ruins('Almacén vacío', 'Se llevaron el grano, las puntas y las mantas de invierno. Esto no fue una huida: alguien preparó un viaje largo.'),
-    '14,12': ruins('Llamada de concentración', 'Un poste con marcas de todos los clanes. Señalan un punto de reunión muy lejos de aquí.'),
-    '21,7': { name: `Santuario de ${SORCERER}`, type: 'lair', guard: 'sorcerer', description: 'Los cautivos están dentro, atados a tres piedras. El brujo no caerá mientras sigan encendidas.', art: 'art/orc/shaman-2.webp' },
-    '15,7': site('Guardia del desfiladero', 'orcCamp', 'Obedecen al brujo y no preguntan.', 'pass3'),
-    '10,5': site('Vigías de la ceniza', 'orcCamp', 'Vigilan la subida al tótem del norte.', 'watch3'),
-    '4,7': site('Mina de los ancestros', 'gold', 'Nadie la trabaja desde hace tiempo.'),
-    '11,9': site('Bosque mudo', 'wood', 'Ni un pájaro.'),
-    '14,2': site('Cantera del silencio', 'stone', 'Bloques a medio cortar.'),
-    '19,7': site('Pozo azul', 'essence', 'Esencia que mana junto al santuario.'),
-    '5,9': { name: 'Zurrón olvidado', type: 'chest', gold: 500, description: 'Provisiones de alguien que no volvió.' },
-    '11,2': { name: 'Ofrenda a los dioses', type: 'chest', gold: 600, description: 'Sigue intacta. Nadie vino a recogerla.' }
+    '3,16': ruins('Almacén vacío', 'Se llevaron el grano, las puntas y las mantas de invierno. Esto no fue una huida: alguien preparó un viaje largo.'),
+    '30,9': ruins('Llamada de concentración', 'Un poste con marcas de todos los clanes. Señalan un punto de reunión muy lejos de aquí.'),
+    '19,9': { name: `Santuario de ${SORCERER}`, type: 'lair', guard: 'sorcerer', description: 'Los cautivos están dentro, atados a tres piedras. El brujo no caerá mientras sigan encendidas.', art: 'art/orc/shaman-2.webp' },
+    '14,9': site('Guardia del desfiladero', 'orcCamp', 'Obedecen al brujo y no preguntan.', 'pass3'),
+    '10,4': site('Vigías de la ceniza', 'orcCamp', 'Vigilan la subida al tótem del norte.', 'watch3'),
+    '4,4': site('Mina de los ancestros', 'gold', 'Nadie la trabaja desde hace tiempo.'),
+    '8,14': site('Bosque mudo', 'wood', 'Ni un pájaro.'),
+    '24,2': site('Cantera del silencio', 'stone', 'Bloques a medio cortar.'),
+    '17,11': site('Pozo azul', 'essence', 'Esencia que mana junto al santuario.'),
+    '8,11': { name: 'Zurrón olvidado', type: 'chest', gold: 500, description: 'Provisiones de alguien que no volvió.' },
+    '8,2': { name: 'Ofrenda a los dioses', type: 'chest', gold: 600, description: 'Sigue intacta. Nadie vino a recogerla.' }
   };
   return { w, h, locations: places, terrain };
 }
@@ -109,7 +99,7 @@ Object.assign(SCENES, {
 function startChapterThree() {
   if (isLieutenant()) swapHeroes();
   setChapterMap(3);
-  const entry = { x: 1, y: 7 };
+  const entry = { x: 1, y: 9 };
   Object.assign(state, {
     chapter: 3, screen: 'map', hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null,
@@ -177,13 +167,13 @@ function openCamp() {
 function chapterThreeGoals() {
   const flags = state.flags, seen = k => state.visited.has(k);
   const down = ['totemBone', 'totemSmoke', 'totemVoice'].filter(id => flags[id]).length;
-  const proofs = ['2,2', '3,12', '14,12'].filter(seen).length;
+  const proofs = ['2,2', '3,16', '30,9'].filter(seen).length;
   return [
     { done: seen(key(CAMP.x, CAMP.y)), text: 'Llega al campamento', next: 'Sigue el camino hasta el campamento de los clanes.', target: key(CAMP.x, CAMP.y) },
-    { done: down === 3, text: `Opcional: derriba los tótems (${down}/3)`, next: 'Cada tótem caído quita una ventaja al brujo.', target: '7,11' },
+    { done: down === 3, text: `Opcional: derriba los tótems (${down}/3)`, next: 'Cada tótem caído quita una ventaja al brujo.', target: '14,16' },
     { done: proofs === 3, text: `Opcional: examina los puestos abandonados (${proofs}/3)`, next: 'Busca qué pasó en estas tierras.', target: '2,2' },
-    { done: flags.sorcererBeaten, text: `Vence a ${SORCERER} en su santuario`, next: 'Cruza el desfiladero hacia el este y apaga las tres piedras.', target: '21,7' },
-    { done: Boolean(chosenPath()), text: 'Decide el camino', next: 'Vuelve al santuario y decide: el rey o la horda.', target: '21,7' }
+    { done: flags.sorcererBeaten, text: `Vence a ${SORCERER} en su santuario`, next: 'Cruza el desfiladero hacia el este y apaga las tres piedras.', target: '19,9' },
+    { done: Boolean(chosenPath()), text: 'Decide el camino', next: 'Vuelve al santuario y decide: el rey o la horda.', target: '19,9' }
   ];
 }
 function renderChapterThreeObjectives() {

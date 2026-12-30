@@ -562,8 +562,8 @@ function renderObjectives() {
   const goals = [
     { done: flags.bastionReady, text: `Repara Cantoalba: levanta 2 obras${flags.bastionReady ? '' : ` (${builtWorks()}/2)`}`, next: 'Entra en Cantoalba y levanta dos obras.', target: '2,4' },
     { done: flags.armyReady, text: `Prepara un ejército capaz de tomar la primera torre${flags.armyReady ? '' : ` (ahora: ${strength.level === 'even' ? 'parejo' : 'muy débil'})`}`, next: 'Recluta en Cantoalba, pasa las tropas a Mara y mejora los cuarteles.', target: '2,4' },
-    { done: flags.towerOneTaken, text: 'Toma la torre de la entrada', next: 'Ve al este y asalta la primera torre del paso.', target: '16,5' },
-    { done: flags.towerTwoTaken, text: 'Toma la torre de la salida', next: 'Asalta la segunda torre para abrir el paso.', target: '18,5' }
+    { done: flags.towerOneTaken, text: 'Toma la torre de la entrada', next: 'Ve al este y asalta la primera torre del paso.', target: '20,8' },
+    { done: flags.towerTwoTaken, text: 'Toma la torre de la salida', next: 'Asalta la segunda torre para abrir el paso.', target: '23,8' }
   ];
   const rows = goals.map(goal => {
     const row = document.createElement('div');
