@@ -68,7 +68,7 @@ function mapPlaceStatus(loc, id) {
   return ['castle', 'tower', 'stronghold'].includes(loc.type) || state.ownedSites.has(id) ? 'owned' : '';
 }
 function mapPlaceLabel(loc, status) {
-  return [hordeChapter() && loc.type === 'stronghold' ? 'Tu castillo' : hordeChapter() && loc.type === 'tower' ? 'Posición' : hordeChapter() && loc.type === 'ruins' ? (loc.extra ? 'Desvío' : 'Destino') : state.chapter === 0 && loc.type === 'orcCamp' ? 'Guardianes' : state.chapter === 0 && loc.type === 'stronghold' ? 'Castillo' : elfChapter() && loc.type === 'stronghold' ? 'Castillo élfico' : state.chapter === 6 && loc.type === 'tower' ? 'Posición de Hydro' : state.chapter === 7 && loc.type === 'tower' ? 'Fortaleza demoníaca' : state.chapter === 7 && loc.type === 'stronghold' ? 'Castillo aliado' : state.chapter === 8 && loc.type === 'tower' ? 'Posición enemiga' : state.chapter === 8 && loc.type === 'camp' ? 'Refugiados' : state.chapter === 8 && loc.type === 'stronghold' ? (loc.name === LINDE.name && !state.flags[LINDE.flag] ? 'Bastión neutral' : 'Castillo aliado') : mapPlaces[loc.type].label, status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : '', state.chapter === 0 && state.skirmish.rival?.sites.includes(key(state.selected.x, state.selected.y)) ? 'Del rival' : ''].filter(Boolean).join(' · ');
+  return [placeLabel(loc), status === 'hostile' ? 'Enemigos' : status === 'owned' ? 'Controlado' : '', state.chapter === 0 && state.skirmish.rival?.sites.includes(key(state.selected.x, state.selected.y)) ? 'Del rival' : ''].filter(Boolean).join(' · ');
 }
 function hideEnemyPreview() {
   document.querySelector('#enemy-preview').hidden = true;
@@ -130,8 +130,8 @@ function renderMap() {
   syncForts();
   syncEnding();
   hideEnemyPreview();
-  document.querySelector('#map-region-label').textContent = state.chapter === 0 ? 'ESCARAMUZA' : hordeChapter() ? `CAPÍTULO ${hordeData().roman}` : state.chapter === 8 ? 'CAPÍTULO VIII' : state.chapter === 7 ? 'CAPÍTULO VII' : state.chapter === 6 ? 'CAPÍTULO VI' : state.chapter === 5 ? 'CAPÍTULO V' : state.chapter === 4 ? 'CAPÍTULO IV' : state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';
-  document.querySelector('#map-region-title').textContent = state.chapter === 0 ? state.skirmish.map.nombre : hordeChapter() ? hordeData().region : state.chapter === 8 ? 'El reino' : state.chapter === 7 ? 'La grieta' : elfChapter() ? 'El bosque élfico' : state.chapter === 4 ? 'La ciudadela' : state.chapter === 3 ? 'Las Tierras Calladas' : state.chapter === 2 ? 'Tierras de los clanes' : 'Tierras de Cantoalba';
+  document.querySelector('#map-region-label').textContent = chapterCard().label;
+  document.querySelector('#map-region-title').textContent = chapterCard().region();
   mapGrid.innerHTML = '';
   tileRefs.clear();
   const view = mapViewport();
@@ -464,7 +464,7 @@ function renderLocation() {
     action.onclick = travelToSelection;
     return;
   }
-  const court = hordeChapter() ? hordeAction(loc) : state.chapter === 4 ? chapterFourAction(loc) : state.chapter === 5 ? chapterFiveAction(loc) : state.chapter === 6 ? chapterSixAction(loc) : state.chapter === 7 ? chapterSevenAction(loc) : state.chapter === 8 ? chapterEightAction(loc) : null;
+  const court = chapterCard().action?.(loc) || null;
   if (court) {
     action.textContent = court.text; action.disabled = Boolean(court.disabled); action.onclick = court.run;
   } else if (loc.type === 'castle') {
@@ -549,14 +549,7 @@ function builtWorks() {
 }
 function renderObjectives() {
   if (state.chapter === 0) { renderSkirmishObjectives(); return; }
-  if (hordeChapter()) { renderHordeObjectives(); return; }
-  if (state.chapter === 2) { renderChapterTwoObjectives(); return; }
-  if (state.chapter === 3) { renderChapterThreeObjectives(); return; }
-  if (state.chapter === 4) { renderChapterFourObjectives(); return; }
-  if (state.chapter === 5) { renderChapterFiveObjectives(); return; }
-  if (state.chapter === 6) { renderChapterSixObjectives(); return; }
-  if (state.chapter === 7) { renderChapterSevenObjectives(); return; }
-  if (state.chapter === 8) { renderChapterEightObjectives(); return; }
+  if (chapterCard().goals) { chapterCard().goals(); return; }
   // Las metas de preparación quedan cumplidas aunque después haya bajas.
   if (builtWorks() >= 2) state.flags.bastionReady = true;
   // El ejército está listo cuando puede con la primera torre, no por número de soldados.
