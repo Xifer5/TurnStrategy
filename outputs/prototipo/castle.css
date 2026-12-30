@@ -6,8 +6,8 @@
   border: 2px solid var(--gold-600); border-radius: var(--radius-m);
   background: linear-gradient(color-mix(in srgb, var(--ink-900) 20%, transparent), color-mix(in srgb, var(--ink-900) 67%, transparent)), url("art/cantoalba.webp") center 40% / cover;
 }
-#castle-screen[data-castle="clan"] .tv-stage { background: url("art/orc/fondo.webp") center 60% / cover, var(--ink-900); }
-#castle-screen[data-castle="elf"] .tv-stage { background: linear-gradient(#08100a40, #08100a80), url("art/elfos-edificios/fondo.webp") center 60% / cover, var(--ink-900); }
+#castle-screen[data-castle="clan"] .tv-stage { background: url("art/orc/fondo.webp") center 75% / cover, var(--ink-900); }
+#castle-screen[data-castle="elf"] .tv-stage { background: linear-gradient(#08100a40, #08100a80), url("art/elfos-edificios/fondo.webp") center 75% / cover, var(--ink-900); }
 /* El bosque es tan verde como los edificios: contorno oscuro y algo más de luz para separarlos. */
 #castle-screen[data-castle="elf"] #tv-plots.scene .tv-plot .building-art { filter: brightness(1.18) drop-shadow(0 0 2px #050a06) drop-shadow(0 0 7px #050a06); }
 #castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(16.66% - 8px); }
@@ -36,13 +36,18 @@
 .tv-plot[data-status="ready"] .tv-label span { color: #b4f5c2; }
 #castle-view { min-height: 30px; padding: 2px 10px; border: 1px solid var(--gold-600); border-radius: var(--radius-m); background: var(--ink-700); color: var(--on-surface); font: inherit; font-size: var(--text-s); }
 #castle-view[hidden] { display: none; }
-#castle-screen[data-castle=""] .tv-stage { background: url("art/humanos/fondo.webp") center 60% / cover, var(--ink-900); }
-#castle-screen[data-castle="dwarf"] .tv-stage { background: url("art/enanos/fondo.webp") center 60% / cover, var(--ink-900); }
+#castle-screen[data-castle=""] .tv-stage { background: url("art/humanos/fondo.webp") center 75% / cover, var(--ink-900); }
+#castle-screen[data-castle="dwarf"] .tv-stage { background: url("art/enanos/fondo.webp") center 75% / cover, var(--ink-900); }
 @media (min-width: 600px) {
-  #tv-plots.scene { display: block; position: relative; height: 100%; min-height: 300px; container-type: size; overflow: hidden; }
-  #tv-plots.scene .tv-plot { position: absolute; left: var(--x); bottom: var(--y); width: min(var(--w), 46cqh); height: auto; min-height: 0; aspect-ratio: 1; z-index: var(--z); overflow: visible; border: 0; background: none; filter: drop-shadow(0 8px 6px #0008); }
+  #tv-plots.scene { display: block; position: relative; height: 100%; min-height: 300px; container-type: size; overflow: visible; }
+  /* Los botones de la cabecera quedan por delante de los tejados. */
+  #castle-screen .tv-head { position: relative; z-index: 80; }
+  #tv-plots.scene .tv-plot { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: auto; min-height: 0; aspect-ratio: 1; z-index: var(--z); overflow: visible; border: 0; background: none; filter: drop-shadow(0 8px 6px #0008); }
   #tv-plots.scene .tv-plot:not([data-status="built"]) { display: none; }
   #tv-plots.scene .tv-plot:hover, #tv-plots.scene .tv-plot:focus-visible { z-index: 70; filter: drop-shadow(0 0 8px var(--gold-300)); }
+  /* Cada edificio se apoya en el suelo: el dibujo va abajo de su casilla y deja una sombra. */
+  #tv-plots.scene .tv-plot .building-art { background-position: center bottom !important; }
+  #tv-plots.scene .tv-plot::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -4%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, #000b, #0006 55%, transparent); }
   #tv-plots.scene .tv-label { left: 50%; right: auto; bottom: 0; translate: -50% 0; width: max-content; max-width: 180%; border-radius: var(--radius-m); opacity: 0; pointer-events: none; }
   #tv-plots.scene .tv-plot:hover .tv-label, #tv-plots.scene .tv-plot:focus-visible .tv-label { opacity: 1; }
 }

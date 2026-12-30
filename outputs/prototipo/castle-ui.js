@@ -254,29 +254,51 @@ function plotHint(city, base) {
   if (base.id === city.training) return 'Evolucionar tropas';
   return 'Ver';
 }
-// Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
+// Vista panorámica: cada edificio construido se apoya en una terraza del fondo pintado.
+// [centro, suelo desde arriba, ancho], en % de la imagen de fondo (no de la pantalla).
 const CITY_SCENES = {
-  elf: {
-    elfHall: [41, 41, 19], elfFort: [11, 44, 18], mageGuild: [66, 45, 15], dragonCrown: [80, 38, 18],
-    scoutLodge: [1, 23, 18], bowGrove: [22, 25, 17], oakGuard: [62, 23, 18],
-    stagGlade: [10, 1, 19], market: [34, 3, 17], elfDrill: [55, 0, 19], rootWorks: [80, 6, 19]
-  },
   human: {
-    townHall: [41, 42, 19], fort: [12, 45, 18], mageGuild: [72, 41, 16],
-    barracks: [1, 24, 18], gallery: [22, 25, 16], stables: [61, 25, 17], aerie: [80, 23, 18],
-    workshop: [9, 1, 20], market: [33, 3, 18], training: [55, 0, 21]
+    fort: [23, 57, 23], townHall: [55, 58, 24], mageGuild: [75, 59, 17],
+    barracks: [13, 72, 16], gallery: [35, 69, 16], stables: [66, 72, 17], aerie: [84, 75, 17],
+    workshop: [27, 90, 18], market: [50, 81, 17], training: [73, 89, 20]
+  },
+  elf: {
+    elfFort: [23, 60, 17], elfHall: [52, 67, 20], mageGuild: [68, 61, 15], dragonCrown: [82, 62, 17],
+    scoutLodge: [15, 76, 17], bowGrove: [31, 74, 16], oakGuard: [69, 75, 17],
+    stagGlade: [19, 90, 19], market: [43, 89, 17], elfDrill: [62, 90, 19], rootWorks: [80, 87, 18]
   },
   clan: {
-    orcHall: [40, 42, 19], orcFort: [10, 45, 17], stormNest: [74, 40, 17], mageGuild: [59, 47, 13],
-    raiderCamp: [0, 26, 18], warHunt: [23, 25, 17], bonePit: [66, 26, 17],
-    boarPens: [11, 1, 19], market: [34, 3, 17], orcDrill: [54, 0, 18], ramForge: [80, 6, 19]
+    orcFort: [33, 54, 17], orcHall: [51, 52, 19], stormNest: [70, 53, 16], mageGuild: [85, 63, 13],
+    raiderCamp: [15, 66, 17], warHunt: [37, 70, 16], bonePit: [66, 69, 16],
+    boarPens: [22, 87, 18], market: [48, 82, 16], orcDrill: [65, 85, 17], ramForge: [84, 80, 18]
   },
   dwarf: {
-    dwarfHall: [38, 43, 20], dwarfGate: [12, 46, 16], dwarfRunes: [72, 43, 15],
-    dwarfMine: [1, 8, 18], dwarfForgeHall: [21, 24, 16], dwarfRange: [60, 24, 16], dwarfFoundry: [79, 17, 19],
-    dwarfPens: [33, 2, 19], market: [54, 3, 17]
+    dwarfGate: [21, 55, 16], dwarfHall: [45, 54, 20], dwarfRunes: [73, 55, 15],
+    dwarfForgeHall: [33, 69, 16], dwarfRange: [63, 68, 16], dwarfFoundry: [83, 71, 18],
+    dwarfMine: [20, 83, 18], dwarfPens: [42, 87, 19], market: [63, 86, 16]
   }
 };
+// Coloca los edificios sobre el fondo tal y como se ve: el mismo recorte que hace `background: cover`.
+function layoutScene() {
+  const plots = q('#tv-plots'), stage = plots.closest?.('.tv-stage');
+  if (!stage?.clientWidth || !plots.classList.contains('scene')) return;
+  const scale = Math.max(stage.clientWidth / 1376, stage.clientHeight / 768), width = 1376 * scale, height = 768 * scale;
+  const outer = stage.getBoundingClientRect(), inner = plots.getBoundingClientRect();
+  const left = outer.left + stage.clientLeft - inner.left + (stage.clientWidth - width) / 2;
+  const top = outer.top + stage.clientTop - inner.top + (stage.clientHeight - height) * 0.75;
+  for (const plot of plots.querySelectorAll('.tv-plot[data-spot]')) {
+    const [u, v, w] = plot.dataset.spot.split(',').map(Number);
+    // Más lejos, algo más pequeño, pero sin quedarse en miniatura.
+    const size = Math.min(w / 100 * width, inner.height * 0.54) * (0.94 + (v - 55) * 0.003);
+    // Los de atrás pueden asomar en la franja de la cabecera; si aun así no caben, bajan un poco.
+    const ceiling = outer.top + stage.clientTop - inner.top + 4;
+    const base = Math.min(inner.height - 2, Math.max(top + v / 100 * height, size + ceiling));
+    plot.style.setProperty('--w', `${size}px`);
+    plot.style.setProperty('--x', `${Math.max(0, Math.min(inner.width - size, left + u / 100 * width - size / 2))}px`);
+    plot.style.setProperty('--y', `${base - size}px`);
+  }
+}
+if (typeof ResizeObserver === 'function') new ResizeObserver(() => layoutScene()).observe(q('#tv-plots'));
 let sceneView = true;
 function renderPlots() {
   const city = cityData(), scene = CITY_SCENES[city.look || (city.id === 'cantoalba' ? 'human' : 'clan')];
@@ -296,11 +318,9 @@ function renderPlots() {
     plot.dataset.status = built ? 'built' : buildState(city, base);
     const place = scene?.[base.id];
     if (place) {
-      plot.style.setProperty('--x', `${place[0]}%`);
-      plot.style.setProperty('--y', `${place[1]}%`);
-      plot.style.setProperty('--w', `${place[2]}%`);
+      plot.dataset.spot = place.join(',');
       // Lo que está más abajo se dibuja por delante.
-      plot.style.setProperty('--z', String(60 - place[1]));
+      plot.style.setProperty('--z', String(place[1] - 40));
     }
     plot.setAttribute('aria-label', `${current.name}${level}`);
     plot.prepend(buildingArt(current));
@@ -315,6 +335,7 @@ function renderPlots() {
     plot.addEventListener('contextmenu', event => { event.preventDefault(); hideCastleCard(); inspectBuilding(pending || current); });
     return plot;
   }));
+  layoutScene();
 }
 function showCard(anchor, html) {
   const card = q('#tv-card'), screen = q('#castle-screen').getBoundingClientRect(), rect = anchor.getBoundingClientRect();
