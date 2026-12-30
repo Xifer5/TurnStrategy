@@ -151,7 +151,7 @@
             <dl id="bf-hero-stats"></dl>
           </aside>
           <div class="bf-field"><div id="battle-board" role="group" aria-label="Campo de batalla hexagonal"></div></div>
-          <div class="bf-corner"><button type="button" id="bf-foe" hidden></button><span class="bf-round">RONDA <strong id="round-number">1</strong></span><button type="button" id="battle-log-toggle" aria-expanded="false" aria-controls="battle-log">Historial</button></div>
+          <div class="bf-corner"><button type="button" id="bf-foe" hidden></button><span class="bf-round">RONDA <strong id="round-number">1</strong></span><button type="button" id="bf-zoom" aria-pressed="false">Acercar</button><button type="button" id="battle-log-toggle" aria-expanded="false" aria-controls="battle-log">Historial</button></div>
           <div id="bf-ritual" role="status" hidden></div>
           <ul id="battle-log" aria-label="Historial del combate" hidden></ul>
           <div id="bf-setup" hidden><p id="bf-foe-line" hidden></p><p>Coloca tus tropas: pulsa una y después una casilla azul.</p><button type="button" id="battle-split">Dividir grupo</button><button type="button" id="battle-begin">Empezar batalla</button></div>
@@ -310,15 +310,6 @@
       </nav>
       <nav class="title-menu" data-menu="new" aria-label="Juego nuevo" hidden>
         <button type="button" id="start-new-campaign" class="primary">Comenzar campaña</button>
-        <span>Saltar a un capítulo, con un ejército de ejemplo</span>
-        <button type="button" id="start-chapter-two">Empezar en el capítulo II</button>
-        <button type="button" id="start-chapter-three">Empezar en el capítulo III</button>
-        <button type="button" id="start-chapter-four">Empezar en el capítulo IV</button>
-        <button type="button" id="start-chapter-five">Empezar en el capítulo V</button>
-        <button type="button" id="start-chapter-six">Empezar en el capítulo VI</button>
-        <button type="button" id="start-chapter-seven">Empezar en el capítulo VII</button>
-        <button type="button" id="start-chapter-eight">Empezar en el capítulo VIII</button>
-        <button type="button" id="start-horde">Rama de la horda…</button>
         <span>Sin historia</span>
         <button type="button" id="start-skirmish">Escaramuza: Los dos pasos</button>
         <button type="button" id="open-editor">Editor de mapas</button>
@@ -328,8 +319,21 @@
         <label>Música <output id="music-value"></output><input type="range" id="music-volume" min="0" max="100" step="10"></label>
         <label>Efectos <output id="effects-value"></output><input type="range" id="effects-volume" min="0" max="100" step="10"></label>
         <button type="button" id="title-fullscreen">Pantalla completa</button>
+        <button type="button" data-open-menu="chapters">Saltar a un capítulo…</button>
         <button type="button" data-open-menu="main">← Volver</button>
       </div>
+      <nav class="title-menu" data-menu="chapters" aria-label="Saltar a un capítulo" hidden>
+        <span>Saltar a un capítulo, con un ejército de ejemplo</span>
+        <button type="button" id="start-chapter-two">Empezar en el capítulo II</button>
+        <button type="button" id="start-chapter-three">Empezar en el capítulo III</button>
+        <button type="button" id="start-chapter-four">Empezar en el capítulo IV</button>
+        <button type="button" id="start-chapter-five">Empezar en el capítulo V</button>
+        <button type="button" id="start-chapter-six">Empezar en el capítulo VI</button>
+        <button type="button" id="start-chapter-seven">Empezar en el capítulo VII</button>
+        <button type="button" id="start-chapter-eight">Empezar en el capítulo VIII</button>
+        <button type="button" id="start-horde">Rama de la horda…</button>
+        <button type="button" data-open-menu="options">← Volver</button>
+      </nav>
       <small id="opening-save-hint"></small>
     </section>
   </div>

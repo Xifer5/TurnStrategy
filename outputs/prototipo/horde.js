@@ -73,7 +73,7 @@ const HORDE = {
     need: 90,
     foes: [
       { id: 'h4Clan', at: '30,13', name: 'Clan Garra de Hierro', desc: 'El clan de Vorga. Quien quiera hablar con Kharzug pasa antes por ellos.', title: ['PRUEBA · ANTE LA HORDA', 'El clan de la prueba'],
-        troops: () => factionEncounter('orc', [['bonebreakers', 30], ['warArchers', 28], ['boarRiders', 12], ['raiders', 45]]), reward: { gold: 1200, text: 'El otro clan cede. El lord quiere oírte.' },
+        troops: () => factionEncounter('orc', [['bonebreakers', 24], ['warArchers', 22], ['boarRiders', 10], ['raiders', 36]]), reward: { gold: 1200, text: 'El otro clan cede. El lord quiere oírte.' },
         boss: { name: 'Vorga', attack: 1, defense: 1, trait: 'Sus tropas pegan y aguantan algo más.' }, step: 'Gana la prueba ante el otro clan', hint: 'Al este, junto a la horda.' }
     ],
     ending: ['Mara tiene un sitio en el mando de la horda.', 'La horda marcha contra un reino enano bajo la cordillera de BurunHavok.'], next: 15

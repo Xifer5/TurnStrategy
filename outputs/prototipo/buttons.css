@@ -66,9 +66,11 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
   .save-controls button, #battle-log-toggle { min-width: 44px; }
   summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .day-chip strong::before { content: "Día "; }
-  /* El tablero no se encoge: se desliza, con casillas que se puedan tocar. */
+  /* El campo entero cabe de entrada; «Acercar» lo amplía y se desliza. */
   .bf-field { container-type: normal; overflow: auto; align-content: center; justify-items: start; }
-  #battle-board { width: 660px; }
+  #battle-board { width: 100%; }
+  .bf-field.zoomed #battle-board { width: 660px; }
+  #bf-zoom { min-width: 44px; }
 }
 @media (max-width: 600px) {
   #map-editor button:not(.tile), #map-editor input, #map-editor select, #chronicle-body summary, button#bf-foe { min-height: 44px; }

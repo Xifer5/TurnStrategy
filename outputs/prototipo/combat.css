@@ -27,6 +27,8 @@
 #bf-hero-stats div { display: flex; justify-content: space-between; }
 #bf-hero-stats dd { margin: 0; font-weight: 700; }
 
+#bf-zoom { display: none; }
+@media (max-width: 600px) { #bf-zoom { display: inline-block; } }
 .bf-field { grid-column: 2; grid-row: 1; container-type: size; min-height: 0; display: grid; place-items: center; padding: 14px 8px 8px; }
 #battle-board { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); }
 

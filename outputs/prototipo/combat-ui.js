@@ -880,6 +880,12 @@ $('#bf-hero-button').addEventListener('click', openSpellbook);
 $('#battle-wait').addEventListener('click', () => { if (playerTurn()) order({ type: 'wait' }); });
 $('#battle-defend').addEventListener('click', () => { if (playerTurn()) order({ type: 'defend' }); });
 $('#battle-auto').addEventListener('click', toggleAuto);
+$('#bf-zoom').addEventListener('click', () => {
+  const zoomed = $('.bf-field').classList.toggle('zoomed');
+  $('#bf-zoom').setAttribute('aria-pressed', String(zoomed));
+  $('#bf-zoom').textContent = zoomed ? 'Ver todo' : 'Acercar';
+  battleUi.followed = null;
+});
 $('#battle-log-toggle').addEventListener('click', () => {
   const log = $('#battle-log');
   log.hidden = !log.hidden;
