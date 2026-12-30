@@ -5,7 +5,7 @@ Uso: python work/make-demon-paint.py
 import runpy
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / 'outputs' / 'artes2' / 'elfos' / 'deamons'
@@ -35,6 +35,9 @@ def original(suffix):
 for name, suffix in SPRITES.items():
     piece = cutout(original(suffix))
     piece.thumbnail((252, 252), Image.LANCZOS)
+    # Están pintados mirando a la izquierda; el juego espera que miren a la derecha y voltea al enemigo.
+    if name != 'fortaleza':
+        piece = ImageOps.mirror(piece)
     canvas = Image.new('RGBA', (256, 256))
     canvas.paste(piece, ((256 - piece.width) // 2, 254 - piece.height))
     canvas.save(ART / 'demonios' / f'{name}.webp', 'WEBP', quality=90, method=6)
