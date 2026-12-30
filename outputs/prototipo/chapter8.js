@@ -11,11 +11,12 @@ const epilogueScenes = () => hordeBranch() ? ['c8Confess1', 'c8hConfess2', 'c8hC
 
 // --- Castillos ---
 const EIGHT_CASTLES = [
-  { id: 'home8', at: '3,10', flag: 'eightHomeOwned', name: 'Cantoalba', short: 'Cantoalba', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
-  { id: 'pass8', at: '3,3', flag: 'eightPassOwned', name: 'Fuerte del Paso', short: 'Paso', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
-  { id: 'linde8', at: '11,2', flag: 'eightElfOwned', name: 'Bastión del Linde', short: 'Linde', art: 'art/mapa/castillo-elfo.webp', culture: 'elf' }
+  { id: 'home8', at: '6,24', flag: 'eightHomeOwned', name: 'Cantoalba', short: 'Cantoalba', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
+  { id: 'pass8', at: '8,6', flag: 'eightPassOwned', name: 'Fuerte del Paso', short: 'Paso', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
+  { id: 'linde8', at: '17,4', flag: 'eightElfOwned', name: 'Bastión del Linde', short: 'Linde', art: 'art/mapa/castillo-elfo.webp', culture: 'elf' }
 ];
 const LINDE = EIGHT_CASTLES[2];
+const EIGHT_RIVER = 23;
 Object.assign(CLAN_PREBUILT, {
   home8: buildingData.map(item => item.id),
   pass8: buildingData.map(item => item.id),
@@ -122,7 +123,7 @@ function captainArmy() {
 const armyFor = scenario => state.chapter === 8 && scenario === 'captain' ? captainArmy() : battleArmy();
 // Con los tres juntos: la moral de Fujur y el ojo de Ardan.
 const eightHero = (scenario, hero) => state.chapter === 8 && scenario === 'captain' ? { ...hero, attack: hero.attack + 1, defense: hero.defense + 1, morale: (hero.morale || 0) + FUJUR.morale } : hero;
-const fujurAtGate = () => Boolean(state.bench) && Math.abs(state.bench.hero.x - 19) + Math.abs(state.bench.hero.y - 12) <= 2;
+const fujurAtGate = () => Boolean(state.bench) && Math.abs(state.bench.hero.x - 34) + Math.abs(state.bench.hero.y - 26) <= 2;
 const eightBlocked = scenario => {
   if (state.chapter !== 8 || scenario !== 'captain') return '';
   if (!state.flags.eightElfOwned) return `Solos no basta. Falta la fuerza del ${LINDE.name}.`;
@@ -135,32 +136,23 @@ const eightBlocked = scenario => {
 // --- Mapa ---
 function chapterEightMap() {
   applyEightCultures();
-  const w = 22, h = 14, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  [[0,0,21,0],[0,1,0,13],[5,6,7,7],[21,1,21,8],[16,13,21,13]].forEach(a => box('mountain', ...a));
-  [[8,1,9,2],[12,1,12,2],[9,4,10,6],[15,5,17,7],[1,12,4,13]].forEach(a => box('forest', ...a));
-  [[18,9,20,10],[17,11,18,13],[6,12,8,12]].forEach(a => box('hill', ...a));
-  box('water', 13, 1, 13, 13);
-  [[3,3,19,3],[3,10,19,10],[3,3,3,10],[11,2,11,10],[19,10,19,12]].forEach(a => box('road', ...a));
+  const w = 40, h = 31, terrain = drawnTerrain(DRAWN_ROWS[8]);
   const castle = (entry, description) => ({ ...site(entry.name, 'stronghold', description), art: entry.art });
   const places = {
-    '3,10': castle(EIGHT_CASTLES[0], 'El bastión más pobre, hoy entero y fortificado.'),
-    '3,3': castle(EIGHT_CASTLES[1], 'El castillo de Fujur. Cierra el camino del norte.'),
-    '11,2': castle(LINDE, 'Murallas vivas al borde del bosque. No han tomado partido.'),
-    '17,3': site('Columna de refugiados', 'camp', 'Familias y carros parados a este lado del corredor.'),
-    '15,3': site('El Cortacaminos', 'tower', 'Un héroe demoníaco cierra el corredor.', 'eCorridor'),
-    '9,10': site('El Azuzador', 'tower', 'Desde aquí saquea los carros del sur.', 'eSupply'),
-    '16,10': site('El Portero', 'tower', 'Guarda el paso a la catacumba.', 'ePass'),
-    '19,12': { ...site('La catacumba', 'tower', 'Una fortaleza bajo tierra. De aquí salen.', 'captain'), art: 'art/demonios/fortaleza.webp' },
-    '6,10': site('Mina de Cantoalba', 'gold', 'La misma de la primera vez.'),
-    '7,3': site('Aserradero del Paso', 'wood', 'Trabaja de noche desde que empezó el ataque.'),
-    '3,7': site('Cantera real', 'stone', 'Piedra para las murallas.'),
-    '11,7': site('Fuente azul', 'essence', 'Esencia junto al camino.'),
-    '1,7': { name: 'Arca de la corte', type: 'chest', gold: 2000, description: 'Lo que la celebración no llegó a gastar.' },
-    '20,2': { name: 'Equipaje abandonado', type: 'chest', gold: 1500, description: 'Alguien huyó deprisa.' }
+    '6,24': castle(EIGHT_CASTLES[0], 'El bastión más pobre, hoy entero y fortificado.'),
+    '8,6': castle(EIGHT_CASTLES[1], 'El castillo de Fujur. Cierra el camino del norte.'),
+    '17,4': castle(LINDE, 'Murallas vivas al borde del bosque. No han tomado partido.'),
+    '35,5': site('Columna de refugiados', 'camp', 'Familias y carros parados a este lado del corredor.'),
+    '28,9': site('El Cortacaminos', 'tower', 'Un héroe demoníaco cierra el corredor.', 'eCorridor'),
+    '15,24': site('El Azuzador', 'tower', 'Desde aquí saquea los carros del sur.', 'eSupply'),
+    '31,24': site('El Portero', 'tower', 'Guarda el paso a la catacumba.', 'ePass'),
+    '34,26': { ...site('La catacumba', 'tower', 'Una fortaleza bajo tierra. De aquí salen.', 'captain'), art: 'art/demonios/fortaleza.webp' },
+    '11,23': site('Mina de Cantoalba', 'gold', 'La misma de la primera vez.'),
+    '12,7': site('Aserradero del Paso', 'wood', 'Trabaja de noche desde que empezó el ataque.'),
+    '3,15': site('Cantera real', 'stone', 'Piedra para las murallas.'),
+    '17,15': site('Fuente azul', 'essence', 'Esencia junto al camino.'),
+    '2,13': { name: 'Arca de la corte', type: 'chest', gold: 2000, description: 'Lo que la celebración no llegó a gastar.' },
+    '37,2': { name: 'Equipaje abandonado', type: 'chest', gold: 1500, description: 'Alguien huyó deprisa.' }
   };
   return { w, h, locations: places, terrain };
 }
@@ -341,8 +333,9 @@ function startChapterEight() {
   else for (const unit of armyUnits()) state.army[unit.id] = 0;
   state.move = horde ? 0 : maxMove();
   state.heroMagic = maxMagic();
-  // Es su reino: el mapa se conoce entero.
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
+  // Es su reino: se conoce hasta el río, y los caminos. Lo que los demonios tomaron hay que volver a verlo.
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x <= EIGHT_RIVER || terrainAt(x, y) === 'road') state.revealed.add(key(x, y));
+  for (const at of ['35,5', '28,9', '31,24', '34,26']) state.revealed.add(at);
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderResources(); renderMap(); showScreen('map'); saveGame(true);
@@ -414,7 +407,7 @@ const EIGHT_REPORTS = [
   'Carta del maestro: el rey come poco y pregunta la misma cosa dos veces.',
   'Parte: se han visto orcos combatiendo a los dos lados.'
 ];
-const EIGHT_RAID_EVERY = 6, EIGHT_RAID_START = { x: 17, y: 10 };
+const EIGHT_RAID_EVERY = 6, EIGHT_RAID_START = { x: 29, y: 24 };
 function eightDay(events) {
   const elapsed = state.day - eight().day, week = Math.floor(elapsed / 7);
   if (elapsed % 7 === 0 && week <= 3 && !state.flags.captainDown) events.lines.push('En la catacumba siguen llegando: el ejército del capitán crece.');
@@ -458,11 +451,11 @@ function chapterEightGoals() {
   const flags = state.flags, walking = eight().escort === 'walking';
   return [
     { done: eight().asked, text: `Habla con el ${LINDE.name}`, next: 'Al norte, junto al bosque.', target: LINDE.at },
-    { done: Boolean(flags.corridorFree), text: 'Abre el corredor del este', next: 'Cruza el río y vence al Cortacaminos.', target: '15,3' },
-    { done: Boolean(flags[LINDE.flag]), text: 'Lleva a los refugiados al bastión', next: walking ? `Van contigo. Vuelve al ${LINDE.name}.` : 'Recógelos pasado el corredor.', target: walking ? LINDE.at : '17,3' },
-    { done: Boolean(flags.supplyFree), text: 'Vence al Azuzador', next: 'En el camino del sur.', target: '9,10' },
-    { done: Boolean(flags.passFree), text: 'Vence al Portero', next: 'Al este del río, por el sur.', target: '16,10' },
-    { done: Boolean(flags.captainDown), text: 'Derrota al capitán de la catacumba', next: 'Junta a Mara y Fujur, pasa las tropas que quieras y bajad.', target: '19,12' }
+    { done: Boolean(flags.corridorFree), text: 'Abre el corredor del este', next: 'Cruza el río y vence al Cortacaminos.', target: '28,9' },
+    { done: Boolean(flags[LINDE.flag]), text: 'Lleva a los refugiados al bastión', next: walking ? `Van contigo. Vuelve al ${LINDE.name}.` : 'Recógelos pasado el corredor.', target: walking ? LINDE.at : '35,5' },
+    { done: Boolean(flags.supplyFree), text: 'Vence al Azuzador', next: 'En el camino del sur.', target: '15,24' },
+    { done: Boolean(flags.passFree), text: 'Vence al Portero', next: 'Al este del río, por el sur.', target: '31,24' },
+    { done: Boolean(flags.captainDown), text: 'Derrota al capitán de la catacumba', next: 'Junta a Mara y Fujur, pasa las tropas que quieras y bajad.', target: '34,26' }
   ];
 }
 function renderChapterEightObjectives() {

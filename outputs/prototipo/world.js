@@ -24,7 +24,7 @@ function raidTroops(number) {
 function raidTarget(from) {
   const sites = [...state.ownedSites].map(id => { const [x, y] = id.split(',').map(Number); return { id, x, y }; });
   sites.sort((a, b) => Math.abs(a.x - from.x) + Math.abs(a.y - from.y) - Math.abs(b.x - from.x) - Math.abs(b.y - from.y));
-  return sites[0] || (state.chapter === 8 ? { id: '3,10', x: 3, y: 10 } : { id: '2,4', x: 2, y: 4 });
+  return sites[0] || (state.chapter === 8 ? { id: '6,24', x: 6, y: 24 } : { id: '2,4', x: 2, y: 4 });
 }
 // Camino de la incursión: cruza niebla, pero no agua ni montaña.
 function raidPath(from, to) {

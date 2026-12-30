@@ -7,12 +7,12 @@ const FUJUR = {
   name: 'Fujur', cost: 0, escort: {}, attack: 5, defense: 5, magic: 0, power: 1, schools: {}, morale: 2, sprite: 'knights',
   title: 'Enviado del rey', trait: ['Guerrero', 'No sabe magia. Pega fuerte, aguanta mucho y sube la moral de sus tropas. Si cae, vuelve a su castillo a rehacerse.']
 };
-const SEVEN_ROCK_ROW = 4;
+const SEVEN_ROCK_ROW = 9;
 
 // --- Los dos castillos ---
 const SEVEN_CASTLES = [
-  { id: 'sevenHuman', at: '3,1', flag: 'sevenHumanOwned', name: 'Castillo de la Alianza', short: 'Alianza', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
-  { id: 'sevenElf', at: '16,1', flag: 'sevenElfOwned', name: 'Castillo del Dosel', short: 'Dosel', art: 'art/mapa/castillo-elfo.webp', culture: 'elf' }
+  { id: 'sevenHuman', at: '8,4', flag: 'sevenHumanOwned', name: 'Castillo de la Alianza', short: 'Alianza', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
+  { id: 'sevenElf', at: '30,4', flag: 'sevenElfOwned', name: 'Castillo del Dosel', short: 'Dosel', art: 'art/mapa/castillo-elfo.webp', culture: 'elf' }
 ];
 // Las fortalezas demoníacas, una vez tomadas, sirven al pueblo de quien las conquistó.
 const sevenFort = (id, at, flag, name, short, art) => ({
@@ -20,9 +20,9 @@ const sevenFort = (id, at, flag, name, short, art) => ({
   get culture() { return state.clan?.seven?.forts?.[id] || 'human'; }
 });
 const SEVEN_FORTS = [
-  sevenFort('ember', '3,9', 'emberTaken', 'Fortaleza de la Brasa', 'Brasa', 'art/demonios/fortaleza.webp'),
-  sevenFort('chains', '16,9', 'chainsTaken', 'Fortaleza de los Grilletes', 'Grilletes', 'art/demonios/fortaleza.webp'),
-  sevenFort('sunken', '9,11', 'relicTaken', 'Fortaleza Hundida', 'Hundida', 'art/demonios/fortaleza.webp')
+  sevenFort('ember', '5,23', 'emberTaken', 'Fortaleza de la Brasa', 'Brasa', 'art/demonios/fortaleza.webp'),
+  sevenFort('chains', '33,23', 'chainsTaken', 'Fortaleza de los Grilletes', 'Grilletes', 'art/demonios/fortaleza.webp'),
+  sevenFort('sunken', '19,25', 'relicTaken', 'Fortaleza Hundida', 'Hundida', 'art/demonios/fortaleza.webp')
 ];
 const SEVEN_FORT_CITY = {
   human: { built: ['townHall', 'fort', 'barracks', 'gallery'], stock: { spearmen: 14, archers: 10, swordsmen: 6 } },
@@ -59,7 +59,7 @@ const otherCommand = id => id === 'human' ? 'elf' : 'human';
 // El castillo del héroe que se está moviendo: el suyo, para volver si cae.
 function sevenHome() {
   const command = seven()?.command;
-  if (!command) return { x: 9, y: 2 };
+  if (!command) return { x: 19, y: 4 };
   const [x, y] = SEVEN_COMMANDS[isLieutenant() ? otherCommand(command) : command].castle.at.split(',').map(Number);
   return { x, y };
 }
@@ -112,37 +112,24 @@ const sevenBlocked = scenario => {
 // --- Mapa ---
 function chapterSevenMap() {
   for (const name of [BOSSES.ember.name, BOSSES.chains.name, BOSSES.sunken.name]) PORTRAITS[name] ||= initialPortrait(name[0], '#6e2016');
-  const w = 20, h = 13, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  // Superficie.
-  [[6,3,7,3],[11,0,13,0]].forEach(a => box('forest', ...a));
-  [[0,0,0,3],[19,0,19,3]].forEach(a => box('hill', ...a));
-  box('mountain', 0, SEVEN_ROCK_ROW, 19, SEVEN_ROCK_ROW);
-  // Abajo: roca, lava (agua) y calzadas.
-  [[0,5,0,12],[19,5,19,12],[5,6,6,6],[13,6,14,6],[6,10,7,12],[12,10,13,12]].forEach(a => box('mountain', ...a));
-  [[1,11,4,12],[15,11,18,12]].forEach(a => box('water', ...a));
-  [[3,2,16,2],[9,3,9,10],[3,8,16,8],[3,9,3,9],[16,9,16,9]].forEach(a => box('road', ...a));
-  terrain['9,4'] = 'road';
+  const w = 39, h = 30, terrain = drawnTerrain(DRAWN_ROWS[7]);
   const fortress = (name, at, guard, description) => ({ [at]: { ...site(name, 'tower', description, guard), art: 'art/demonios/fortaleza.webp' } });
   const places = {
     ...Object.fromEntries(SEVEN_CASTLES.map(castle => [castle.at, { ...site(castle.name, 'stronghold', 'Un castillo aliado junto al acceso. Recluta antes de bajar.'), art: castle.art }])),
-    '9,4': site('La grieta', 'orcCamp', 'El único paso hacia abajo. Algo lo vigila.', 'rift'),
-    '6,8': site('Guardia de la calzada oeste', 'orcCamp', 'Sabuesos sueltos en el camino.', 'emberRoad'),
-    '12,8': site('Guardia de la calzada este', 'orcCamp', 'Alados sobre el camino.', 'chainRoad'),
-    ...fortress('Fortaleza de la Brasa', '3,9', 'ember', 'Arde por dentro sin consumirse.'),
-    ...fortress('Fortaleza de los Grilletes', '16,9', 'chains', 'De sus murallas cuelgan cadenas vacías.'),
-    ...fortress('Fortaleza Hundida', '9,11', 'sunken', 'La más honda. Sellada mientras las otras dos sigan en pie.'),
-    '6,1': site('Mina de la frontera', 'gold', 'La Alianza la abandonó hace poco.'),
-    '1,3': site('Aserradero', 'wood', 'Todavía huele a resina.'),
-    '18,3': site('Cantera vieja', 'stone', 'Piedra de las primeras murallas.'),
-    '13,3': site('Manantial', 'essence', 'El último antes de bajar.'),
-    '9,0': { name: 'Carro de la corona', type: 'chest', gold: 1500, description: 'Lo último que pudo enviar la corte.' },
-    '1,6': { name: 'Botín abandonado', type: 'chest', gold: 1200, description: 'Nadie volvió a por él.' },
-    '18,6': { name: 'Arca de hueso', type: 'chest', gold: 1200, description: 'Cerrada con un sello que no conoces.' },
-    '10,6': site('Grieta de esencia', 'essence', 'La esencia mana caliente de la roca.')
+    '19,9': site('La grieta', 'orcCamp', 'El único paso hacia abajo. Algo lo vigila.', 'rift'),
+    '12,17': site('Guardia de la calzada oeste', 'orcCamp', 'Sabuesos sueltos en el camino.', 'emberRoad'),
+    '26,17': site('Guardia de la calzada este', 'orcCamp', 'Alados sobre el camino.', 'chainRoad'),
+    ...fortress('Fortaleza de la Brasa', '5,23', 'ember', 'Arde por dentro sin consumirse.'),
+    ...fortress('Fortaleza de los Grilletes', '33,23', 'chains', 'De sus murallas cuelgan cadenas vacías.'),
+    ...fortress('Fortaleza Hundida', '19,25', 'sunken', 'La más honda. Sellada mientras las otras dos sigan en pie.'),
+    '13,4': site('Mina de la frontera', 'gold', 'La Alianza la abandonó hace poco.'),
+    '3,4': site('Aserradero', 'wood', 'Todavía huele a resina.'),
+    '35,8': site('Cantera vieja', 'stone', 'Piedra de las primeras murallas.'),
+    '25,6': site('Manantial', 'essence', 'El último antes de bajar.'),
+    '19,1': { name: 'Carro de la corona', type: 'chest', gold: 1500, description: 'Lo último que pudo enviar la corte.' },
+    '2,17': { name: 'Botín abandonado', type: 'chest', gold: 1200, description: 'Nadie volvió a por él.' },
+    '36,17': { name: 'Arca de hueso', type: 'chest', gold: 1200, description: 'Cerrada con un sello que no conoces.' },
+    '17,14': site('Grieta de esencia', 'essence', 'La esencia mana caliente de la roca.')
   };
   return { w, h, locations: places, terrain };
 }
@@ -204,7 +191,7 @@ function startChapterSeven() {
   if (isLieutenant()) swapHeroes();
   returnBenchItems();
   setChapterMap(7);
-  const entry = { x: 9, y: 2 };
+  const entry = { x: 19, y: 4 };
   Object.assign(state, {
     chapter: 7, screen: 'map', leader: 'mara', bench: null, hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null, lastBuildDay: {},
@@ -221,7 +208,7 @@ function startChapterSeven() {
   state.move = 0;
   state.heroMagic = maxMagic();
   for (let y = 0; y < SEVEN_ROCK_ROW; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
-  state.revealed.add('9,4');
+  state.revealed.add('19,9');
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderMap(); showScreen('map'); saveGame(true);
@@ -320,11 +307,11 @@ function chapterSevenAction(loc) {
 function chapterSevenGoals() {
   const flags = state.flags;
   return [
-    { done: Boolean(seven().command), text: 'Reparte los dos castillos', next: 'Elige cuál manda Mara.', target: '9,2' },
-    { done: Boolean(flags.riftOpen), text: 'Abre la grieta', next: 'Recluta en ambos castillos y baja por el centro.', target: '9,4' },
-    { done: Boolean(flags.emberTaken), text: 'Toma la Fortaleza de la Brasa', next: 'Abajo, al oeste.', target: '3,9' },
-    { done: Boolean(flags.chainsTaken), text: 'Toma la Fortaleza de los Grilletes', next: 'Abajo, al este.', target: '16,9' },
-    { done: Boolean(flags.relicTaken), text: 'Recupera la tercera reliquia', next: 'En la Fortaleza Hundida, al fondo.', target: '9,11' }
+    { done: Boolean(seven().command), text: 'Reparte los dos castillos', next: 'Elige cuál manda Mara.', target: '19,4' },
+    { done: Boolean(flags.riftOpen), text: 'Abre la grieta', next: 'Recluta en ambos castillos y baja por el centro.', target: '19,9' },
+    { done: Boolean(flags.emberTaken), text: 'Toma la Fortaleza de la Brasa', next: 'Abajo, al oeste.', target: '5,23' },
+    { done: Boolean(flags.chainsTaken), text: 'Toma la Fortaleza de los Grilletes', next: 'Abajo, al este.', target: '33,23' },
+    { done: Boolean(flags.relicTaken), text: 'Recupera la tercera reliquia', next: 'En la Fortaleza Hundida, al fondo.', target: '19,25' }
   ];
 }
 function renderChapterSevenObjectives() {

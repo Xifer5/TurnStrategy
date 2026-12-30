@@ -436,13 +436,13 @@ test('capítulo VII: reparto, Fujur, fortaleza sellada y tercera reliquia', ({ r
   run('startChapterSevenDirect(); sceneQueue.length = 0;');
   assert(run("state.chapter === 7 && LIEUTENANT.name === 'Fujur' && !state.bench && state.move === 0 && battleBlocked('rift').includes('repartir')"));
   assert(run("chooseCommand('elf') && !chooseCommand('human')"));
-  assert(run("state.hero.x === 16 && state.bench.hero.x === 3 && state.army.elfScouts === 40 && state.bench.army.spearmen === 40 && takenStrongholds().length === 2"));
+  assert(run("state.hero.x === 30 && state.bench.hero.x === 8 && state.army.elfScouts === 40 && state.bench.army.spearmen === 40 && takenStrongholds().length === 2"));
   assert(run("clanCity('sevenHuman').units.some(u => u.id === 'spearmen') && clanCity('sevenElf').stock.elfScouts === 30"));
-  assert(run("Boolean(pathTo(9, 2, 99)) && battleBlocked('sunken').includes('sellada')"));
+  assert(run("Boolean(pathTo(19, 4, 99)) && battleBlocked('sunken').includes('sellada')"));
   run('switchHero();');
   assert(run("isLieutenant() && lieutenantCombat().morale === 2 && lieutenantCombat().magic === 0 && lieutenantCombat().attack >= 5"));
   run("startBattle('rift'); sceneQueue.length = 0; endBattle('defeat');");
-  assert(run("state.bench && isLieutenant() && state.army.spearmen === 10 && state.hero.x === 3 && state.hero.y === 1"), 'Fujur no se pierde');
+  assert(run("state.bench && isLieutenant() && state.army.spearmen === 10 && state.hero.x === 8 && state.hero.y === 4"), 'Fujur no se pierde');
   run("showScreen('map'); switchHero(); state.flags.emberTaken = true; state.flags.chainsTaken = true;");
   assert(run("!battleBlocked('sunken')"));
   run("startBattle('sunken'); sceneQueue.length = 0; endBattle('victory'); showScreen('map');");
@@ -457,15 +457,15 @@ test('capítulo VII: reparto, Fujur, fortaleza sellada y tercera reliquia', ({ r
 test('capítulo VIII: alianza por la escolta, órdenes finales y la risa', ({ run }) => {
   run('startChapterEightDirect(); sceneQueue.length = 0;');
   assert(run("state.chapter === 8 && LIEUTENANT.name === 'Fujur' && state.bench && takenStrongholds().length === 2 && battleBlocked('captain').includes('Linde')"));
-  assert(run("clanCity('home8').built.has('griffinAerie') && Boolean(pathTo(11, 2, 99)) && Boolean(pathTo(15, 3, 99)) && !startEscort()"));
+  assert(run("clanCity('home8').built.has('griffinAerie') && Boolean(pathTo(17, 4, 99)) && Boolean(pathTo(28, 9, 99)) && !startEscort()"));
   assert(run("askLinde() && !askLinde() && !startEscort() && !deliverEscort()"), 'primero el corredor');
-  run("state.flags.corridorFree = true; startEscort(); state.hero = { x: 11, y: 2 };");
+  run("state.flags.corridorFree = true; startEscort(); state.hero = { x: 17, y: 4 };");
   assert(run("deliverEscort() && state.flags.eightElfOwned && takenStrongholds().length === 3 && clanCity('linde8').stock.elfDragon === 2"));
-  run("state.flags.passFree = true; state.flags.supplyFree = true; state.hero = { x: 19, y: 11 };");
+  run("state.flags.passFree = true; state.flags.supplyFree = true; state.hero = { x: 34, y: 25 };");
   assert(run("battleBlocked('captain').includes('Fujur')"));
-  run("state.bench.hero = { x: 19, y: 10 }; state.hero = { x: 19, y: 12 };");
+  run("state.bench.hero = { x: 34, y: 24 }; state.hero = { x: 34, y: 26 };");
   assert(run("battleBlocked('captain') === ''"), 'Mara ya en la puerta y Fujur dos casillas detrás');
-  run("state.hero = { x: 19, y: 11 }; globalThis.mine = JSON.stringify(state.army); startBattle('captain'); sceneQueue.length = 0;");
+  run("state.hero = { x: 34, y: 25 }; globalThis.mine = JSON.stringify(state.army); startBattle('captain'); sceneQueue.length = 0;");
   assert(run("state.battle.units.some(u => u.kind === 'elfAncient') && state.battle.units.some(u => u.kind === 'pikes') && state.battle.allies.fujur"));
   assert(run("new Set(state.battle.units.map(u => u.x + ',' + u.y)).size === state.battle.units.length"), 'nadie se pisa');
   run("CombatRules.begin(state.battle); for (let i = 0; i < 200 && state.battle.units.find(u => u.id === state.battle.activeId).side !== 'player'; i++) CombatRules.act(state.battle, { type: 'defend' });");
@@ -473,7 +473,7 @@ test('capítulo VIII: alianza por la escolta, órdenes finales y la risa', ({ ru
   assert(run("CombatRules.act(state.battle, { type: 'ally', who: 'fujur' }) && state.battle.units.filter(u => u.side === 'player').every(u => u.effects.shield)"));
   run("endBattle('retreat'); sceneQueue.length = 0;");
   assert(run("JSON.stringify(state.army) === mine"), 'retirarse no mezcla los ejércitos');
-  run("showScreen('map'); state.hero = { x: 19, y: 11 }; startBattle('captain'); sceneQueue.length = 0; endBattle('victory'); showScreen('map');");
+  run("showScreen('map'); state.hero = { x: 34, y: 25 }; startBattle('captain'); sceneQueue.length = 0; endBattle('victory'); showScreen('map');");
   assert(run("state.flags.captainDown && state.flags.pendingEnding && JSON.stringify(state.army) === mine"));
   run('openStoryEnding(); sceneQueue.length = 0;');
   assert(run("state.flags.chapterEightDone && chronicleChapterEight().length === 2"));
@@ -490,9 +490,9 @@ test('capítulo VIII: las partidas salen de la catacumba', ({ run }) => {
 });
 
 test('los castillos humanos construyen y reclutan sin héroe', ({ run }) => {
-  run("startChapterEightDirect(); sceneQueue.length = 0; state.hero = { x: 6, y: 10 }; state.bench.hero = { x: 7, y: 10 }; visitCastle(EIGHT_CASTLES[1]);");
+  run("startChapterEightDirect(); sceneQueue.length = 0; state.hero = { x: 9, y: 24 }; state.bench.hero = { x: 10, y: 24 }; visitCastle(EIGHT_CASTLES[1]);");
   assert(run("state.screen === 'castle' && cityData().id === 'pass8' && !cityData().present() && cityData().remote"));
-  run("showScreen('map'); state.hero = { x: 3, y: 10 }; visitCastle(EIGHT_CASTLES[1]);");
+  run("showScreen('map'); state.hero = { x: 6, y: 24 }; visitCastle(EIGHT_CASTLES[1]);");
   assert(run("cityData().id === 'pass8'"), 'se ve el castillo pedido aunque el héroe esté en otro');
   run("showScreen('map'); state.flags.eightElfOwned = true; takeStronghold('linde8'); visitCastle(EIGHT_CASTLES[2]);");
   assert(run("state.screen === 'map'"), 'el élfico sigue pidiendo un héroe');
@@ -545,7 +545,7 @@ test('rama de la horda: el VIII con castillos a elegir y su epílogo', ({ run })
   assert(run("chooseEightCastles('orc', 'dwarf') && !chooseEightCastles('human', 'human')"));
   assert(run("clanCity('home8').look === 'clan' && clanCity('pass8').look === 'dwarf' && state.army.clanRaiders > 0 && state.bench.army.dwarfWarriors > 0 && clanCity('home8').remote && !clanCity('pass8').remote"));
   run('saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame(); sceneQueue.length = 0;');
-  assert(run("clanCity('pass8').look === 'dwarf' && locations['3,3'].art.includes('enanos')"), 'la elección sobrevive al guardado');
+  assert(run("clanCity('pass8').look === 'dwarf' && locations['8,6'].art.includes('enanos')"), 'la elección sobrevive al guardado');
   run("state.flags.captainDown = true; state.flags.pendingEnding = true; openEightFindings(); sceneQueue.length = 0;");
   assert(run("state.flags.scene_c8hPawn && !state.flags.scene_c8Pawn"));
   run("startChapterEightDirect(); sceneQueue.length = 0;");
@@ -578,8 +578,7 @@ test('cada capítulo tiene un mapa mayor, sin atajos y con todo alcanzable', ({ 
     assert(result.size && result.fresh >= 6, `capítulo ${chapter}: ${JSON.stringify(result)}`);
     assert.strictEqual(result.lost, '', `capítulo ${chapter}: sitios sin camino`);
     const area = run('W * H');
-    // VII y VIII se redibujan después: hasta entonces son menores que el VI.
-    if (chapter < 7) assert(area > previous, `el ${chapter} es mayor que el anterior`);
+    assert(area > previous, `el ${chapter} es mayor que el anterior`);
     previous = area;
   }
   for (const chapter of [14, 15, 16, 17]) {
@@ -600,7 +599,7 @@ test('las fortalezas conquistadas quedan como castillos usables', ({ run }) => {
     }
   }
   run(`startChapterSevenDirect(); chooseCommand('elf'); sceneQueue.length = 0; state.flags.emberTaken = true; takeStronghold('ember'); syncForts();`);
-  assert(run(`locations['3,9'].type === 'stronghold' && takenStrongholds().length === 3 && clanCity('ember').look === 'elf' && clanCity('ember').units.length > 0`), 'la Brasa sirve a quien la tomó');
+  assert(run(`locations['5,23'].type === 'stronghold' && takenStrongholds().length === 3 && clanCity('ember').look === 'elf' && clanCity('ember').units.length > 0`), 'la Brasa sirve a quien la tomó');
 });
 
 test('las flechas saltan entre los castillos en los que se puede mandar', ({ run }) => {
@@ -644,7 +643,7 @@ test('mapas I a III: los pasos no se rodean y una partida anterior vuelve a la e
   assert(!run("around(2, '1,9', '6,9', '12,9')"), 'la Puerta de Adentro se rodea');
   assert(!run("around(3, '6,9', '14,9', '19,9')"), 'el desfiladero se rodea');
   run("startChapterTwoDirect(); sceneQueue.length = 0; state.hero = { x: 12, y: 7 }; state.ownedSites = new Set(['4,5']); delete state.mapRev; saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
-  assert.strictEqual(run("[state.hero.x, state.hero.y, [...state.ownedSites].join(), state.mapRev].join()"), '1,9,4,7,3');
+  assert.strictEqual(run("[state.hero.x, state.hero.y, [...state.ownedSites].join(), state.mapRev].join()"), '1,9,4,7,4');
 });
 
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
