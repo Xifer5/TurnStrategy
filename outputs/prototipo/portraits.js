@@ -8,7 +8,8 @@ const PORTRAITS = {
   'Caudillo Urzag': 'urzag', 'Señor Aldemar': 'aldemar', 'Dama Saelin': 'saelin',
   'El rey': 'rey', Nhazir: 'nhazir', // No hablan: solo salen en la crónica.
   Fujur: 'fujur', Ardan: 'ardan', 'El Azuzador': 'azuzador', 'El Cortacaminos': 'cortacaminos', 'El Portero': 'portero',
-  'Capitán del rey demonio': 'capitan'
+  'Capitán del rey demonio': 'capitan',
+  'Lord de la horda': 'lord', 'Rey enano': 'rey-enano'
 };
 function portraitImg(name) {
   const img = document.createElement('img');

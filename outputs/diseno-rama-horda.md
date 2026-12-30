@@ -21,4 +21,4 @@ Programada el 29 de diciembre de 2026 a partir de [tu documento](campana-rama-ho
 
 ## Provisional
 
-Nombres de posiciones y jefes, los dibujos enanos (`work/make-dwarf-art.py`) y los retratos del lord y del rey enano (iniciales).
+Nombres de posiciones y jefes. Las tropas, edificios, castillo y retratos enanos ya son los tuyos (`work/make-dwarf-paint.py`).

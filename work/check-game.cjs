@@ -643,6 +643,12 @@ test('cada edificio élfico tiene su dibujo', ({ run }) => {
   for (const id of run("elfBuildings.map(item => item.id).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/art/elfos-edificios/${id}.webp`), id);
 });
 
+test('cada dibujo enano existe', ({ run }) => {
+  const files = run("[...dwarfUnits.map(u => spriteArt[u.id]), ...dwarfBuildings.map(item => item.artFile), HORDE_CITY.dwarf.art].join(' ')").split(' ');
+  assert.equal(files.length, 19);
+  for (const file of files) assert(require('fs').existsSync(`outputs/prototipo/${file}`), file);
+});
+
 test('cada retrato con nombre tiene su archivo', ({ run }) => {
   for (const [name, file] of Object.entries(JSON.parse(run('JSON.stringify(PORTRAITS)')))) assert(require('fs').existsSync(`outputs/prototipo/art/retratos/${file}.webp`), name);
   assert(run('portraitImg("Hydro").src.endsWith("art/retratos/hydro.webp")'));

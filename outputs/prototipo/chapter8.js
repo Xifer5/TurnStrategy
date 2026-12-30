@@ -42,7 +42,7 @@ const eightCulture = id => state.clan?.eight?.cultures?.[id] || 'human';
 const EIGHT_CULTURES = {
   human: { label: 'Humano', gain: 'Obedece sin héroe delante.', art: 'art/mapa/castillo-humano.webp' },
   orc: { label: 'Orco', gain: 'Golpea fuerte. Te respetan: obedece sin héroe delante.', art: 'art/orc/castillo-consejo.webp', army: { clanRaiders: 80, clanArchers: 52, clanBreakers: 32, clanBoars: 18 } },
-  dwarf: { label: 'Enano', gain: 'Aguanta como ninguno. Recluta solo con un héroe delante.', art: 'art/enanos/castillo.svg', army: { dwarfWarriors: 70, dwarfCrossbows: 44, dwarfShields: 32, dwarfRiders: 14, dwarfGolem: 5 } }
+  dwarf: { label: 'Enano', gain: 'Aguanta como ninguno. Recluta solo con un héroe delante.', art: 'art/enanos/castillo.webp', army: { dwarfWarriors: 70, dwarfCrossbows: 44, dwarfShields: 32, dwarfRiders: 14, dwarfGolem: 5 } }
 };
 const eightTroops = (culture, who) => culture === 'human' ? EIGHT_ARMIES[who] : EIGHT_CULTURES[culture].army;
 // Los dos castillos propios toman el pueblo elegido (o siguen siendo humanos).

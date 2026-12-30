@@ -9,7 +9,7 @@ const mainChapter = () => hordeBranch() ? Math.min(state.chapter, 3) : state.cha
 const HORDE_LORD = 'Lord de la horda';
 const DWARF_KING = 'Rey enano';
 
-// --- Enanos. Dibujos provisionales en art/enanos (work/make-dwarf-art.py). ---
+// --- Enanos. Pintados por el autor (work/make-dwarf-paint.py). ---
 // [clave, nombre, nivel, coste, por semana, silueta equivalente, papel, combate]
 const DWARF_REGULAR = [
   ['dwarfWarriors', 'Guerreros enanos', 1, { gold: 55 }, 12, 'spearmen', 'Duros de tumbar', { hp: 11, attack: 5, defense: 6, damage: [2, 3], speed: 4 }],
@@ -21,7 +21,7 @@ const DWARF_REGULAR = [
 ];
 const dwarfUnits = DWARF_REGULAR.map(([id, name, tier, , , , role, battle]) => ({ id, name, tier, role, battle: { id: `d-${id}`, ...battle } }));
 extraUnits.push(...dwarfUnits);
-for (const unit of dwarfUnits) { unitNameById.set(unit.id, unit.name); spriteArt[unit.id] = `art/enanos/${unit.id}.svg`; }
+for (const unit of dwarfUnits) { unitNameById.set(unit.id, unit.name); spriteArt[unit.id] = `art/enanos/${unit.id}.webp`; }
 const dwarfTroops = list => ({
   avatar: list[0][0],
   troops: list.map(([kind, count]) => ({ ...dwarfUnits.find(unit => unit.id === kind).battle, kind, name: unitNameById.get(kind), count }))
@@ -31,7 +31,7 @@ const DWARF_DWELLING = [
   ['dwarfForgeHall', 'Sala de escudos', { gold: 380, stone: 4 }], ['dwarfPens', 'Establo de carneros', { gold: 480, wood: 4, stone: 2 }],
   ['dwarfFoundry', 'Fundición', { gold: 700, wood: 4, stone: 6 }], ['dwarfRunes', 'Taller de runas', { gold: 900, stone: 6, essence: 2 }]
 ];
-const dwarfItem = (id, name, desc, cost, effects, extra = {}) => ({ id, name, desc, cost, effects, artFile: 'art/enanos/edificio.svg', needs: [], ...extra });
+const dwarfItem = (id, name, desc, cost, effects, extra = {}) => ({ id, name, desc, cost, effects, artFile: `art/enanos/edificio-${id}.webp`, needs: [], ...extra });
 const dwarfChain = levels => levels.map((level, index) => dwarfItem(...level, index ? { upgradeOf: levels[index - 1][0], needs: [levels[index - 1][0]] } : { always: true }));
 const dwarfBuildings = [
   ...dwarfChain([
@@ -59,7 +59,7 @@ const HORDE_CITY = {
     stock: { clanRaiders: 26, clanArchers: 16, clanBreakers: 10, clanBoars: 6 }
   },
   dwarf: {
-    art: 'art/enanos/castillo.svg',
+    art: 'art/enanos/castillo.webp',
     prebuilt: ['dwarfHall', 'dwarfHall2', 'dwarfGate', 'dwarfMine', 'dwarfRange', 'dwarfForgeHall', 'dwarfPens', 'dwarfFoundry', 'dwarfRunes', 'market'],
     stock: { dwarfWarriors: 30, dwarfCrossbows: 20, dwarfShields: 14, dwarfRiders: 6, dwarfCannon: 2, dwarfGolem: 2 }
   }
@@ -151,8 +151,8 @@ const hordeBlocked = scenario => {
 };
 function hordeMap(chapter) {
   const data = HORDE[chapter], w = 20, h = 13, terrain = {};
-  PORTRAITS[HORDE_LORD] ||= initialPortrait('L', '#5a3a1c');
-  PORTRAITS[DWARF_KING] ||= initialPortrait('R', '#355b7d');
+  // Los jefes de la horda aún no tienen retrato pintado: su inicial.
+  for (const foe of data.foes) if (foe.boss) PORTRAITS[foe.boss.name] ||= initialPortrait(foe.boss.name[0], '#5a3a1c');
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
   const box = (kind, x0, y0, x1, y1) => {
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
