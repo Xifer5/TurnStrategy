@@ -696,6 +696,12 @@ document.querySelector('#map-view-toggle').addEventListener('click', () => {
   renderMap();
 });
 document.querySelector('#map-center-hero').addEventListener('click', locateHero);
+// Atajo a lo que pide la misión, sin abrir el panel.
+document.querySelector('#map-next-goal').addEventListener('click', () => {
+  const locate = document.querySelector('#mission-locate');
+  if (locate.hidden) notify('Todavía no hay un objetivo a la vista: sigue explorando.');
+  else locate.click();
+});
 for (const button of document.querySelectorAll('[data-map-pan]')) button.addEventListener('click', () => {
   const direction = button.dataset.mapPan;
   const size = nearMapSize();

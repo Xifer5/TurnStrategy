@@ -67,7 +67,8 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
   summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .day-chip strong::before { content: "Día "; }
   /* El campo entero cabe de entrada; «Acercar» lo amplía y se desliza. */
-  .bf-field { container-type: normal; overflow: auto; align-content: center; justify-items: start; }
+  .bf-field { container-type: normal; overflow: auto; align-content: start; justify-items: start; padding-top: 72px; }
+  #bf-risk { font-size: var(--text-s); }
   #battle-board { width: 100%; }
   .bf-field.zoomed #battle-board { width: 660px; }
   #bf-zoom { min-width: 44px; }

@@ -163,6 +163,10 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
   background: var(--ink-800);
 }
 .minimap:hover { border-color: var(--primary); }
+@media (max-width: 599px) {
+  .side-panel { grid-template-columns: minmax(120px, 40%) minmax(0, 1fr) !important; }
+  #map-next-goal span { display: none; }
+}
 .mini-grid {
   display: grid;
   grid-template: repeat(8, 1fr) / repeat(12, 1fr);
