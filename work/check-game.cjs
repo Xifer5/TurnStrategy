@@ -618,6 +618,19 @@ test('un héroe puede quedarse de guarnición y el otro tomar el mando', ({ run 
   assert(run(`benchAt('${before[2]}') && state.bench.asleep`), 'y sigue en su castillo');
 });
 
+test('la dificultad hace crecer a los enemigos cada semana', ({ run }) => {
+  run(`startChapterTwoDirect(); sceneQueue.length = 0;`);
+  const scenario = run(`Object.values(locations).map(place => place.guard).find(Boolean)`);
+  const size = () => run(`garrisonFor('${scenario}').troops.reduce((sum, troop) => sum + troop.count, 0)`);
+  run(`state.difficulty = 'facil'; difficultyWeeks();`);
+  const base = size();
+  run(`state.day += 14;`);
+  assert.strictEqual(size(), base, 'en fácil no cambia');
+  run(`state.difficulty = 'leyenda';`);
+  assert(size() > base * 1.3, 'en leyenda crece cada semana');
+  assert.strictEqual(run(`reinforced([{ count: 1 }])[0].count`), 1, 'los jefes siguen siendo uno');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));

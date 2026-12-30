@@ -77,6 +77,10 @@ function loadGame(storageKey = SAVE_KEY) {
       revealed: new Set(saved.revealed || []), visited: new Set(saved.visited || []), gathered: new Set(saved.gathered || []), ownedSites: new Set(saved.ownedSites || []), buildings: new Set([...(saved.buildings || []), 'fort'])
     });
     state.campaignStarted = true;
+    // Las partidas guardadas antes de las dificultades siguen como estaban.
+    state.difficulty = saved.difficulty || 'facil';
+    state.growthFrom = saved.growthFrom || null;
+    renderDifficulty();
     state.skirmish = saved.skirmish || null;
     setChapterMap(saved.chapter ?? 1);
     state.chapter = saved.chapter ?? 1;

@@ -13,6 +13,8 @@
 .title-menu button:hover, .title-menu button:focus-visible, .intro-actions button:hover { border-color: var(--gold-300); }
 .title-menu button.primary, .intro-actions button.primary { background: var(--gold-400); color: var(--on-gold); }
 .title-menu button[hidden] { display: none; }
+.title-menu label.difficulty { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0; border: 0; background: none; text-align: center; }
+.difficulty-select { min-height: 44px; padding: 6px 10px; border: 2px solid var(--gold-600); border-radius: var(--radius-m); background: var(--leather-800); color: var(--parchment-50); font: inherit; }
 .title-menu button:disabled, .intro-actions button:disabled { opacity: .45; cursor: default; }
 .title-menu > span { font-size: var(--text-s); color: var(--parchment-50); text-shadow: 0 1px 4px var(--ink-900); }
 .title-menu label { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 8px 14px; border: 2px solid var(--gold-600); border-radius: var(--radius-m); background: color-mix(in srgb, var(--leather-800) 94%, transparent); color: var(--parchment-50); text-align: left; font-size: var(--text-m); }

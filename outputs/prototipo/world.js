@@ -7,13 +7,13 @@ const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 
 // Guarnición actual: la base más el crecimiento acumulado mientras siga en pie.
 function garrisonFor(scenario) {
   const fielded = skirmishGarrison(scenario);
-  if (fielded) return fielded;
+  if (fielded) return { ...fielded, troops: reinforced(fielded.troops) };
   if (scenario === 'raid') {
     const troops = state.world.raid?.troops || [];
-    return { avatar: troops[0]?.kind || 'raiders', troops };
+    return { avatar: troops[0]?.kind || 'raiders', troops: reinforced(troops) };
   }
   const base = enemyGarrisons[scenario];
-  return { avatar: base.avatar, troops: sixGarrison(scenario, base.troops).map(troop => ({ ...troop, count: Math.round(troop.count * (1 + state.world.growth) * elfGarrisonFactor(scenario)) })) };
+  return { avatar: base.avatar, troops: reinforced(sixGarrison(scenario, base.troops).map(troop => ({ ...troop, count: Math.round(troop.count * (1 + state.world.growth) * elfGarrisonFactor(scenario)) }))) };
 }
 
 function raidTroops(number) {
@@ -52,7 +52,7 @@ function defendCastle() {
     .map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: state.garrisons.cantoalba[unit.id] }));
   if (!army.length) return false;
   const wall = chainBonus();
-  const battle = CombatRules.create({ scenario: 'raid', army, enemies: state.world.raid.troops,
+  const battle = CombatRules.create({ scenario: 'raid', army, enemies: garrisonFor('raid').troops,
     hero: { attack: 0, defense: wall, magic: 0, power: 1, schools: {} }, returnPosition: { x: 2, y: 4 } });
   CombatRules.begin(battle);
   for (let turn = 0; turn < 600 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle));
@@ -120,7 +120,7 @@ function endDay() {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Hacienda de Mara: +${skillRank('estates') * 50} oro`] : [])];
-  const previousWeek = Math.floor((state.day - 1) / 7);
+  const previousWeek = Math.floor((state.day - 1) / 7), previousGrowth = difficultyGrowth();
   state.day += 1;
   state.move = maxMove();
   if (state.bench) state.bench.move = moveLimit(!isLieutenant(), state.bench.equipment);
@@ -141,6 +141,7 @@ function endDay() {
       events.lines.push(`Las guarniciones ${state.chapter === 0 ? 'enemigas' : 'orcas'} reciben refuerzos (+${Math.round(state.world.growth * 100)}% sobre el inicio).`);
     }
   }
+  if (difficultyGrowth() > previousGrowth) events.lines.push(`${difficulty().name}: los enemigos reciben refuerzos (+${Math.round(difficultyGrowth() * 100)}% sobre el inicio del capítulo).`);
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
   moveRaid(events);
   moveChief(events);

@@ -310,6 +310,7 @@
         <button type="button" id="title-intro">Ver la introducción</button>
       </nav>
       <nav class="title-menu" data-menu="new" aria-label="Juego nuevo" hidden>
+        <label class="difficulty">Dificultad<select class="difficulty-select"></select></label>
         <button type="button" id="start-new-campaign" class="primary">Comenzar campaña</button>
         <span>Sin historia</span>
         <button type="button" id="start-skirmish">Escaramuza: Los dos pasos</button>
@@ -319,6 +320,7 @@
       <div class="title-menu" data-menu="options" role="group" aria-label="Opciones" hidden>
         <label>Música <output id="music-value"></output><input type="range" id="music-volume" min="0" max="100" step="10"></label>
         <label>Efectos <output id="effects-value"></output><input type="range" id="effects-volume" min="0" max="100" step="10"></label>
+        <label class="difficulty">Dificultad<select class="difficulty-select"></select></label>
         <button type="button" id="title-fullscreen">Pantalla completa</button>
         <button type="button" data-open-menu="chapters">Saltar a un capítulo…</button>
         <button type="button" data-open-menu="main">← Volver</button>
@@ -353,6 +355,7 @@
   <script src="combat-rules.js"></script>
   <script src="map-format.js"></script>
   <script src="maps/capitulo-01.js"></script>
+  <script src="difficulty.js"></script>
   <script src="core.js"></script>
   <script src="economy.js"></script>
   <script src="encounters.js"></script>

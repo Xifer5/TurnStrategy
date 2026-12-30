@@ -53,6 +53,8 @@ document.querySelector('#intro-dialog').addEventListener('close', () => {
 });
 
 for (const button of document.querySelectorAll('[data-open-menu]')) button.addEventListener('click', () => showTitleMenu(button.dataset.openMenu));
+for (const select of document.querySelectorAll('.difficulty-select')) select.addEventListener('change', () => { setDifficulty(select.value); if (state.campaignStarted) { saveGame(true); renderMap(); } });
+renderDifficulty();
 document.querySelector('#title-load').addEventListener('click', () => openSlots('load'));
 document.querySelector('#title-intro').addEventListener('click', () => openIntro());
 document.querySelector('#open-menu').addEventListener('click', () => {

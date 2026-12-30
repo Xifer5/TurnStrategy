@@ -219,7 +219,7 @@ function renderMap() {
   document.querySelector('#day-number').textContent = String(state.day).padStart(2, '0');
   const weekNumber = Math.floor((state.day - 1) / 7) + 1;
   const dayOfWeek = (state.day - 1) % 7 + 1;
-  document.querySelector('#week-label').textContent = `SEMANA ${weekNumber} · DÍA ${dayOfWeek}`;
+  document.querySelector('#week-label').textContent = `SEMANA ${weekNumber} · DÍA ${dayOfWeek}${state.difficulty && state.difficulty !== 'facil' ? ` · ${difficulty().name.toUpperCase()}` : ''}`;
   renderCastleRoster();
   renderResources();
   renderLocation();
