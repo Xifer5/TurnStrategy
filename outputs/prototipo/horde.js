@@ -134,7 +134,26 @@ const hordeTitles = () => Object.fromEntries(Object.values(HORDE).flatMap(data =
 
 // --- Castillo, mapa y bloqueos. ---
 const HORDE_AT = '2,6';
-const hordeCastles = () => [{ id: `horde${state.chapter}`, at: HORDE_AT, flag: 'hordeBase', name: hordeData().castle, short: 'Base', art: HORDE_CITY[hordeData().city].art, ...(hordeData().city === 'dwarf' ? { culture: 'dwarf' } : {}) }];
+// Las posiciones que son fortalezas quedan como castillos tuyos al vencerlas: [pueblo, nombre corto].
+const HORDE_FORTS = {
+  h4Clan: ['orc', 'Garra'], h5GateA: ['dwarf', 'Norte'], h5GateB: ['dwarf', 'Sur'], h5Hold: ['dwarf', 'Pasos'],
+  h6FortA: ['dwarf', 'Escudo'], h6FortB: ['dwarf', 'Forja']
+};
+// Traen menos reclutas que el castillo de partida.
+const FORT_STOCK = {
+  orc: { clanRaiders: 12, clanArchers: 8, clanBoars: 3 },
+  dwarf: { dwarfWarriors: 12, dwarfCrossbows: 8, dwarfShields: 6, dwarfRiders: 2 }
+};
+for (const [id, [people]] of Object.entries(HORDE_FORTS)) {
+  CLAN_PREBUILT[id] = HORDE_CITY[people].prebuilt;
+  CLAN_START_STOCK[id] = FORT_STOCK[people];
+}
+const hordeCastle = (id, at, flag, name, short, people) => ({ id, at, flag, name, short, art: HORDE_CITY[people].art, ...(people === 'dwarf' ? { culture: 'dwarf' } : {}) });
+const hordeCastles = () => {
+  const data = hordeData();
+  return [hordeCastle(`horde${state.chapter}`, HORDE_AT, 'hordeBase', data.castle, 'Base', data.city),
+    ...data.foes.filter(foe => HORDE_FORTS[foe.id]).map(foe => hordeCastle(foe.id, foe.at, foe.id, foe.name, HORDE_FORTS[foe.id][1], HORDE_FORTS[foe.id][0]))];
+};
 const hordeHome = () => ({ x: 2, y: 6 });
 // Una partida guardada antes de repartir los objetivos puede quedar sobre una montaña.
 const hordeStranded = () => hordeChapter() && ['mountain', 'water'].includes(terrainAt(state.hero.x, state.hero.y));
@@ -217,6 +236,7 @@ function startHordeChapter(chapter) {
   state.clan.cities ||= {};
   delete state.clan.cities[castle];
   delete state.garrisons[castle];
+  for (const foe of data.foes) { delete state.clan.cities[foe.id]; delete state.garrisons[foe.id]; }
   Object.assign(state.clan, { chief: null, takenDays: [], horde: { day: state.day }, morale: Math.max(1, state.clan.morale ?? 0) });
   Object.assign(state.flags, { pendingEnding: false, hordeBase: true, hordeDone: false, ...Object.fromEntries(hordeFlags(data).map(flag => [flag, false])) });
   for (const id of data.scenes) state.flags[`scene_${id}`] = false;
@@ -308,7 +328,7 @@ function hordeAction(loc) {
   if (loc.name === extra.name) {
     return state.flags[`scene_${extra.scene}`] ? { text: 'Ya has estado aquí', run: visitHordeExtra, disabled: true } : { text: extra.action, run: visitHordeExtra };
   }
-  if (state.flags.hordeDone && (loc.type === 'ruins' || loc.type === 'tower')) return { text: 'Ver el final del capítulo →', run: openHordeEnding };
+  if (state.flags.hordeDone && (loc.type === 'ruins' || loc.type === 'tower' || (!goal && loc.guard === data.foes.at(-1).id))) return { text: 'Ver el final del capítulo →', run: openHordeEnding };
   if (goal && loc.name === goal.name) {
     return goal.after.every(flag => state.flags[flag]) ? { text: goal.action, run: reachHordeGoal } : { text: 'Todavía no se puede llegar', run: reachHordeGoal, disabled: true };
   }

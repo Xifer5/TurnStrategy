@@ -14,6 +14,29 @@ const SEVEN_CASTLES = [
   { id: 'sevenHuman', at: '3,1', flag: 'sevenHumanOwned', name: 'Castillo de la Alianza', short: 'Alianza', art: 'art/mapa/castillo-humano.webp', culture: 'human' },
   { id: 'sevenElf', at: '16,1', flag: 'sevenElfOwned', name: 'Castillo del Dosel', short: 'Dosel', art: 'art/mapa/castillo-elfo.webp', culture: 'elf' }
 ];
+// Las fortalezas demoníacas, una vez tomadas, sirven al pueblo de quien las conquistó.
+const sevenFort = (id, at, flag, name, short, art) => ({
+  id, at, flag, name, short, art,
+  get culture() { return state.clan?.seven?.forts?.[id] || 'human'; }
+});
+const SEVEN_FORTS = [
+  sevenFort('ember', '3,9', 'emberTaken', 'Fortaleza de la Brasa', 'Brasa', 'art/mapa/castillo-humano.webp'),
+  sevenFort('chains', '16,9', 'chainsTaken', 'Fortaleza de los Grilletes', 'Grilletes', 'art/mapa/castillo-humano.webp'),
+  sevenFort('sunken', '9,11', 'relicTaken', 'Fortaleza Hundida', 'Hundida', 'art/mapa/castillo-humano.webp')
+];
+const SEVEN_FORT_CITY = {
+  human: { built: ['townHall', 'fort', 'barracks', 'gallery'], stock: { spearmen: 14, archers: 10, swordsmen: 6 } },
+  elf: { built: ['elfHall', 'elfFort', 'scoutLodge', 'bowGrove', 'oakGuard'], stock: { elfScouts: 14, elfArchers: 10, elfGuards: 5 } }
+};
+for (const fort of SEVEN_FORTS) { CLAN_PREBUILT[fort.id] = SEVEN_FORT_CITY.human.built; CLAN_START_STOCK[fort.id] = SEVEN_FORT_CITY.human.stock; }
+function claimSevenFort(id) {
+  const command = seven()?.command;
+  if (!command || !SEVEN_FORTS.some(fort => fort.id === id)) return;
+  const people = isLieutenant() ? otherCommand(command) : command;
+  (seven().forts ||= {})[id] = people;
+  CLAN_PREBUILT[id] = SEVEN_FORT_CITY[people].built;
+  CLAN_START_STOCK[id] = SEVEN_FORT_CITY[people].stock;
+}
 const SEVEN_COMMANDS = {
   human: {
     castle: SEVEN_CASTLES[0], label: 'Mara manda el castillo humano', gain: 'Lanceros, arqueros, espadachines y caballeros. Fujur conduce a los elfos.',
@@ -188,6 +211,7 @@ function startChapterSeven() {
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(), world: initialWorld()
   });
   for (const castle of SEVEN_CASTLES) { delete state.clan.cities?.[castle.id]; delete state.garrisons[castle.id]; state.flags[castle.flag] = false; }
+  for (const fort of SEVEN_FORTS) { delete state.clan.cities?.[fort.id]; delete state.garrisons[fort.id]; }
   state.clan.cities ||= {};
   Object.assign(state.clan, { chief: null, takenDays: [], seven: { day: state.day, command: null, letters: 0 } });
   Object.assign(state.flags, { pendingEnding: false, riftOpen: false, emberRoad: false, chainRoad: false, emberTaken: false, chainsTaken: false, relicTaken: false, chapterSevenDone: false });

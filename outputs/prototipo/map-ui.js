@@ -127,6 +127,7 @@ function centerMapAt(x, y) {
 }
 function renderMap() {
   syncBridge();
+  syncForts();
   syncEnding();
   hideEnemyPreview();
   document.querySelector('#map-region-label').textContent = state.chapter === 0 ? 'ESCARAMUZA' : hordeChapter() ? `CAPÍTULO ${hordeData().roman}` : state.chapter === 8 ? 'CAPÍTULO VIII' : state.chapter === 7 ? 'CAPÍTULO VII' : state.chapter === 6 ? 'CAPÍTULO VI' : state.chapter === 5 ? 'CAPÍTULO V' : state.chapter === 4 ? 'CAPÍTULO IV' : state.chapter === 3 ? 'CAPÍTULO III' : state.chapter === 2 ? 'CAPÍTULO II' : 'CAPÍTULO I';

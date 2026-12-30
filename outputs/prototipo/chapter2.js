@@ -175,7 +175,7 @@ const ARMY_LIMIT = 8;
 // Los castillos del capítulo en curso.
 // Los capítulos V y VI se juegan en tierra élfica.
 const elfChapter = () => state.chapter === 5 || state.chapter === 6;
-const castleList = () => state.chapter === 0 ? skirmishCastles() : state.chapter >= 14 ? hordeCastles() : state.chapter === 7 ? SEVEN_CASTLES : state.chapter === 8 ? EIGHT_CASTLES : elfChapter() ? ELF_CASTLES : STRONGHOLDS;
+const castleList = () => state.chapter === 0 ? skirmishCastles() : state.chapter >= 14 ? hordeCastles() : state.chapter === 7 ? [...SEVEN_CASTLES, ...SEVEN_FORTS] : state.chapter === 8 ? EIGHT_CASTLES : elfChapter() ? ELF_CASTLES : STRONGHOLDS;
 const takenStrongholds = () => castleList().filter(castle => state.flags[castle.flag]);
 const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + clanCity(castle.id).income(), 0);
 // Completa los datos que no tenían las partidas guardadas en el primer tramo.
@@ -194,6 +194,7 @@ function normalizeClan() {
   return clan;
 }
 function takeStronghold(id) {
+  if (state.chapter === 7) claimSevenFort(id);
   const clan = normalizeClan();
   foundClanCity(id);
   clan.takenDays.push(state.day);
@@ -206,6 +207,14 @@ function takeStronghold(id) {
     syncBridge();
     revealAround(16, 7);
     playScene('bridgeOpen');
+  }
+}
+// Una posición vencida que es castillo pasa a verse y usarse como tal.
+function syncForts() {
+  if (!state.clan) return;
+  for (const castle of takenStrongholds()) {
+    const place = locations[castle.at];
+    if (place?.type === 'tower') locations[castle.at] = { ...place, type: 'stronghold', art: castle.art, description: 'Conquistada: ahora responde a tus órdenes.' };
   }
 }
 // El puente solo se abre cuando los Corrales y la Forja han caído.

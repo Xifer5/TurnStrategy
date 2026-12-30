@@ -587,6 +587,19 @@ test('cada capítulo tiene un mapa mayor, sin atajos y con todo alcanzable', ({ 
   }
 });
 
+test('las fortalezas conquistadas quedan como castillos usables', ({ run }) => {
+  for (const chapter of [14, 15, 16]) {
+    run(`startHordeDirect(${chapter}); sceneQueue.length = 0;`);
+    const ids = JSON.parse(run('JSON.stringify(hordeData().foes.map(foe => foe.id))'));
+    for (const id of ids) {
+      run(`state.flags.${id} = true; takeStronghold('${id}'); syncForts();`);
+      assert(run(`(() => { const castle = castleList().find(entry => entry.id === '${id}'); state.hero = { x: Number(castle.at.split(',')[0]), y: Number(castle.at.split(',')[1]) }; return locations[castle.at].type === 'stronghold' && strongholdHere() === null ? false : strongholdHere().id === '${id}' && clanCity('${id}').units.length > 0 && clanCity('${id}').income() > 0; })()`), `${chapter}: ${id}`);
+    }
+  }
+  run(`startChapterSevenDirect(); chooseCommand('elf'); sceneQueue.length = 0; state.flags.emberTaken = true; takeStronghold('ember'); syncForts();`);
+  assert(run(`locations['3,9'].type === 'stronghold' && takenStrongholds().length === 3 && clanCity('ember').look === 'elf' && clanCity('ember').units.length > 0`), 'la Brasa sirve a quien la tomó');
+});
+
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {
   assert(run("JSON.stringify(MapFormat.check(CHAPTER_ONE_DATA)) === JSON.stringify({ errors: [], warnings: [] })"));
   assert(run("W === 20 && H === 12 && createInitialState().hero.x === 2 && locations['2,4'].type === 'castle' && locations['9,1'].guard === 'quarryBandits'"));
