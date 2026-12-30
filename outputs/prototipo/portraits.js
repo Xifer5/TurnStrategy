@@ -9,7 +9,9 @@ const PORTRAITS = {
   'El rey': 'rey', Nhazir: 'nhazir', // No hablan: solo salen en la crónica.
   Fujur: 'fujur', Ardan: 'ardan', 'El Azuzador': 'azuzador', 'El Cortacaminos': 'cortacaminos', 'El Portero': 'portero',
   'Capitán del rey demonio': 'capitan', Nereth: 'capitan',
-  Kharzug: 'lord', 'Bórek': 'rey-enano'
+  Kharzug: 'lord', 'Bórek': 'rey-enano',
+  Vorga: 'vorga', 'Rógin': 'rogin', Odrik: 'odrik', 'Vélda': 'velda', Durna: 'durna', Brinna: 'brinna', Alda: 'alda',
+  'Capataz de la Brasa': 'capataz', 'Carcelera de los Grilletes': 'carcelera', 'General de segundo rango': 'general'
 };
 function portraitImg(name) {
   const img = document.createElement('img');
