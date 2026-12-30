@@ -256,6 +256,11 @@ function plotHint(city, base) {
 }
 // Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
 const CITY_SCENES = {
+  clan: {
+    orcHall: [40, 42, 19], orcFort: [10, 45, 17], stormNest: [74, 40, 17], mageGuild: [59, 47, 13],
+    raiderCamp: [0, 26, 18], warHunt: [23, 25, 17], bonePit: [66, 26, 17],
+    boarPens: [11, 1, 19], market: [34, 3, 17], orcDrill: [54, 0, 18], ramForge: [80, 6, 19]
+  },
   dwarf: {
     dwarfHall: [38, 43, 20], dwarfGate: [12, 46, 16], dwarfRunes: [72, 43, 15],
     dwarfMine: [1, 8, 18], dwarfForgeHall: [21, 24, 16], dwarfRange: [60, 24, 16], dwarfFoundry: [79, 17, 19],
@@ -264,7 +269,7 @@ const CITY_SCENES = {
 };
 let sceneView = true;
 function renderPlots() {
-  const city = cityData(), scene = CITY_SCENES[city.look];
+  const city = cityData(), scene = CITY_SCENES[city.look || (city.id === 'cantoalba' ? 'human' : 'clan')];
   q('#castle-view').hidden = !scene;
   q('#castle-view').textContent = sceneView ? 'Ver lista' : 'Ver paisaje';
   q('#castle-view').setAttribute('aria-pressed', String(sceneView));
