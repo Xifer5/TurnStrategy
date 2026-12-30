@@ -628,8 +628,12 @@ test('la dificultad hace crecer a los enemigos cada semana', ({ run }) => {
   const base = size();
   run(`state.day += 14;`);
   assert.strictEqual(size(), base, 'en fácil no cambia');
-  run(`state.difficulty = 'leyenda';`);
-  assert(size() > base * 1.3, 'en leyenda crece cada semana');
+  run(`state.difficulty = 'leyenda'; difficultyWeeks();`);
+  assert.strictEqual(run('difficultyGrowth()'), 0.3, 'sin castillo el enemigo no crece cada semana');
+  run(`state.flags[encounterFlags.gate1] = true; takeStronghold('gate1'); state.day += 14;`);
+  assert(Math.abs(run('difficultyGrowth()') - 0.54) < 1e-9, 'con castillo, crece cada semana');
+  run(`state.day += 700;`);
+  assert.strictEqual(run('difficultyGrowth()'), 0.9, 'tiene tope');
   assert.strictEqual(run(`reinforced([{ count: 1 }])[0].count`), 1, 'los jefes siguen siendo uno');
 });
 

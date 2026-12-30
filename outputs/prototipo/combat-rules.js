@@ -38,20 +38,45 @@
   const WALL_COLUMN = 10, GATE_HP = 2;
   const gateStanding = (battle, x, y) => (battle.gates?.[`${x},${y}`] || 0) > 0;
   const breached = battle => !battle.gates || Object.values(battle.gates).some(hp => !hp);
+  // Reglas de la magia, al estilo de Heroes 3:
+  //  · daño y curación = base según la maestría + Potencia × factor;
+  //  · los apoyos y maleficios duran más cuanta más Potencia;
+  //  · con maestría avanzada cuestan 1 menos; con experta, muchos afectan a todo el bando.
+  // La maestría es el nivel de la escuela del hechizo: elemental, o arcana (school «vital»).
   const spells = {
-    spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', family: 'elemental', branch: 'fuego', base: 15, step: 10, side: 'enemy' },
-    heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', base: 15, step: 10, side: 'player' },
-    haste: { name: 'Prisa', symbol: '➤', cost: 2, school: 'elemental', family: 'elemental', branch: 'aire', side: 'player', effect: true },
-    shield: { name: 'Escudo', symbol: '⛨', cost: 2, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true },
-    slow: { name: 'Lentitud', symbol: '⧖', cost: 3, school: 'arcane', family: 'arcane', branch: 'negra', side: 'enemy', effect: true },
-    bless: { name: 'Bendición', symbol: '✺', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true },
-    curse: { name: 'Maldición', symbol: '☠', cost: 3, school: 'umbral', family: 'arcane', branch: 'negra', side: 'enemy', effect: true },
-    bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', family: 'elemental', branch: 'aire', base: 35, step: 15, side: 'enemy' },
-    quake: { name: 'Temblor', symbol: '⛰', cost: 5, school: 'elemental', family: 'elemental', branch: 'tierra', base: 10, step: 6, side: 'enemy', all: true },
-    frost: { name: 'Escarcha', symbol: '❄', cost: 4, school: 'elemental', family: 'elemental', branch: 'agua', base: 14, step: 9, side: 'enemy', applies: 'slow' },
-    drain: { name: 'Sangría', symbol: '♆', cost: 4, school: 'umbral', family: 'arcane', branch: 'sangre', base: 14, step: 9, side: 'enemy', drain: true },
-    ward: { name: 'Amparo', symbol: '⛊', cost: 5, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true, applies: 'shield', all: true }
+    spark: { name: 'Chispa arcana', symbol: '✧', cost: 3, school: 'elemental', family: 'elemental', branch: 'fuego', base: [10, 20, 30], step: 10, side: 'enemy' },
+    heal: { name: 'Remiendo', symbol: '✚', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', base: [10, 20, 30], step: 10, side: 'player', cleanse: true, mass: true },
+    haste: { name: 'Prisa', symbol: '➤', cost: 3, school: 'elemental', family: 'elemental', branch: 'aire', side: 'player', effect: true, mass: true },
+    shield: { name: 'Escudo', symbol: '⛨', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true, mass: true },
+    slow: { name: 'Lentitud', symbol: '⧖', cost: 3, school: 'vital', family: 'arcane', branch: 'negra', side: 'enemy', effect: true, mass: true },
+    bless: { name: 'Bendición', symbol: '✺', cost: 3, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true, mass: true },
+    curse: { name: 'Maldición', symbol: '☠', cost: 3, school: 'vital', family: 'arcane', branch: 'negra', side: 'enemy', effect: true, mass: true },
+    bolt: { name: 'Rayo', symbol: '⚡', cost: 6, school: 'elemental', family: 'elemental', branch: 'aire', base: [25, 35, 55], step: 15, side: 'enemy' },
+    quake: { name: 'Temblor', symbol: '⛰', cost: 5, school: 'elemental', family: 'elemental', branch: 'tierra', base: [5, 8, 13], step: 5, side: 'enemy', all: true },
+    frost: { name: 'Escarcha', symbol: '❄', cost: 4, school: 'elemental', family: 'elemental', branch: 'agua', base: [8, 16, 24], step: 10, side: 'enemy', applies: 'slow' },
+    drain: { name: 'Sangría', symbol: '♆', cost: 4, school: 'vital', family: 'arcane', branch: 'sangre', base: [8, 14, 22], step: 8, side: 'enemy', drain: true },
+    ward: { name: 'Amparo', symbol: '⛊', cost: 5, school: 'vital', family: 'arcane', branch: 'blanca', side: 'player', effect: true, applies: 'shield', all: true },
+    fireball: { name: 'Bola de fuego', symbol: '🔥', cost: 7, school: 'elemental', family: 'elemental', branch: 'fuego', base: [8, 18, 32], step: 10, side: 'enemy', area: true },
+    chain: { name: 'Rayo en cadena', symbol: '🌩', cost: 9, school: 'elemental', family: 'elemental', branch: 'aire', base: [20, 35, 60], step: 15, side: 'enemy', chain: 4 },
+    precision: { name: 'Puntería', symbol: '◎', cost: 3, school: 'elemental', family: 'elemental', branch: 'aire', side: 'player', effect: true, mass: true },
+    bloodlust: { name: 'Furia', symbol: '⚔', cost: 3, school: 'elemental', family: 'elemental', branch: 'fuego', side: 'player', effect: true, mass: true },
+    stoneskin: { name: 'Piel de piedra', symbol: '◈', cost: 3, school: 'elemental', family: 'elemental', branch: 'tierra', side: 'player', effect: true, mass: true },
+    dispel: { name: 'Disipar', symbol: '✳', cost: 3, school: 'vital', side: 'player', cleanse: true, mass: true },
+    blind: { name: 'Ceguera', symbol: '◉', cost: 6, school: 'vital', family: 'arcane', branch: 'negra', side: 'enemy', effect: true },
+    raise: { name: 'Alzar caídos', symbol: '☥', cost: 9, school: 'vital', family: 'arcane', branch: 'blanca', base: [30, 60, 120], step: 25, side: 'player', revives: true },
+    sorrow: { name: 'Pena', symbol: '☂', cost: 5, school: 'vital', family: 'arcane', branch: 'negra', side: 'enemy', effect: true, mass: true }
   };
+  // Cuánto hace cada efecto con maestría básica, avanzada y experta.
+  const BOONS = {
+    haste: [3, 3, 5], slow: [3, 3, 5], shield: [0.3, 0.3, 0.45], precision: [3, 4, 6], bloodlust: [3, 4, 6],
+    stoneskin: [3, 4, 6], sorrow: [2, 2, 3], blind: [0.5, 0.25, 0]
+  };
+  const NEGATIVE = ['slow', 'curse', 'blind'];
+  const rankOf = (battle, id) => Math.max(1, Math.min(3, battle.hero.schools?.[spells[id].school] || 1));
+  const spellCost = (id, rank = 1) => spells[id].cost - (rank >= 2 ? 1 : 0);
+  const spellRounds = (power = 1) => 2 + Math.max(1, power);
+  // Lo que pesa un efecto puesto sobre una tropa (0 si no lo tiene).
+  const boon = (unit, name) => unit.effects?.[name] ? BOONS[name][(unit.ranks?.[name] || 1) - 1] : 0;
   const RANGE_LIMIT = 8;
   // Canalización: cada ronda con piedras encendidas suma una carga; a la tercera descarga sobre todos.
   const CHARGE_LIMIT = 3, SPELL_CYCLE = ['bolt', 'slow', 'bolt', 'curse'];
@@ -59,7 +84,7 @@
   const warded = (battle, unit) => Boolean(unit?.ritualist && litStones(battle).length);
   const dischargeShare = level => 0.08 + 0.03 * level;
   const boltDamage = level => 40 + 15 * level;
-  const HASTE = 3, SHIELD = 0.3, EFFECT_ROUNDS = 3, DEPLOY_COLUMNS = 2;
+  const EFFECT_ROUNDS = 3, DEPLOY_COLUMNS = 2;
 
   const key = (x, y) => `${x},${y}`;
   const has = (unit, ability) => unit.abilities.includes(ability);
@@ -67,7 +92,7 @@
   const unitById = (battle, id) => battle.units.find(u => u.id === id);
   const unitAt = (battle, x, y) => living(battle).find(u => u.x === x && u.y === y);
   const enemiesOf = (battle, unit) => living(battle, unit.side === 'player' ? 'enemy' : 'player');
-  const speedOf = unit => Math.max(1, unit.speed + (unit.effects?.haste ? HASTE : 0) - (unit.effects?.slow ? HASTE : 0));
+  const speedOf = unit => Math.max(1, unit.speed + boon(unit, 'haste') - boon(unit, 'slow'));
   // Bendición hace siempre el daño máximo; Maldición, el mínimo.
   const lowOf = unit => unit.effects?.bless ? unit.max : unit.min;
   const highOf = unit => unit.effects?.curse ? unit.min : unit.max;
@@ -134,22 +159,22 @@
   function attackOf(battle, unit) { return unit.attack + (unit.side === 'player' ? battle.hero.attack : battle.foe?.attack || 0); }
   function defenseOf(battle, unit) {
     const base = unit.defense + (unit.side === 'player' ? battle.hero.defense : (battle.foe?.defense || 0) + (orderOn(battle) ? battle.foe.order.defense : 0));
-    return unit.defending ? base + Math.max(1, Math.round(base * 0.2)) : base;
+    return (unit.defending ? base + Math.max(1, Math.round(base * 0.2)) : base) + boon(unit, 'stoneskin');
   }
   // Moral y suerte: cada punto da 1 posibilidad entre 24. El enemigo solo tiene la moral de su jefe.
   // Las tropas del clan traen su propia moral, que puede ser negativa.
-  const moraleOf = (battle, unit) => unit.side === 'player' ? unit.morale ?? (battle.hero.morale || 0) : battle.foe?.morale || 0;
+  const moraleOf = (battle, unit) => (unit.side === 'player' ? unit.morale ?? (battle.hero.morale || 0) : battle.foe?.morale || 0) - boon(unit, 'sorrow');
   const luckOf = (battle, unit) => unit.side === 'player' ? battle.hero.luck || 0 : 0;
   const chance = (points, rng) => points > 0 && rng() < points / 24;
   function modifier(battle, attacker, target, { ranged = false, steps = 0 } = {}) {
-    const edge = attackOf(battle, attacker) - defenseOf(battle, target);
+    const edge = attackOf(battle, attacker) + boon(attacker, ranged ? 'precision' : 'bloodlust') - defenseOf(battle, target);
     let value = edge >= 0 ? 1 + Math.min(3, edge * 0.05) : 1 - Math.min(0.7, -edge * 0.025);
     if (ranged && distance(attacker, target) > RANGE_LIMIT && !has(attacker, 'noRangePenalty')) value *= 0.5;
     if (!ranged && attacker.ranged) value *= 0.5;
     if (ranged && attacker.side === 'player' && battle.ritual?.smoke && battle.round <= 2) value *= 0.5;
     if (ranged && attacker.side === 'player' && !breached(battle) && attacker.x < WALL_COLUMN && target.x > WALL_COLUMN) value *= 0.5;
     if (!ranged && has(attacker, 'charge')) value *= 1 + steps * 0.05;
-    if (target.effects?.shield) value *= 1 - SHIELD;
+    value *= 1 - boon(target, 'shield');
     if (attacker.side === 'player') value *= 1 + 0.1 * ((ranged ? battle.hero.archery : battle.hero.offense) || 0);
     if (target.side === 'player') value *= 1 - 0.06 * (battle.hero.armorer || 0);
     return value;
@@ -205,12 +230,39 @@
   }
   function canTarget(battle, id, unit) {
     const spell = spells[id];
-    if (!unit?.count || unit.side !== spell.side) return false;
+    if (!unit || unit.side !== spell.side) return false;
+    const ailing = NEGATIVE.some(name => unit.effects?.[name]);
+    // Solo Alzar caídos alcanza a una tropa ya caída, si su casilla sigue libre.
+    if (!unit.count) return Boolean(spell.revives) && !unit.mirage && !unitAt(battle, unit.x, unit.y);
     if (spell.side === 'enemy' && unit.ritualist) return !spell.effect && !litStones(battle).length;
     if (spell.effect) return !unit.effects?.[spell.applies || id];
-    return id !== 'heal' || healable(unit) > 0;
+    if (spell.side === 'enemy') return true;
+    if (id === 'dispel') return ailing;
+    return healable(unit) > 0 || Boolean(spell.cleanse && ailing);
   }
-  function spellPower(id, rank, power = 1) { return spells[id].base + Math.max(0, rank - 1) * spells[id].step + Math.max(0, power - 1) * 5; }
+  const fallenAt = (battle, x, y) => battle.units.find(u => !u.count && u.side === 'player' && u.x === x && u.y === y);
+  function spellPower(id, rank, power = 1) {
+    const spell = spells[id];
+    return spell.base ? spell.base[Math.max(1, Math.min(3, rank || 1)) - 1] + Math.max(1, power) * spell.step : 0;
+  }
+  // A quién alcanza un hechizo apuntado a `target`.
+  function spellTargets(battle, id, target) {
+    const spell = spells[id];
+    if (spell.all || (spell.mass && rankOf(battle, id) >= 3)) return battle.units.filter(u => u.side === spell.side && canTarget(battle, id, u));
+    // La bola de fuego quema todo lo que haya alrededor, propio o ajeno.
+    if (spell.area) return living(battle).filter(u => distance(u, target) <= 1 && !warded(battle, u));
+    if (spell.chain) {
+      const hit = [target];
+      while (hit.length < spell.chain) {
+        const from = hit.at(-1);
+        const next = living(battle, spell.side).filter(u => !hit.includes(u) && !warded(battle, u)).sort((a, b) => distance(from, a) - distance(from, b))[0];
+        if (!next) break;
+        hit.push(next);
+      }
+      return hit;
+    }
+    return [target];
+  }
 
   const compareTurn = (a, b) => (a.side === b.side ? a.order - b.order : a.side === 'player' ? -1 : 1);
   // Primero los que no han esperado (más rápidos antes); luego los que esperaron, al revés.
@@ -393,6 +445,12 @@
       if (checkResult(battle)) return;
       queue = pending(living(battle).filter(u => !u.ritualist));
     }
+    // Una tropa cegada pierde su turno.
+    if (queue[0]?.effects?.blind) {
+      queue[0].acted = true;
+      note(battle, `${queue[0].name} está cegada y no actúa.`);
+      return startNextTurn(battle, events);
+    }
     battle.activeId = queue[0]?.id || null;
     if (queue[0]) queue[0].defending = false;
   }
@@ -500,7 +558,8 @@
       events.push({ type: 'vanish', targetId: target.id, attackerId: attacker.id });
       return;
     }
-    const rolled = rollDamage(battle, attacker, target, options, rng);
+    const rolled = Math.max(1, Math.round(rollDamage(battle, attacker, target, options, rng) * (options.weaken ?? 1)));
+    delete target.effects?.blind;
     const lucky = chance(luckOf(battle, attacker), rng);
     const damage = Math.min(lucky ? rolled * 2 : rolled, totalHp(target));
     const kills = damageUnit(target, damage);
@@ -510,13 +569,22 @@
       ranged: Boolean(options.ranged), retaliation: Boolean(options.retaliation), count: target.count });
   }
 
+  function addEffect(battle, unit, name, rank) {
+    unit.effects = { ...unit.effects, [name]: spellRounds(battle.hero.power) };
+    unit.ranks = { ...unit.ranks, [name]: rank };
+  }
+  function cleanse(unit) { for (const name of NEGATIVE) delete unit.effects?.[name]; }
   function castOn(battle, id, target, power, events) {
-    const spell = spells[id];
+    const spell = spells[id], rank = rankOf(battle, id);
     if (spell.effect) {
-      target.effects = { ...target.effects, [spell.applies || id]: EFFECT_ROUNDS };
+      addEffect(battle, target, spell.applies || id, rank);
       note(battle, `${spell.name} sobre ${target.name}.`);
       events.push({ type: 'spell', spell: id, targetId: target.id, count: target.count });
-    } else if (spell.side === 'enemy') {
+    } else if (id === 'dispel') {
+      cleanse(target);
+      note(battle, `${spell.name} libra a ${target.name} de los maleficios.`);
+      events.push({ type: 'spell', spell: id, targetId: target.id, count: target.count });
+    } else if (spell.base && (spell.side === 'enemy')) {
       const damage = Math.min(power, totalHp(target));
       if (target.mirage) {
         damageUnit(target, damage);
@@ -525,9 +593,10 @@
         return;
       }
       const kills = damageUnit(target, damage);
+      delete target.effects?.blind;
       note(battle, `${spell.name} alcanza a ${target.name}: ${damage} de daño${kills ? `, caen ${kills}` : ''}.`);
       events.push({ type: 'spell', spell: id, targetId: target.id, damage, kills, count: target.count });
-      if (spell.applies && target.count) target.effects = { ...target.effects, [spell.applies]: EFFECT_ROUNDS };
+      if (spell.applies && target.count) addEffect(battle, target, spell.applies, rank);
       // Sangría: lo que se arranca al enemigo cierra las heridas de la tropa más castigada.
       const hurt = spell.drain && living(battle, 'player').sort((a, b) => healable(b) - healable(a))[0];
       if (hurt && healable(hurt)) {
@@ -536,7 +605,11 @@
         events.push({ type: 'spell', spell: 'heal', targetId: hurt.id, restored, revived, count: hurt.count });
       }
     } else {
+      const fallen = !target.count;
+      if (spell.cleanse) cleanse(target);
       const { restored, revived } = healUnit(target, power);
+      // Quien se levanta vuelve a actuar en la ronda siguiente.
+      if (fallen) Object.assign(target, { acted: true, effects: {} });
       note(battle, `${spell.name} restaura ${restored} de vida a ${target.name}${revived ? ` y levanta ${revived}` : ''}.`);
       events.push({ type: 'spell', spell: 'heal', targetId: target.id, restored, revived, count: target.count });
     }
@@ -595,14 +668,14 @@
       const spell = spells[action.spell];
       const target = unitById(battle, action.targetId);
       const active = unitById(battle, battle.activeId);
-      if (!spell || battle.spellUsed || active?.side !== 'player' || battle.hero.magic < spell.cost
-          || !target?.count || target.side !== spell.side) return null;
-      if (!canTarget(battle, action.spell, target)) return null;
-      const power = spellPower(action.spell, battle.hero.schools[spell.school], battle.hero.power);
-      battle.hero.magic -= spell.cost;
+      if (!spell || battle.spellUsed || active?.side !== 'player' || !target || !canTarget(battle, action.spell, target)) return null;
+      const rank = rankOf(battle, action.spell), cost = spellCost(action.spell, rank);
+      if (battle.hero.magic < cost) return null;
+      const power = spellPower(action.spell, rank, battle.hero.power);
+      battle.hero.magic -= cost;
       battle.spellUsed = true;
-      const targets = spell.all ? living(battle, spell.side).filter(unit => canTarget(battle, action.spell, unit)) : [target];
-      for (const unit of targets) castOn(battle, action.spell, unit, power, events);
+      // El rayo en cadena pierde la mitad de su fuerza en cada salto.
+      spellTargets(battle, action.spell, target).forEach((unit, i) => castOn(battle, action.spell, unit, spell.chain ? Math.ceil(power / 2 ** i) : power, events));
       checkResult(battle);
       return events;
     }
@@ -651,10 +724,11 @@
       const cell = reachable(battle, unit).get(key(action.from.x, action.from.y));
       if (!target?.count || target.side === unit.side || warded(battle, target) || !cell || distance(cell, target) !== 1) return null;
       moveTo(cell);
+      const blinded = target.effects?.blind ? boon(target, 'blind') : null;
       strike(battle, unit, target, { steps: cell.steps }, rng, events);
-      if (target.count && !target.retaliated && !target.ritualist) {
+      if (target.count && !target.retaliated && !target.ritualist && blinded !== 0) {
         if (!has(target, 'unlimitedRetaliation')) target.retaliated = true;
-        strike(battle, target, unit, { retaliation: true }, rng, events);
+        strike(battle, target, unit, { retaliation: true, weaken: blinded ?? 1 }, rng, events);
       }
     } else return null;
 
@@ -735,8 +809,8 @@
 
   const api = {
     scenarios, spells, key, moraleOf, luckOf, distance, neighbors, living, unitById, unitAt, totalHp, reachable,
-    meleeSpots, engaged, litStones, warded, CHARGE_LIMIT, dischargeShare, boltDamage, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
-    create, addScenario: (id, base) => { scenarios[id] = scenarios[base]; }, ghosts, split, breached, act, aiAction, RANGE_LIMIT, HASTE, SHIELD, EFFECT_ROUNDS
+    meleeSpots, fallenAt, spellCost, spellRounds, spellTargets, rankOf, boon, BOONS, engaged, litStones, warded, CHARGE_LIMIT, dischargeShare, boltDamage, canShoot, canTarget, canDeploy, deploy, begin, orderOn, speedOf, attackOf, defenseOf, estimate, healable, spellPower, upcoming,
+    create, addScenario: (id, base) => { scenarios[id] = scenarios[base]; }, ghosts, split, breached, act, aiAction, RANGE_LIMIT, EFFECT_ROUNDS
   };
   root.CombatRules = api;
   if (typeof module !== 'undefined') module.exports = api;

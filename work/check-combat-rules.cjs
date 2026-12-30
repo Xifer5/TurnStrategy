@@ -115,15 +115,52 @@ test('prisa da velocidad, escudo reduce daño y ambos caducan', () => {
   const [mine, foe] = battle.units;
   const plain = Rules.estimate(battle, foe, mine, {}).max;
   assert.ok(Rules.act(battle, { type: 'spell', spell: 'haste', targetId: mine.id }));
-  assert.equal(Rules.speedOf(mine), mine.speed + Rules.HASTE);
+  assert.equal(Rules.speedOf(mine), mine.speed + Rules.BOONS.haste[0]);
   battle.spellUsed = false;
   assert.equal(Rules.act(battle, { type: 'spell', spell: 'haste', targetId: mine.id }), null);
   assert.ok(Rules.act(battle, { type: 'spell', spell: 'shield', targetId: mine.id }));
   assert.ok(Rules.estimate(battle, foe, mine, {}).max < plain);
-  while (battle.round <= Rules.EFFECT_ROUNDS) Rules.act(battle, { type: 'defend' });
+  while (battle.round <= Rules.spellRounds(hero.power)) Rules.act(battle, { type: 'defend' });
   assert.deepEqual(mine.effects, {});
 });
 
+test('la magia sigue las reglas de Heroes 3: maestría, potencia y bando entero', () => {
+  const army = [troop('spearmen', 20), troop('archers', 10)], foes = [troop('spearmen', 20), troop('swordsmen', 10)];
+  const cast = (spell, rank, power = 1, target = 0, side = 'player') => {
+    const battle = Rules.create({ scenario: 'quarryBandits', army, enemies: foes, hero: { attack: 0, defense: 0, magic: 20, power, schools: { elemental: rank, vital: rank } }, returnPosition: { x: 0, y: 0 } });
+    Rules.begin(battle);
+    battle.activeId = battle.units[0].id;
+    const unit = battle.units.filter(u => u.side === side)[target];
+    assert.ok(Rules.act(battle, { type: 'spell', spell, targetId: unit.id }), spell);
+    return battle;
+  };
+  const mine = battle => battle.units.filter(u => u.side === 'player'), theirs = battle => battle.units.filter(u => u.side === 'enemy');
+  assert.equal(Rules.spellPower('spark', 1, 1), 20);
+  assert.equal(Rules.spellPower('spark', 3, 4), 70);
+  assert.deepEqual(mine(cast('haste', 1)).map(u => u.effects.haste), [3, undefined]);
+  assert.deepEqual(mine(cast('haste', 3, 4)).map(u => u.effects.haste), [6, 6]);
+  assert.equal(cast('haste', 3).hero.magic, 18);
+  const sleeping = cast('blind', 1, 1, 0, 'enemy');
+  const foe = theirs(sleeping)[0];
+  for (let i = 0; i < 6 && sleeping.round === 1; i++) { assert.notEqual(sleeping.activeId, foe.id); Rules.act(sleeping, { type: 'defend' }); }
+  const chained = cast('chain', 1, 1, 0, 'enemy');
+  assert.ok(theirs(chained).every(u => Rules.totalHp(u) < u.startCount * u.hp));
+  const burnt = cast('fireball', 1, 1, 0, 'enemy');
+  assert.ok(Rules.totalHp(theirs(burnt)[0]) < theirs(burnt)[0].startCount * theirs(burnt)[0].hp);
+});
+test('alzar caídos levanta una tropa entera y disipar quita maleficios', () => {
+  const battle = make([troop('spearmen', 8), troop('archers', 4)], garrisons.quarryBandits.troops);
+  battle.hero.magic = 30;
+  const [first, second] = battle.units;
+  battle.activeId = second.id;
+  Object.assign(first, { count: 0, top: 0 });
+  assert.ok(Rules.act(battle, { type: 'spell', spell: 'raise', targetId: first.id }));
+  assert.ok(first.count > 0);
+  battle.spellUsed = false;
+  second.effects = { slow: 2, curse: 2 };
+  assert.ok(Rules.act(battle, { type: 'spell', spell: 'dispel', targetId: second.id }));
+  assert.deepEqual(second.effects, {});
+});
 test('la suerte dobla el daño y la moral concede otra acción', () => {
   const battle = make([troop('swordsmen', 10)], [troop('spearmen', 40)]);
   const [mine, foe] = battle.units;

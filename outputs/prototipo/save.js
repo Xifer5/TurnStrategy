@@ -124,6 +124,8 @@ function loadGame(storageKey = SAVE_KEY) {
     state.world = { ...initialWorld(), ...saved.world };
     state.skills = { ...saved.skills };
     state.spells = saved.spells || ['spark', 'heal', 'haste', 'shield'];
+    // Quien ya había elegido familia recibe los hechizos añadidos después.
+    for (const id of FAMILY_STUDIES[state.study?.family]?.spells || []) if (!state.spells.includes(id)) state.spells.push(id);
     state.lastSafePosition = { ...(saved.lastSafePosition || (hostileEncounter(tileLocation(state.hero.x, state.hero.y)) ? homeBase() : state.hero)) };
     if (state.battle && state.battle.version !== 2) {
       if (!state.battle.result) {

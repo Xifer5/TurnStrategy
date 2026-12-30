@@ -124,7 +124,8 @@ function intent(x, y, aim) {
   const battle = battleUi.battle, active = activeUnit(), target = Rules.unitAt(battle, x, y);
   if (battleUi.spell) {
     const spell = Rules.spells[battleUi.spell];
-    return target && spell && Rules.canTarget(battle, battleUi.spell, target) ? { action: { type: 'spell', spell: battleUi.spell, targetId: target.id }, target } : null;
+    const aimed = target || (spell?.revives && Rules.fallenAt(battle, x, y));
+    return aimed && spell && Rules.canTarget(battle, battleUi.spell, aimed) ? { action: { type: 'spell', spell: battleUi.spell, targetId: aimed.id }, target: aimed } : null;
   }
   if (!target) {
     if (battle.gates?.[Rules.key(x, y)] > 0) {
@@ -163,12 +164,14 @@ function describe(plan) {
   if (action.type === 'move') return 'Mover aquí';
   if (action.type === 'breach') return action.from ? 'Golpear la puerta' : 'Bombardear la puerta';
   if (action.type === 'spell') {
-    const spell = Rules.spells[action.spell];
-    if (spell.effect) return `${spell.name} a ${target.name}: ${spellSummary(action.spell)}`;
-    const power = Rules.spellPower(action.spell, battleUi.battle.hero.schools[spell.school], battleUi.battle.hero.power);
-    return spell.side === 'enemy'
-      ? `${spell.name} a ${target.name}: ${Math.min(power, Rules.totalHp(target))} de daño`
-      : `${spell.name} a ${target.name}: recupera ${Math.min(power, Rules.healable(target))} de vida`;
+    const spell = Rules.spells[action.spell], battle = battleUi.battle;
+    const power = Rules.spellPower(action.spell, Rules.rankOf(battle, action.spell), battle.hero.power);
+    const hit = Rules.spellTargets(battle, action.spell, target);
+    const who = hit.length > 1 ? `${target.name} y ${hit.length - 1} más` : target.name;
+    if (!spell.base) return `${spell.name} a ${who}: ${spellSummary(action.spell)}`;
+    if (spell.side === 'player') return `${spell.name} a ${who}: recupera ${Math.min(power, Rules.healable(target))} de vida`;
+    const own = hit.filter(unit => unit.side === 'player').length;
+    return `${spell.name} a ${who}: ${Math.min(power, Rules.totalHp(target))} de daño${own ? ` · ¡alcanza ${own === 1 ? 'una tropa tuya' : `${own} tropas tuyas`}!` : ''}`;
   }
   let text = `${action.type === 'shoot' ? (plan.far ? 'Disparar de lejos (mitad de daño)' : 'Disparar') : 'Atacar'} a ${target.name}: ${range(preview.min, preview.max)} de daño · caen ${range(preview.killsMin, preview.killsMax)}`;
   if (preview.retaliation) {
@@ -218,7 +221,7 @@ function tags(unit) {
   if (unit.abilities.includes('unlimitedRetaliation')) list.push('Contraataca siempre');
   if (unit.abilities.includes('noRangePenalty')) list.push('Sin penalización por distancia');
   if (unit.defending) list.push('En defensa');
-  for (const [name, rounds] of Object.entries(unit.effects || {})) list.push(`${Rules.spells[name].name} (${rounds} rondas)`);
+  for (const [name, rounds] of Object.entries(unit.effects || {})) list.push(`${Rules.spells[name].name} (${rounds} ${rounds === 1 ? 'ronda' : 'rondas'})`);
   return list;
 }
 // Frente a Hydro, lo que no existe no lleva cuenta de sus muertos.
@@ -405,7 +408,8 @@ function updateScreen() {
   const reach = mine && !battleUi.spell ? Rules.reachable(battle, active) : new Map();
   for (const [k, cell] of battleUi.cells) {
     const [x, y] = k.split(',').map(Number);
-    const unit = Rules.unitAt(battle, x, y);
+    // Al apuntar con un hechizo que alza, la tropa caída vuelve a contar en su casilla.
+    const unit = Rules.unitAt(battle, x, y) || (mine && Rules.spells[battleUi.spell]?.revives ? Rules.fallenAt(battle, x, y) : undefined);
     const wall = battle.obstacles.includes(k);
     const plan = mine && unit ? intent(x, y) : null;
     cell.className = 'bf-hex';
@@ -539,21 +543,34 @@ let bookTab = 'all';
 
 function spellSummary(id, schools = battleUi.battle.hero.schools) {
   const heroPower = state.screen === 'battle' ? battleUi.battle.hero.power : effectiveHeroStat('power');
-  const power = Rules.spellPower(id, schools[Rules.spells[id].school], heroPower);
-  return {
-    slow: `-${Rules.HASTE} de velocidad al enemigo durante ${Rules.EFFECT_ROUNDS} rondas`,
-    bless: `daño máximo durante ${Rules.EFFECT_ROUNDS} rondas`,
-    curse: `el enemigo hace el daño mínimo durante ${Rules.EFFECT_ROUNDS} rondas`,
-    bolt: `${power} de daño a un enemigo`,
-    spark: `${power} de daño a un enemigo`,
-    heal: `recupera ${power} de vida y levanta caídos`,
-    haste: `+${Rules.HASTE} de velocidad durante ${Rules.EFFECT_ROUNDS} rondas`,
-    shield: `recibe ${Rules.SHIELD * 100}% menos daño durante ${Rules.EFFECT_ROUNDS} rondas`,
-    quake: `${power} de daño a todos los enemigos`,
-    frost: `${power} de daño y -${Rules.HASTE} de velocidad`,
-    drain: `${power} de daño; cura eso a tu tropa más herida`,
-    ward: `todas tus tropas reciben ${Rules.SHIELD * 100}% menos daño`
-  }[id];
+  const spell = Rules.spells[id], rank = Math.max(1, Math.min(3, schools[spell.school] || 1));
+  const power = Rules.spellPower(id, rank, heroPower);
+  const value = name => Rules.BOONS[name][rank - 1], rounds = `durante ${Rules.spellRounds(heroPower)} rondas`;
+  const mass = spell.mass && rank >= 3;
+  const text = {
+    slow: () => `-${value('slow')} de velocidad al enemigo ${rounds}`,
+    bless: () => `daño máximo ${rounds}`,
+    curse: () => `el enemigo hace el daño mínimo ${rounds}`,
+    bolt: () => `${power} de daño a un enemigo`,
+    spark: () => `${power} de daño a un enemigo`,
+    heal: () => `recupera ${power} de vida, levanta caídos y quita maleficios`,
+    haste: () => `+${value('haste')} de velocidad ${rounds}`,
+    shield: () => `recibe ${Math.round(value('shield') * 100)}% menos daño ${rounds}`,
+    quake: () => `${power} de daño a todos los enemigos`,
+    frost: () => `${power} de daño y frena al enemigo`,
+    drain: () => `${power} de daño; cura eso a tu tropa más herida`,
+    ward: () => `todas tus tropas reciben ${Math.round(value('shield') * 100)}% menos daño ${rounds}`,
+    fireball: () => `${power} de daño en la casilla y las de al lado, también a los tuyos`,
+    chain: () => `${power} de daño; salta a otros 3 enemigos con la mitad cada vez`,
+    precision: () => `+${value('precision')} de ataque al disparar ${rounds}`,
+    bloodlust: () => `+${value('bloodlust')} de ataque cuerpo a cuerpo ${rounds}`,
+    stoneskin: () => `+${value('stoneskin')} de defensa ${rounds}`,
+    dispel: () => 'quita lentitud, maldición y ceguera',
+    blind: () => `el enemigo no actúa ${rounds} o hasta que lo golpeen`,
+    raise: () => `recupera ${power} de vida y puede alzar una tropa caída`,
+    sorrow: () => `-${value('sorrow')} de moral al enemigo ${rounds}`
+  }[id]();
+  return mass && id !== 'ward' ? `A todo el bando: ${text}` : text;
 }
 // El mismo libro sirve en el mapa (para consultar) y en combate (para lanzar).
 function openSpellbook() {
@@ -580,18 +597,20 @@ function renderBook() {
     return tab;
   }));
   const known = id => state.spells.includes(id) || Boolean(battle?.lent?.includes(id));
-  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => known(id) && (bookTab === 'all' || familyOf(spell) === bookTab)).map(([id, spell]) => {
+  const cards = Object.entries(battle ? Rules.spells : { ...Rules.spells, ...adventureSpells }).filter(([id, spell]) => known(id) && (bookTab === 'all' || id === 'dispel' || familyOf(spell) === bookTab)).map(([id, spell]) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'bf-spell';
     card.dataset.spell = id;
-    const poor = magic < spell.cost;
-    card.disabled = Boolean(battle && (battle.spellUsed || poor));
-    const family = FAMILIES.find(entry => entry[0] === familyOf(spell))[1];
-    const school = `${family} · ${spell.branch || (id === 'march' ? 'negra' : 'blanca')}`;
     const adventure = !battle && adventureSpells[id];
-    const better = adventure || spell.effect || schools[spell.school] >= 3 ? '' : ` · con más maestría: ${Rules.spellPower(id, schools[spell.school] + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}`;
-    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${school} · ${spell.cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
+    const rank = adventureSpells[id] ? 1 : Math.max(1, Math.min(3, schools[spell.school] || 1));
+    const cost = adventureSpells[id] ? spell.cost : Rules.spellCost(id, rank);
+    const poor = magic < cost;
+    card.disabled = Boolean(battle && (battle.spellUsed || poor));
+    const family = id === 'dispel' ? 'Ambas' : FAMILIES.find(entry => entry[0] === familyOf(spell))[1];
+    const school = `${family} · ${spell.branch || (id === 'march' ? 'negra' : 'blanca')}`;
+    const better = adventureSpells[id] || rank >= 3 ? '' : spell.base ? ` · con más maestría: ${Rules.spellPower(id, rank + 1, battle ? battle.hero.power : effectiveHeroStat('power'))}` : spell.mass && rank === 2 ? ' · experta: a todo el bando' : '';
+    card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><span>${adventureSpells[id] ? adventureSpells[id].text : spellSummary(id, schools)}</span><small>${school} · ${cost} de magia${poor ? ' · no alcanza' : ''}${better}</small>`;
     card.addEventListener('click', () => {
       if (!battle) {
         if (!adventureSpells[id]) { $('#spell-note').textContent = `${spell.name} solo se puede lanzar en combate.`; return; }

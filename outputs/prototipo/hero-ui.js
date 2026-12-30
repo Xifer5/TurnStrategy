@@ -2,7 +2,7 @@
 const HERO_STATS = [
   ['attack', 'Ataque', '⚔', 'Se suma al ataque de todas tus tropas.'],
   ['defense', 'Defensa', '🛡', 'Se suma a la defensa de todas tus tropas.'],
-  ['power', 'Potencia', '✦', 'Cada punto por encima de 1 añade 5 al daño de Chispa y a la curación de Remiendo.'],
+  ['power', 'Potencia', '✦', 'Hace más fuertes los hechizos de daño y curación, y que los demás duren más rondas.'],
   ['knowledge', 'Sabiduría', '📚', 'Cada punto por encima de 1 añade 3 de magia máxima.']
 ];
 const heroSheet = document.querySelector('#hero-sheet');
@@ -71,8 +71,8 @@ function maraSheet() {
       ['★', 'Experiencia', `${stats.xp} / ${stats.nextXp}`, `Faltan ${stats.nextXp - stats.xp} puntos para el nivel ${stats.level + 1}.`],
       ['✧', 'Magia', `${state.heroMagic} / ${maxMagic()}`, 'Se recuperan 2 puntos al terminar el día.'],
       ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
-      ['🔥', 'Elemental', rankName(state.magicSchools.elemental), 'Mejora Chispa arcana.'],
-      ['✚', 'Arcana', rankName(state.magicSchools.vital), 'Mejora Remiendo.'],
+      ['🔥', 'Elemental', rankName(state.magicSchools.elemental), 'Maestría de los hechizos elementales.'],
+      ['✚', 'Arcana', rankName(state.magicSchools.vital), 'Maestría de los hechizos arcanos.'],
       ...(state.study?.family ? [['📖', 'Estudios', FAMILY_STUDIES[state.study.family].name, 'La familia de magia que Mara sigue aprendiendo.']] : []),
       ['⚑', 'Moral', morale ? `+${morale}` : '0', morale ? 'Tus tropas pueden actuar dos veces.' : 'Repara Cantoalba o aprende Liderazgo.'],
       ...Object.entries(state.skills).map(([id, value]) => [SKILLS[id].icon, SKILLS[id].name, RANK_NAMES[value - 1], SKILLS[id].text]),

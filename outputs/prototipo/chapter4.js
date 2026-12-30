@@ -255,8 +255,8 @@ function visitPlace(id, scene) {
 const visitLabel = (id, text) => visited4(id) ? `${text} →` : daysLeft() > 0 ? `${text} · 1 jornada` : 'No quedan jornadas';
 // --- Estudios y bastón: dos decisiones, y cada una se puede probar antes. ---
 const FAMILY_STUDIES = {
-  elemental: { name: 'Elemental', spells: ['quake', 'frost', 'bolt'], gain: 'Tierra, aire, fuego y agua. Aprendes Temblor, Escarcha y Rayo.', lose: 'No aprenderás Sangría, Amparo ni Maldición.' },
-  arcane: { name: 'Arcana', spells: ['drain', 'ward', 'curse'], gain: 'Blanca, negra y de sangre. Aprendes Sangría, Amparo y Maldición.', lose: 'No aprenderás Temblor, Escarcha ni Rayo.' }
+  elemental: { name: 'Elemental', spells: ['quake', 'frost', 'bolt', 'fireball', 'chain', 'precision', 'bloodlust', 'stoneskin', 'dispel'], gain: 'Tierra, aire, fuego y agua. Aprendes Rayo, Bola de fuego, Rayo en cadena y seis hechizos más.', lose: 'No aprenderás Sangría, Ceguera ni Alzar caídos.' },
+  arcane: { name: 'Arcana', spells: ['drain', 'ward', 'curse', 'blind', 'raise', 'sorrow', 'dispel'], gain: 'Blanca, negra y de sangre. Aprendes Sangría, Ceguera, Alzar caídos y cuatro hechizos más.', lose: 'No aprenderás Temblor, Rayo ni Bola de fuego.' }
 };
 const DRUID_RECOVERY = 0.3;
 const STAFFS = {

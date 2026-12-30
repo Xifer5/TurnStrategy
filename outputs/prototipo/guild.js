@@ -8,8 +8,8 @@ const SKILLS = {
   archery: { name: 'Arquería', icon: '➶', text: '+10% de daño a distancia.' },
   armorer: { name: 'Armero', icon: '🛡', text: '6% menos de daño recibido.' },
   scholar: { name: 'Erudición', icon: '📚', text: '+3 de magia. Permite aprender los hechizos de nivel 2.' },
-  elemental: { name: 'Magia elemental', icon: '🔥', text: 'Chispa y Rayo más fuertes.', school: 'elemental' },
-  vital: { name: 'Magia arcana', icon: '✚', text: 'Remiendo más fuerte.', school: 'vital' }
+  elemental: { name: 'Magia elemental', icon: '🔥', text: 'Hechizos elementales más fuertes. En experta, los apoyos van a todo el bando.', school: 'elemental' },
+  vital: { name: 'Magia arcana', icon: '✚', text: 'Hechizos arcanos más fuertes. En experta, muchos van a todo el bando.', school: 'vital' }
 };
 const RANK_NAMES = ['Básica', 'Avanzada', 'Experta'];
 // Cada nivel sube un atributo por turno, como en una clase dedicada a la magia.
