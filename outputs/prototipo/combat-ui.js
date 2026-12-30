@@ -435,6 +435,7 @@ function updateScreen() {
   }
 
   $('#bf-setup').hidden = !setup;
+  renderRisk(setup && !battle.lesson ? forecast(battle.scenario) : null);
   renderHero();
   renderRitual();
   // La fase previa queda encima del aviso del brujo, sin taparlo.
@@ -873,6 +874,14 @@ function toggleAuto() {
   $('#battle-auto').setAttribute('aria-pressed', String(battle.auto));
   if (battle.auto && !battleUi.busy) order(Rules.aiAction(battle));
   else if (!battleUi.busy) updateScreen();
+}
+// Antes de una pelea perdida o muy cara, se dice qué hacer mientras aún se puede salir gratis.
+function renderRisk(result) {
+  const bad = result?.level === 'bad', costly = !bad && result && result.loss >= 60;
+  $('#bf-risk').hidden = !(bad || costly);
+  $('#bf-risk').textContent = bad ? 'Con este ejército lo normal es perder. Retírate sin bajas, recluta más o espera otra semana.'
+    : costly ? `Saldrá caro: perderías cerca del ${result.loss}%. Cada semana que esperes habrá más reclutas.` : '';
+  $('#battle-begin').textContent = bad ? 'Luchar igualmente' : 'Empezar batalla';
 }
 $('#battle-begin').addEventListener('click', beginBattle);
 $('#battle-book').addEventListener('click', openSpellbook);

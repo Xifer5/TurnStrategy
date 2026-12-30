@@ -222,7 +222,8 @@
 }
 /* Héroe enemigo en combate. */
 #bf-foe { min-height: 32px; max-width: 220px; padding: 4px 10px; border: 2px solid var(--danger-500); border-radius: var(--radius-m); background: color-mix(in srgb, var(--leather-700) 93%, transparent); color: var(--parchment-50); font-size: var(--text-s); font-weight: 700; line-height: 1.25; }
-#bf-foe[hidden], #bf-foe-line[hidden] { display: none; }
+#bf-foe[hidden], #bf-foe-line[hidden], #bf-risk[hidden] { display: none; }
+#bf-risk { color: var(--gold-300); font-weight: 700; max-width: 46ch; }
 #bf-foe-line { color: var(--danger-300); font-weight: 700; }
 @media (max-width: 600px) { #bf-foe { max-width: 130px; font-size: var(--text-xs); } }
 @media (max-width: 600px) { #bf-foe-line { display: none; } }

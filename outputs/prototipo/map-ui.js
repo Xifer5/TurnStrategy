@@ -379,7 +379,7 @@ function renderLocation() {
   const outlookLine = document.querySelector('#location-outlook');
   const guard = loc && state.revealed.has(k) && state.army ? hostileEncounter(loc) : null;
   outlookLine.hidden = !guard;
-  if (guard) { const result = forecast(guard); outlookLine.textContent = result.text; outlookLine.className = `outlook ${result.level}`; }
+  if (guard) { const result = forecast(guard); outlookLine.textContent = result.level === 'bad' ? `${result.text} Recluta más o espera otra semana.` : result.text; outlookLine.className = `outlook ${result.level}`; }
   action.title = '';
   action.onclick = null;
   const atHero = state.selected.x === state.hero.x && state.selected.y === state.hero.y;
