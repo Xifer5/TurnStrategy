@@ -509,7 +509,7 @@ function renderLocation() {
     };
   } else if (loc.type === 'village' && !state.flags.villageAsked && !state.flags.villageHelped) {
     action.textContent = 'Escuchar a la aldea';
-    action.onclick = () => { playScene('village'); state.flags.villageAsked = true; revealAround(9, 1); notify('«Sin la cantera no comemos». Marcaron en tu mapa dónde acampan los saqueadores.'); renderMap(); saveGame(true); };
+    action.onclick = () => { playScene('village'); state.flags.villageAsked = true; revealAround(9, 3); notify('«Sin la cantera no comemos». Marcaron en tu mapa dónde acampan los saqueadores.'); renderMap(); saveGame(true); };
   } else if (loc.type === 'trail' && !state.flags.trailFound) {
     action.textContent = 'Preguntar al cuervo';
     action.onclick = () => {

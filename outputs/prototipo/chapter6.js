@@ -45,15 +45,17 @@ const sixBlocked = scenario => {
 };
 
 // --- Mapa ---
+// El bosque del V, ahora tuyo, con la sierra, el lago y la torre al norte.
 function chapterSixMap() {
-  const map = chapterFiveMap(), places = map.locations;
-  for (const at of ['18,2', '12,9', '15,3']) delete places[at];
+  const south = chapterFiveMap().locations, places = {};
+  for (const [at, place] of Object.entries(south)) if (!['32,2', '12,16', '20,6'].includes(at)) places[elfShift(at, ELF_NORTH)] = place;
+  placeElfCastles(ELF_NORTH);
   for (const castle of ELF_CASTLES) places[castle.at] = { ...places[castle.at], description: 'Sus puertas están abiertas. Las casas entregan las tropas que su confianza permite.' };
-  places['11,7'] = site('Faro del Lago', 'tower', 'Su luz sobre el agua sostiene los espejismos. Apagarlo es opcional.', 'lakeBeacon');
-  places['17,6'] = site('Faro de la Sierra', 'tower', 'De aquí saca Hydro parte de su fuerza. Apagarlo es opcional.', 'sierraBeacon');
-  places['12,2'] = site('Puerta de los espejos', 'tower', 'Guarda el único paso a la torre. No todo lo que se ve en sus murallas está ahí.', 'mirrorGate');
+  places['9,6'] = site('Faro del Lago', 'tower', 'Su luz sobre el agua sostiene los espejismos. Apagarlo es opcional.', 'lakeBeacon');
+  places['29,6'] = site('Faro de la Sierra', 'tower', 'De aquí saca Hydro parte de su fuerza. Apagarlo es opcional.', 'sierraBeacon');
+  places['18,5'] = site('Puerta de los espejos', 'tower', 'Guarda el único paso a la torre. No todo lo que se ve en sus murallas está ahí.', 'mirrorGate');
   places['18,2'] = site('Torre de Hydro', 'tower', 'Dentro están las dos reliquias, y quien cree que las protege de ti.', 'hydroTower');
-  return map;
+  return { w: 37, h: 30, locations: places, terrain: drawnTerrain(DRAWN_ROWS[6]) };
 }
 
 // --- Escenas ---
@@ -112,7 +114,7 @@ Object.assign(SCENES, {
 function startChapterSix() {
   if (isLieutenant()) swapHeroes();
   setChapterMap(6);
-  const entry = { x: 2, y: 9 };
+  const entry = elfHome();
   Object.assign(state, {
     chapter: 6, screen: 'map', leader: 'mara', hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null, lastBuildDay: {},
@@ -125,7 +127,9 @@ function startChapterSix() {
   state.move = maxMove();
   state.heroMagic = maxMagic();
   revealAround(entry.x, entry.y);
-  for (const at of [...ELF_CASTLES.map(castle => castle.at), '11,7', '17,6', '12,2', '18,2']) state.revealed.add(at);
+  // Tus tierras se conocen; el norte está por descubrir.
+  for (let y = ELF_NORTH + 1; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
+  for (const at of ['9,6', '29,6', '18,5', '18,2']) state.revealed.add(at);
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderMap(); showScreen('map'); saveGame(true);
@@ -243,8 +247,8 @@ function chapterSixAction(loc) {
 function chapterSixGoals() {
   const flags = state.flags;
   return [
-    { done: Boolean(flags.mirrorTaken), text: 'Cruza la Puerta de los espejos', next: 'Al norte. Lleva exploradores delante.', target: '12,2' },
-    { done: Boolean(flags.hydroBeaten), text: 'Toma la torre de Hydro', next: 'Al noreste, tras la puerta.', target: '18,2' },
+    { done: Boolean(flags.mirrorTaken), text: 'Cruza la Puerta de los espejos', next: 'Al norte. Lleva exploradores delante.', target: '18,5' },
+    { done: Boolean(flags.hydroBeaten), text: 'Toma la torre de Hydro', next: 'Al norte, tras la puerta.', target: '18,2' },
     { done: Boolean(flags.chapterSixDone), text: 'Decide qué hacer con Hydro', next: 'Hydro espera en la torre.', target: '18,2' }
   ];
 }

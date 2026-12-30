@@ -1,25 +1,17 @@
 // Capítulo IV: la ciudadela, el examen del rey, los maestros, los estudios, el bastón y la partida.
-const MASTER_PLACES = { druid: '2,2', mage: '12,2' };
+const MASTER_PLACES = { druid: '5,3', mage: '29,2' };
 const VISIT_DAYS = 3;
 const GOLD_CARRIED = 1500;
 
 function chapterFourMap() {
-  const w = 15, h = 11, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  [[0,0,0,3],[5,0,9,1],[14,7,14,10]].forEach(a => box('mountain', ...a));
-  [[1,0,4,3],[0,8,4,10]].forEach(a => box('forest', ...a));
-  box('hill', 11, 8, 12, 10);
-  [[2,5,13,5],[7,6,7,8],[2,2,2,4],[12,2,12,4]].forEach(a => box('road', ...a));
+  const w = 34, h = 20, terrain = drawnTerrain(DRAWN_ROWS[4]);
   const places = {
-    '7,5': { name: 'Cámara del rey', type: 'chamber', description: 'El rey sigue en estasis. Los sanadores llevan turnos sin relevo.' },
-    '7,8': { name: 'Archivo', type: 'archive', description: 'Inventarios y crónicas. Puede que digan algo de las reliquias.' },
+    '17,7': { name: 'Cámara del rey', type: 'chamber', description: 'El rey sigue en estasis. Los sanadores llevan turnos sin relevo.' },
+    '17,12': { name: 'Archivo', type: 'archive', description: 'Inventarios y crónicas. Puede que digan algo de las reliquias.' },
     [MASTER_PLACES.druid]: { name: 'Claro del druida', type: 'glade', description: 'Tu maestro del bosque.' },
     [MASTER_PLACES.mage]: { name: 'Torre del mago', type: 'spire', description: 'Tu maestro del reino.' },
-    '2,5': { name: 'Cantoalba', type: 'home', description: 'El bastión que levantaste.', art: 'art/cantoalba.webp' },
-    '13,5': { name: 'Camino élfico', type: 'closed', description: 'Lleva a los reinos élficos. Para partir hacen falta el anillo y un bastón.' }
+    '5,11': { name: 'Cantoalba', type: 'home', description: 'El bastión que levantaste.', art: 'art/cantoalba.webp' },
+    '31,9': { name: 'Camino élfico', type: 'closed', description: 'Lleva a los reinos élficos. Para partir hacen falta el anillo y un bastón.' }
   };
   return { w, h, locations: places, terrain };
 }
@@ -442,7 +434,7 @@ function startChapterFour() {
   if (isLieutenant()) swapHeroes();
   returnBenchItems();
   setChapterMap(4);
-  const entry = { x: 10, y: 5 };
+  const entry = { x: 17, y: 10 };
   Object.assign(state, {
     chapter: 4, screen: 'map', leader: 'mara', bench: null, hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null,
@@ -458,7 +450,8 @@ function startChapterFour() {
   Object.assign(state.flags, { pendingEnding: false, curseKnown: false, ringGiven: false, chapterFourDone: false });
   state.move = maxMove();
   state.heroMagic = maxMagic();
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) state.revealed.add(key(x, y));
+  // La ciudad y sus caminos se conocen; solo el bosque del druida está por descubrir.
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x > 11 || y > 6 || terrainAt(x, y) === 'road') state.revealed.add(key(x, y));
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderMap(); showScreen('map'); saveGame(true);
@@ -485,11 +478,11 @@ function startChapterFourDirect() {
 function chapterFourGoals() {
   const flags = state.flags;
   return [
-    { done: Boolean(flags.curseKnown), text: 'Examina al rey con el consejero', next: 'Ve a la cámara del rey.', target: '7,5' },
-    { done: Boolean(flags.ringGiven), text: 'Recibe el anillo', next: 'Habla con el consejero en la cámara.', target: '7,5' },
-    { done: Boolean(state.study?.family), text: 'Elige qué magia estudiar', next: 'Vuelve a la cámara: ahí se decide.', target: '7,5' },
-    { done: Boolean(state.study?.staff), text: 'Elige un bastón', next: 'En la cámara esperan tus dos maestros.', target: '7,5' },
-    { done: Boolean(flags.chapterFourDone), text: 'Parte hacia los reinos élficos', next: `Camino élfico, al este.${daysLeft() ? ` Antes puedes gastar ${daysLeft()} jornada(s) en visitas.` : ''}`, target: '13,5' }
+    { done: Boolean(flags.curseKnown), text: 'Examina al rey con el consejero', next: 'Ve a la cámara del rey.', target: '17,7' },
+    { done: Boolean(flags.ringGiven), text: 'Recibe el anillo', next: 'Habla con el consejero en la cámara.', target: '17,7' },
+    { done: Boolean(state.study?.family), text: 'Elige qué magia estudiar', next: 'Vuelve a la cámara: ahí se decide.', target: '17,7' },
+    { done: Boolean(state.study?.staff), text: 'Elige un bastón', next: 'En la cámara esperan tus dos maestros.', target: '17,7' },
+    { done: Boolean(flags.chapterFourDone), text: 'Parte hacia los reinos élficos', next: `Camino élfico, al este.${daysLeft() ? ` Antes puedes gastar ${daysLeft()} jornada(s) en visitas.` : ''}`, target: '31,9' }
   ];
 }
 function renderChapterFourObjectives() {

@@ -79,12 +79,17 @@ const ELF_CITY = { catalog: elfBuildings, units: elfRecruits, evolutions: elfEvo
 // --- Castillos. El bastión aliado ya es «tuyo»; los otros tres se conquistan. ---
 const ELF_ART = 'art/mapa/castillo-elfo.webp';
 const ELF_CASTLES = [
-  { id: 'ally', at: '2,9', flag: 'allyTaken', name: 'Bastión del Anillo', short: 'Anillo', art: ELF_ART, city: ELF_CITY },
-  { id: 'roots', at: '17,9', flag: 'rootsTaken', name: 'Castillo de las Raíces', short: 'Raíces', art: ELF_ART, city: ELF_CITY },
-  { id: 'river', at: '15,5', flag: 'riverTaken', name: 'Castillo del Río', short: 'Río', art: ELF_ART, city: ELF_CITY },
-  { id: 'lookout', at: '6,2', flag: 'lookoutTaken', name: 'Castillo del Mirador', short: 'Mirador', art: ELF_ART, city: ELF_CITY }
+  { id: 'ally', at: '3,10', flag: 'allyTaken', name: 'Bastión del Anillo', short: 'Anillo', art: ELF_ART, city: ELF_CITY },
+  { id: 'roots', at: '18,17', flag: 'rootsTaken', name: 'Castillo de las Raíces', short: 'Raíces', art: ELF_ART, city: ELF_CITY },
+  { id: 'river', at: '20,10', flag: 'riverTaken', name: 'Castillo del Río', short: 'Río', art: ELF_ART, city: ELF_CITY },
+  { id: 'lookout', at: '14,3', flag: 'lookoutTaken', name: 'Castillo del Mirador', short: 'Mirador', art: ELF_ART, city: ELF_CITY }
 ];
 const HOSTILE_ELF = ELF_CASTLES.slice(1);
+// El VI amplía este bosque hacia el norte: los mismos castillos, unas filas más abajo.
+const ELF_SPOTS = ELF_CASTLES.map(castle => castle.at), ELF_NORTH = 9;
+const elfShift = (at, rows) => { const [x, y] = at.split(',').map(Number); return `${x},${y + rows}`; };
+function placeElfCastles(rows) { ELF_CASTLES.forEach((castle, i) => { castle.at = elfShift(ELF_SPOTS[i], rows); }); }
+const elfHome = () => { const [x, y] = ELF_CASTLES[0].at.split(',').map(Number); return { x, y }; };
 const elfCastle = id => HOSTILE_ELF.find(castle => castle.id === id);
 Object.assign(CLAN_PREBUILT, {
   ally: ['elfHall', 'elfFort', 'scoutLodge', 'bowGrove', 'market'],
@@ -171,33 +176,25 @@ const initialPortrait = (letter, color) => `data:image/svg+xml,${encodeURICompon
 
 // --- Mapa ---
 function chapterFiveMap() {
-  const w = 20, h = 12, terrain = {};
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  [[0,0,19,0],[0,1,0,5],[19,3,19,11]].forEach(a => box('mountain', ...a));
-  [[3,4,7,7],[11,3,13,6],[12,10,16,11],[1,10,6,11]].forEach(a => box('forest', ...a));
-  [[9,1,11,1],[17,6,18,7]].forEach(a => box('hill', ...a));
-  box('water', 9, 4, 9, 11);
-  [[2,9,17,9],[15,2,15,8],[2,2,18,2],[2,3,2,8]].forEach(a => box('road', ...a));
+  placeElfCastles(0);
+  const w = 35, h = 21, terrain = drawnTerrain(DRAWN_ROWS[5]);
   const castle = (entry, description, guard) => site(entry.name, 'stronghold', description, guard);
   const places = {
-    '2,9': { ...castle(ELF_CASTLES[0], 'El único bastión que te abre sus puertas, por el anillo del consejero.'), art: ELF_ART },
-    '17,9': { ...castle(ELF_CASTLES[1], 'Murallas entre árboles viejos.', 'roots'), art: ELF_ART },
-    '15,5': { ...castle(ELF_CASTLES[2], 'Vados estrechos y arqueros en cada orilla.', 'river'), art: ELF_ART },
-    '6,2': { ...castle(ELF_CASTLES[3], 'El más fuerte. Desde sus torres se ve todo el bosque.', 'lookout'), art: ELF_ART },
-    '18,2': { name: 'Camino de Hydro', type: 'closed', description: 'Cerrado hasta que los tres castillos hayan caído.' },
-    '12,9': site('Guardia del bosque', 'orcCamp', 'Arqueros que no quieren preguntas.', 'elfWatch1'),
-    '15,3': site('Guardia del vado', 'orcCamp', 'Vigilan el paso al norte.', 'elfWatch2'),
-    '4,9': site('Arroyo de oro', 'gold', 'Pepitas entre las raíces.'),
-    '13,2': site('Mina antigua', 'gold', 'Abandonada desde hace generaciones.'),
-    '7,8': site('Tala permitida', 'wood', 'Árboles marcados para caer.'),
-    '2,4': site('Cantera blanca', 'stone', 'La piedra de los viejos muros.'),
-    '14,8': site('Manantial de esencia', 'essence', 'El agua brilla por la noche.'),
-    '5,8': { name: 'Ofrenda del camino', type: 'chest', gold: 400, description: 'Dejada para un viajero.' },
-    '10,2': { name: 'Arca escondida', type: 'chest', gold: 500, description: 'Con un sello borrado.' },
-    '18,4': { name: 'Leña seca', type: 'pile', resource: 'wood', amount: 5, description: 'Lista para una obra.' }
+    '3,10': { ...castle(ELF_CASTLES[0], 'El único bastión que te abre sus puertas, por el anillo del consejero.'), art: ELF_ART },
+    '18,17': { ...castle(ELF_CASTLES[1], 'Murallas entre árboles viejos.', 'roots'), art: ELF_ART },
+    '20,10': { ...castle(ELF_CASTLES[2], 'Vados estrechos y arqueros en cada orilla.', 'river'), art: ELF_ART },
+    '14,3': { ...castle(ELF_CASTLES[3], 'El más fuerte. Desde sus torres se ve todo el bosque.', 'lookout'), art: ELF_ART },
+    '32,2': { name: 'Camino de Hydro', type: 'closed', description: 'Cerrado hasta que los tres castillos hayan caído.' },
+    '12,16': site('Guardia del bosque', 'orcCamp', 'Arqueros que no quieren preguntas.', 'elfWatch1'),
+    '20,6': site('Guardia del vado', 'orcCamp', 'Vigilan el paso al norte.', 'elfWatch2'),
+    '5,9': site('Arroyo de oro', 'gold', 'Pepitas entre las raíces.'),
+    '27,7': site('Mina antigua', 'gold', 'Abandonada desde hace generaciones.'),
+    '6,17': site('Tala permitida', 'wood', 'Árboles marcados para caer.'),
+    '4,4': site('Cantera blanca', 'stone', 'La piedra de los viejos muros.'),
+    '23,3': site('Manantial de esencia', 'essence', 'El agua brilla por la noche.'),
+    '9,9': { name: 'Ofrenda del camino', type: 'chest', gold: 400, description: 'Dejada para un viajero.' },
+    '12,2': { name: 'Arca escondida', type: 'chest', gold: 500, description: 'Con un sello borrado.' },
+    '27,15': { name: 'Leña seca', type: 'pile', resource: 'wood', amount: 5, description: 'Lista para una obra.' }
   };
   return { w, h, locations: places, terrain };
 }
@@ -481,7 +478,7 @@ function startChapterFive() {
   if (isLieutenant()) swapHeroes();
   returnBenchItems();
   setChapterMap(5);
-  const entry = { x: 2, y: 9 };
+  const entry = elfHome();
   Object.assign(state, {
     chapter: 5, screen: 'map', leader: 'mara', bench: null, hero: { ...entry }, selected: { ...entry }, lastSafePosition: { ...entry },
     destination: null, asleep: false, battle: null, lastBuildDay: {},
@@ -497,7 +494,7 @@ function startChapterFive() {
   state.heroMagic = maxMagic();
   revealAround(entry.x, entry.y);
   for (const castle of ELF_CASTLES) state.revealed.add(castle.at);
-  state.revealed.add('18,2');
+  state.revealed.add('32,2');
   state.visited.add(key(entry.x, entry.y));
   mapCamera.mode = 'near'; centerMapAt(entry.x, entry.y);
   renderMap(); showScreen('map'); saveGame(true);
@@ -552,7 +549,7 @@ function chapterFiveGoals() {
   const taken = elfTaken();
   return [
     ...HOSTILE_ELF.map(castle => ({ done: Boolean(state.flags[castle.flag]), text: `Toma el ${castle.name}`, next: `${castle.name}: ${castle.id === 'lookout' ? 'al noroeste, el más fuerte.' : castle.id === 'river' ? 'al este, junto al vado.' : 'al sureste, cruzando el puente.'}`, target: castle.at })),
-    { done: Boolean(state.flags.chapterFiveDone), text: 'Sigue a Hydro', next: taken < 3 ? 'Faltan castillos.' : 'El camino del noreste está abierto.', target: '18,2' }
+    { done: Boolean(state.flags.chapterFiveDone), text: 'Sigue a Hydro', next: taken < 3 ? 'Faltan castillos.' : 'El camino del noreste está abierto.', target: '32,2' }
   ];
 }
 function renderChapterFiveObjectives() {

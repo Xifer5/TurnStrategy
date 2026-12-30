@@ -70,10 +70,10 @@ function setChapterMap(chapter) {
 function homeBase() {
   if (state.chapter === 0) return skirmishHome();
   if (hordeChapter()) return hordeHome();
-  if (elfChapter()) return { x: 2, y: 9 };
+  if (elfChapter()) return elfHome();
   if (state.chapter === 7) return sevenHome();
   if (state.chapter === 8) return eightHome();
-  if (state.chapter === 4) return { x: 10, y: 5 };
+  if (state.chapter === 4) return { x: 17, y: 10 };
   if (state.chapter === 3) return { x: 6, y: 9 };
   if (state.chapter !== 2) return { x: 2, y: 4 };
   return state.flags.gateTaken ? { x: 6, y: 9 } : { x: 1, y: 9 };
@@ -189,11 +189,11 @@ function takeStronghold(id) {
   if (state.chapter === 0) { state.skirmish.owners[id] = skirmishPlayer().id; return; }
   if (elfChapter() || state.chapter >= 7) return;
   syncChief();
-  revealAround(10, 11);
-  revealAround(12, 2);
+  revealAround(12, 14);
+  revealAround(12, 3);
   if (state.flags.corralsTaken && state.flags.forgeTaken) {
     syncBridge();
-    revealAround(16, 7);
+    revealAround(20, 9);
     playScene('bridgeOpen');
   }
 }

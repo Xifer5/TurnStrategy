@@ -92,7 +92,7 @@ function showCastleDetail({ title, art, description, facts, action, reason, conf
 function heroAtCastle() {
   const here = key(state.hero.x, state.hero.y);
   // En el IV, Cantoalba está en otra casilla y entrar cuesta una jornada.
-  return state.chapter === 4 ? here === '2,5' && state.clan.four.visits.includes('home') : state.chapter === 1 && here === '2,4';
+  return state.chapter === 4 ? here === '5,11' && state.clan.four.visits.includes('home') : state.chapter === 1 && here === '2,4';
 }
 function scaledCost(cost, amount) {
   return Object.fromEntries(Object.entries(cost).map(([resource, value]) => [resource, value * amount]));
