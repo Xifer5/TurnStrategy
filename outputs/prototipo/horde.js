@@ -216,6 +216,8 @@ function hordeMap(chapter) {
     line('plains', x, trunk, x, y);
     if (x > far) line('plains', far, trunk, x, trunk);
   }
+  // Lejos de la salida, a lo largo del camino principal.
+  roadFinds(places, terrain, Array.from({ length: far - 7 }, (_, i) => [i + 7, trunk]), chapter, 4);
   return { w, h, locations: places, terrain };
 }
 

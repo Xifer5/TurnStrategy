@@ -532,7 +532,7 @@ function renderLocation() {
 }
 function gather(resource, amount, k) {
   state.resources[resource] += amount; state.gathered.add(k); state.visited.add(k);
-  notify(`Recolectaste ${amount} de ${resource === 'wood' ? 'madera' : 'piedra'}.`); renderMap(); saveGame(true);
+  notify(`Recolectaste ${amount} de ${{ wood: 'madera', stone: 'piedra', gold: 'oro', essence: 'esencia' }[resource]}.`); renderMap(); saveGame(true);
 }
 function claimSite(k) {
   const loc = locations[k], site = resourceSites[loc?.type];

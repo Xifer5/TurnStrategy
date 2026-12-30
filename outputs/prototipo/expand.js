@@ -27,6 +27,24 @@ function wildCamp(chapter, index, people, rank) {
   return { name, type: 'orcCamp', guard: id, description: 'Opcional: guardan su botín y no van a moverse.' };
 }
 
+// Hallazgos junto al camino, para que las marchas largas tengan algo que ver. No tocan la trama.
+const ROAD_FINDS = [
+  ['Carreta volcada', 'wood', 4, 'Los ejes siguen buenos. Quien la llevaba se fue a pie.'],
+  ['Mojón caído', 'stone', 4, 'Marcaba una frontera que ya nadie discute. La piedra todavía sirve.'],
+  ['Alforja perdida', 'gold', 250, 'Dentro hay monedas y una carta sin terminar.'],
+  ['Hoguera fría', 'wood', 3, 'Alguien durmió aquí deprisa y dejó la leña cortada.'],
+  ['Piedra que late', 'essence', 1, 'Está tibia, aunque lleva la mañana a la sombra.'],
+  ['Ofrenda junto al camino', 'gold', 150, 'Unas monedas bajo tres piedras apiladas, para quien venga con más necesidad.']
+];
+function roadFinds(locations, terrain, spots, chapter, count) {
+  const free = spots.filter(([x, y]) => terrain[`${x},${y}`] === 'road' && !locations[`${x},${y}`]);
+  for (let i = 0; i < count && free.length >= count; i++) {
+    const [x, y] = free[Math.floor((i + 0.5) * free.length / count)];
+    const [name, resource, amount, description] = ROAD_FINDS[(chapter + i) % ROAD_FINDS.length];
+    locations[`${x},${y}`] = { name, type: 'pile', resource, amount, description };
+  }
+}
+
 // La horda dibuja sus propios mapas grandes (horde.js).
 function expandMap(map, chapter) {
   const growth = MAP_GROWTH[chapter];
@@ -114,5 +132,6 @@ function expandMap(map, chapter) {
     else if (kind === 'pile') locations[k] = { name: 'Acopio abandonado', type: 'pile', resource: index % 4 < 2 ? 'wood' : 'stone', amount: 4 + rank, description: 'Alguien lo juntó y no volvió.' };
     else if (people) locations[k] = wildCamp(chapter, camp++, people, rank);
   });
+  roadFinds(locations, terrain, road.filter(([x, y]) => x > oldW || y > oldH), chapter, 3);
   return { w, h, terrain, locations };
 }
