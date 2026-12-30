@@ -291,3 +291,6 @@
 .map-walker > * { position: static !important; display: block; width: 100% !important; height: 100% !important; margin: 0 !important; translate: none !important; }
 .map-walk-shield { position: fixed; inset: 0; z-index: 61; cursor: pointer; }
 .map-grid.walking .hero-tile > .unit-sprite:not(.enemy-map-avatar) { visibility: hidden; }
+/* El enemigo en marcha lleva un halo rojo. */
+.map-walker.enemy { filter: drop-shadow(0 0 5px #d8452f) drop-shadow(0 4px 3px #000a); }
+.map-grid .tile.enemy-arriving > .unit-sprite, .map-grid .tile.enemy-arriving > .map-place-art.map-place-raid, .map-grid .tile.enemy-arriving > .map-place-badge.hostile { visibility: hidden; }

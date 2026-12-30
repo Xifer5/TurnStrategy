@@ -1,5 +1,15 @@
 // El héroe camina casilla a casilla. Solo es lo que se ve: las reglas se aplican al llegar.
 let mapWalking = null;
+// Recorridos de los enemigos durante el cambio de día: se apuntan al mover y se ven después.
+let enemyTrails = [];
+// Devuelve la función que apunta cada paso de `mover`. `guard` dice qué ejército lleva.
+function trackEnemy(mover, guard) {
+  let avatar;
+  try { avatar = garrisonFor(guard).avatar; } catch { return () => {}; }
+  const trail = { avatar, path: [{ x: mover.x, y: mover.y }] };
+  enemyTrails.push(trail);
+  return () => trail.path.push({ x: mover.x, y: mover.y });
+}
 // ¿Queda la casilla dentro de la vista, con una de margen? Si no, la cámara la sigue.
 function mapNearView(x, y) {
   if (mapCamera.mode === 'all') return true;
@@ -64,4 +74,69 @@ async function walkHero(steps, done) {
     state.hero = origin;
   }
   done();
+}
+// Los enemigos recorren sus pasos. Devuelve false si no hay nada que enseñar.
+function playEnemyWalk(done) {
+  const trails = enemyTrails.filter(trail => trail.path.length > 1);
+  enemyTrails = [];
+  if (!trails.length || typeof mapGrid.animate !== 'function' || reducedMotion() || !mapGrid.getBoundingClientRect().width) return false;
+  walkEnemies(trails).finally(done);
+  return true;
+}
+async function walkEnemies(trails) {
+  const shield = document.createElement('div');
+  shield.className = 'map-walk-shield';
+  let skipped = false, current = null, walker = null, hidden = null;
+  const skip = event => { event.preventDefault(); event.stopPropagation(); skipped = true; current?.finish(); };
+  shield.addEventListener('pointerdown', skip);
+  window.addEventListener('keydown', skip, true);
+  document.body.append(shield);
+  mapWalking = shield;
+  // La figura de verdad, ya en su destino, se oculta mientras camina la copia.
+  const draw = () => {
+    renderMap();
+    if (hidden && (hidden.x !== state.hero.x || hidden.y !== state.hero.y)) tileRefs.get(key(hidden.x, hidden.y))?.classList.add('enemy-arriving');
+  };
+  try {
+    for (const trail of trails) {
+      if (skipped) break;
+      const [first] = trail.path;
+      hidden = trail.path[trail.path.length - 1];
+      if (!mapNearView(first.x, first.y)) centerMapAt(first.x, first.y);
+      draw();
+      walker = document.createElement('div');
+      walker.className = 'map-walker enemy';
+      walker.append(unitSprite(trail.avatar));
+      document.body.append(walker);
+      const spot = ({ x, y }) => {
+        const rect = tileRefs.get(key(x, y))?.getBoundingClientRect();
+        return rect && { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` };
+      };
+      Object.assign(walker.style, spot(first));
+      // Un instante quieto para que el ojo lo encuentre.
+      await new Promise(resolve => setTimeout(resolve, 260));
+      let from = first;
+      for (const step of trail.path.slice(1)) {
+        if (skipped) break;
+        if (!mapNearView(step.x, step.y)) { centerMapAt(step.x, step.y); draw(); }
+        const start = spot(from), end = spot(step);
+        if (!start || !end) break;
+        if (step.x !== from.x) walker.firstChild.style.scale = `${step.x < from.x ? -1 : 1} 1`;
+        Object.assign(walker.style, end);
+        current = walker.animate([start, end], { duration: 190, easing: 'linear' });
+        await Promise.race([current.finished.catch(() => {}), new Promise(resolve => setTimeout(resolve, 310))]);
+        from = step;
+      }
+      if (!skipped) await new Promise(resolve => setTimeout(resolve, 220));
+      walker.remove();
+    }
+  } finally {
+    window.removeEventListener('keydown', skip, true);
+    walker?.remove();
+    shield.remove();
+    mapWalking = null;
+    hidden = null;
+    centerMapAt(state.hero.x, state.hero.y);
+    renderMap();
+  }
 }

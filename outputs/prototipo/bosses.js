@@ -60,6 +60,7 @@ function chaseHero(chief, events, name, home) {
   const sites = [...state.ownedSites].map(id => { const [x, y] = id.split(',').map(Number); return { id, x, y }; }).sort((a, b) => far(a) - far(b));
   const prey = heroes[0], goal = prey ? prey.pos : sites[0] || home;
   const path = raidPath(chief, goal);
+  const mark = trackEnemy(chief, chiefLocation().guard);
   for (const step of path.slice(0, CHIEF_SPEED)) {
     const caught = step.x === state.hero.x && step.y === state.hero.y ? 'active' : state.bench && step.x === state.bench.hero.x && step.y === state.bench.hero.y ? 'bench' : '';
     // Se detiene junto al héroe y ataca; los muros de un castillo la frenan.
@@ -71,6 +72,7 @@ function chaseHero(chief, events, name, home) {
     }
     if (inCastle(step)) break;
     chief.x = step.x; chief.y = step.y;
+    mark();
   }
   state.revealed.add(key(chief.x, chief.y));
   const here = key(chief.x, chief.y);

@@ -254,6 +254,8 @@ function rivalMove(events) {
   const route = rivalTarget(rivalRoutes());
   if (route) {
     const blockers = rivalBlockers();
+    const mark = trackEnemy(rival(), 'rival');
+    const go = step => { Object.assign(rival(), { x: step.x, y: step.y }); mark(); };
     let walked = 0;
     for (const step of route.path) {
       // El recargo de los combates sirve para elegir ruta, no para andar.
@@ -261,18 +263,18 @@ function rivalMove(events) {
       if (walked > RIVAL_MOVE) break;
       const at = key(step.x, step.y);
       if (step.x === state.hero.x && step.y === state.hero.y && !blockers.has(at)) {
-        Object.assign(rival(), { x: step.x, y: step.y });
+        go(step);
         events.chief = true;
         events.lines.push(`¡${BOSSES.rival.name} te alcanza!`);
         break;
       }
       if (blockers.has(at)) {
         const castle = skirmishCastles().find(entry => entry.at === at);
-        if (rivalFight(blockers.get(at), events)) Object.assign(rival(), { x: step.x, y: step.y });
-        else if (events.chief && castle) Object.assign(rival(), { x: step.x, y: step.y });
+        if (rivalFight(blockers.get(at), events)) go(step);
+        else if (events.chief && castle) go(step);
         break;
       }
-      Object.assign(rival(), { x: step.x, y: step.y });
+      go(step);
       rivalStep(at, events);
     }
   }

@@ -70,8 +70,10 @@ function moveRaid(events) {
   if (!raid) return;
   raid.target = raidTarget(raid);
   const path = raidPath(raid, raid.target);
+  const mark = trackEnemy(raid, 'raid');
   for (const step of path.slice(0, RAID_SPEED)) {
     raid.x = step.x; raid.y = step.y;
+    mark();
     if (step.x === state.hero.x && step.y === state.hero.y) { events.fight = true; break; }
   }
   state.revealed.add(key(raid.x, raid.y));
@@ -127,6 +129,7 @@ function endDay() {
   for (const [resource, amount] of Object.entries(production)) state.resources[resource] += amount;
   const newWeek = Math.floor((state.day - 1) / 7) > previousWeek;
   const events = { lines: [], fight: false };
+  enemyTrails = [];
   if (newWeek) {
     const before = { ...state.recruitStock };
     // Cantoalba es el castillo de los capítulos I y IV.
@@ -150,8 +153,11 @@ function endDay() {
   revealAround(state.hero.x, state.hero.y);
   renderMap(); saveGame(true);
   if (newWeek && typeof autosaveWeek === 'function') autosaveWeek();
-  maybeIncident();
-  showDayReport(newWeek, [...sources, ...events.lines], events.fight, events.chief);
+  const report = () => {
+    maybeIncident();
+    showDayReport(newWeek, [...sources, ...events.lines], events.fight, events.chief);
+  };
+  if (!playEnemyWalk(report)) report();
 }
 function showDayReport(newWeek, lines, fight, chief) {
   const dialog = document.querySelector('#day-report');
