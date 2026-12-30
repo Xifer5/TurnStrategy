@@ -71,7 +71,8 @@ function chapterTwoMap() {
 }
 function setChapterMap(chapter) {
   applyChapterHero(chapter);
-  const map = chapter === 0 ? skirmishMap() : chapter >= 14 ? hordeMap(chapter) : chapter === 8 ? chapterEightMap() : chapter === 7 ? chapterSevenMap() : chapter === 6 ? chapterSixMap() : chapter === 5 ? chapterFiveMap() : chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
+  const base = chapter === 0 ? skirmishMap() : chapter >= 14 ? hordeMap(chapter) : chapter === 8 ? chapterEightMap() : chapter === 7 ? chapterSevenMap() : chapter === 6 ? chapterSixMap() : chapter === 5 ? chapterFiveMap() : chapter === 4 ? chapterFourMap() : chapter === 3 ? chapterThreeMap() : chapter === 2 ? chapterTwoMap() : CHAPTER_ONE_MAP;
+  const map = expandMap(base, chapter);
   W = map.w; H = map.h;
   document.querySelector('#map-dialog-title').textContent = chapter === 0 ? state.skirmish.map.nombre : chapter >= 14 ? HORDE[chapter].region : chapter === 8 ? 'El reino' : chapter === 7 ? 'La grieta' : chapter >= 5 ? 'El bosque élfico' : chapter === 4 ? 'La ciudadela' : chapter === 3 ? 'Las Tierras Calladas' : chapter === 2 ? 'Tierras de los clanes' : 'Mapa de Cantoalba';
   for (const target of [locations, terrainOverrides]) for (const k of Object.keys(target)) delete target[k];

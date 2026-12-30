@@ -201,6 +201,7 @@ function startHordeChapter(chapter) {
   Object.assign(state.clan, { chief: null, takenDays: [], horde: { day: state.day }, morale: Math.max(1, state.clan.morale ?? 0) });
   Object.assign(state.flags, { pendingEnding: false, hordeBase: true, hordeDone: false, ...Object.fromEntries(hordeFlags(data).map(flag => [flag, false])) });
   for (const id of data.scenes) state.flags[`scene_${id}`] = false;
+  for (const flag of Object.keys(state.flags)) if (flag.startsWith(`wild_${chapter}_`)) delete state.flags[flag];
   takeStronghold(castle);
   state.move = maxMove();
   state.heroMagic = maxMagic();

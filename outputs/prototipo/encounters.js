@@ -141,7 +141,7 @@ function endBattle(result) {
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);
     if (state.chapter === 8) afterEightBattle(b.scenario);
-    if (hordeChapter()) state.flags.pendingEnding = true;
+    if (hordeChapter() && !b.scenario.startsWith('wild')) state.flags.pendingEnding = true;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;

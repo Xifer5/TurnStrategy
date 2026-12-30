@@ -143,7 +143,7 @@ test('la crónica cuenta solo lo ya vivido y no adelanta la maldición', ({ run 
 
 test('el capítulo II llega con la expedición, sus reclutas y la moral del clan', ({ run }) => {
   run("state.army.spearmen = 2; state.army.archers = 0; state.army.swordsmen = 0; state.resources.gold = 5000; state.flags.chapterComplete = true; startChapterTwo();");
-  assert.strictEqual(run("[W, H, state.chapter, state.resources.gold, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '24,14,2,1000,24,16,8');
+  assert.strictEqual(run("[W, H, state.chapter, state.resources.gold, state.army.spearmen, state.army.archers, state.army.swordsmen].join()"), '30,18,2,1000,24,16,8');
   assert.strictEqual(run("hostileEncounter(locations['6,7'])"), 'gate1');
   assert(run("pathTo(6, 7, Infinity) !== null && pathTo(17, 7, Infinity) === null"));
   run("state.hero = { x: 6, y: 7 }; startBattle('gate1'); endBattle('victory');");
@@ -151,7 +151,7 @@ test('el capítulo II llega con la expedición, sus reclutas y la moral del clan
   run("state.army.clanRaiders = 10; state.clan.recruitDay = state.day; startBattle('clanRoad1');");
   assert.strictEqual(run("CombatRules.moraleOf(state.battle, state.battle.units.find(u => u.kind === 'clanRaiders'))"), -1);
   run("endBattle('retreat'); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
-  assert.strictEqual(run("[W, state.chapter, state.army.clanRaiders > 0, state.clan.morale].join()"), '24,2,true,-1');
+  assert.strictEqual(run("[W, state.chapter, state.army.clanRaiders > 0, state.clan.morale].join()"), '30,2,true,-1');
   run("state.day += 1; maybeIncident(); resolveIncident('stay');");
   assert.strictEqual(run("[state.clan.incident, state.clan.morale].join()"), 'stay,0');
 });
@@ -361,7 +361,7 @@ test('los hechizos nuevos hacen lo que dicen', ({ run }) => {
 
 test('capítulo V: castillos élficos, Confianza, capitana y final', ({ run }) => {
   run('startChapterFiveDirect(); sceneQueue.length = 0;');
-  assert(run("state.chapter === 5 && trust() === 2 && W === 20 && LIEUTENANT.name === 'Capitana Ilvane'"));
+  assert(run("state.chapter === 5 && trust() === 2 && W === 35 && LIEUTENANT.name === 'Capitana Ilvane'"));
   run('openStronghold();');
   assert(run("cityData().name === 'Bastión del Anillo' && cityData().present() && cityData().units.length === 6 && castleIncome() === 500"));
   run("showScreen('map');");
@@ -550,6 +550,36 @@ test('rama de la horda: el VIII con castillos a elegir y su epílogo', ({ run })
   assert(run("state.flags.scene_c8hPawn && !state.flags.scene_c8Pawn"));
   run("startChapterEightDirect(); sceneQueue.length = 0;");
   assert(run("!state.flags.choseStay && takenStrongholds().length === 2 && clanCity('pass8').look === 'human'"), 'la rama de las reliquias sigue igual');
+});
+
+test('cada capítulo tiene un mapa mayor, sin atajos y con todo alcanzable', ({ run }) => {
+  run(`var probe = chapter => {
+    setChapterMap(chapter);
+    const [w, h, , , start] = MAP_GROWTH[chapter];
+    const seen = new Set([start]), queue = [start.split(',').map(Number)];
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      for (const [x, y] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+        const k = x + ',' + y;
+        if (x < 0 || y < 0 || x >= W || y >= H || seen.has(k) || ['mountain', 'water'].includes(terrainAt(x, y))) continue;
+        seen.add(k); queue.push([x, y]);
+      }
+    }
+    const fresh = Object.keys(locations).filter(k => { const [x, y] = k.split(',').map(Number); return x > MAP_GROWTH[chapter].old[0] || y > MAP_GROWTH[chapter].old[1]; });
+    return { size: W === w && H === h, fresh: fresh.length, lost: fresh.filter(k => !seen.has(k)).join(' ') };
+  };
+  const old = { 1: [20, 12], 2: [24, 14], 3: [24, 14], 4: [15, 11], 5: [20, 12], 6: [20, 12], 7: [20, 13], 8: [22, 14], 14: [20, 13], 15: [20, 13], 16: [20, 13], 17: [20, 13] };
+  for (const [chapter, size] of Object.entries(old)) MAP_GROWTH[chapter].old = size;`);
+  let previous = 0;
+  for (const chapter of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const result = JSON.parse(run(`JSON.stringify(probe(${chapter}))`));
+    assert(result.size && result.fresh >= 6, `capítulo ${chapter}: ${JSON.stringify(result)}`);
+    assert.strictEqual(result.lost, '', `capítulo ${chapter}: sitios sin camino`);
+    const area = run('W * H');
+    assert(area > previous, `el ${chapter} es mayor que el anterior`);
+    previous = area;
+  }
+  for (const chapter of [14, 15, 16, 17]) assert.strictEqual(JSON.parse(run(`JSON.stringify(probe(${chapter}))`)).lost, '', `horda ${chapter}`);
 });
 
 test('formato de mapa: el capítulo I es válido y los mapas rotos se rechazan', ({ run }) => {

@@ -1,0 +1,115 @@
+// Mapas cada vez más grandes. Lo ya escrito no se mueve: la tierra nueva se añade al este y al
+// sur, detrás de un muro con una sola puerta, con minas, cofres y campamentos opcionales.
+
+// capítulo: [ancho, alto, orden en la campaña, pueblo de los campamentos, casilla de partida]
+const MAP_GROWTH = {
+  1: [26, 16, 1, 'raiders', '2,4'], 2: [30, 18, 2, 'clans', '1,7'], 3: [32, 19, 3, 'clans', '7,7'],
+  4: [34, 20, 4, null, '10,5'], 5: [35, 21, 5, 'raiders', '2,9'], 6: [37, 22, 6, 'raiders', '2,9'],
+  7: [39, 23, 7, 'demons', '9,2'], 8: [40, 24, 8, 'demons', '3,10'],
+  14: [34, 20, 4, 'clans', '2,6'], 15: [35, 21, 5, 'dwarves', '2,6'], 16: [37, 22, 6, 'dwarves', '2,6'], 17: [39, 23, 7, 'demons', '2,6']
+};
+// Donde se llega con poco ejército, los campamentos son más pequeños.
+const WILD_SIZE = { 14: 12 };
+const WILD_GUARDS = {
+  raiders: { names: ['Bandidos del monte', 'Desertores armados', 'Salteadores'], build: n => factionEncounter('orc', [['raiders', n], ['warArchers', Math.ceil(n / 2)]]) },
+  clans: { names: ['Clan sin amo', 'Cazadores de la linde', 'Exiliados'], build: n => factionEncounter('orc', [['raiders', n], ['warArchers', Math.ceil(n / 2)], ['boarRiders', Math.ceil(n / 5)]]) },
+  dwarves: { names: ['Buscadores armados', 'Guardia olvidada', 'Mineros rebeldes'], build: n => dwarfTroops([['dwarfWarriors', n], ['dwarfCrossbows', Math.ceil(n / 2)]]) },
+  demons: { names: ['Rezagados del abismo', 'Jauría suelta', 'Saqueo demoníaco'], build: n => demonTroops([['demonImp', n], ['demonHound', Math.ceil(n / 2)]]) }
+};
+
+function expandMap(map, chapter) {
+  const growth = MAP_GROWTH[chapter];
+  if (!growth) return map;
+  const [w, h, rank, people, start] = growth;
+  const oldW = map.w, oldH = map.h, terrain = { ...map.terrain }, locations = { ...map.locations };
+  const at = (x, y) => `${x},${y}`;
+  const ground = (x, y) => terrain[at(x, y)] || terrainAt(x, y);
+  const solid = (x, y) => ['mountain', 'water'].includes(ground(x, y));
+  const shut = loc => loc && (loc.guard || ['closed', 'stronghold', 'tower'].includes(loc.type));
+  // Lo que ya se alcanza andando desde la partida, sin vencer a nadie.
+  const reach = () => {
+    const seen = new Set([start]), queue = [start.split(',').map(Number)];
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      for (const [x, y] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+        const k = at(x, y);
+        if (x < 0 || y < 0 || x >= oldW || y >= oldH || seen.has(k) || solid(x, y) || shut(map.locations[k])) continue;
+        seen.add(k);
+        queue.push([x, y]);
+      }
+    }
+    return seen;
+  };
+  // La puerta: el hueco más corto en el borde que no abre ningún atajo dentro del mapa antiguo.
+  const before = reach();
+  const doors = [
+    ...Array.from({ length: oldH - 2 }, (_, i) => ({ wall: [oldW, i + 1], step: [-1, 0] })),
+    ...Array.from({ length: oldW - 2 }, (_, i) => ({ wall: [i + 1, oldH], step: [0, -1] }))
+  ];
+  let gate = null;
+  for (const door of doors) {
+    const carve = [];
+    let [x, y] = [door.wall[0] + door.step[0], door.wall[1] + door.step[1]];
+    while (x > 0 && y > 0 && ground(x, y) === 'mountain' && !map.locations[at(x, y)]) { carve.push(at(x, y)); x += door.step[0]; y += door.step[1]; }
+    if (!before.has(at(x, y))) continue;
+    const saved = carve.map(k => terrain[k]);
+    carve.forEach(k => { terrain[k] = 'road'; });
+    const after = reach();
+    carve.forEach((k, i) => { terrain[k] = saved[i]; });
+    if ([...after].some(k => !before.has(k) && !carve.includes(k))) continue;
+    if (!gate || carve.length < gate.carve.length) gate = { ...door, carve };
+  }
+  if (!gate) return map;
+
+  // Terreno nuevo: llanura con bosques, lomas y peñas repetibles.
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (x < oldW && y < oldH) continue;
+    const n = (Math.floor(x / 2) * 31 + Math.floor(y / 2) * 17 + chapter * 7) % 11;
+    terrain[at(x, y)] = x === w - 1 || y === h - 1 ? 'mountain' : n < 2 ? 'forest' : n === 2 ? 'hill' : n === 3 ? 'mountain' : 'plains';
+  }
+  for (let x = 0; x <= oldW; x++) terrain[at(x, oldH)] = 'mountain';
+  for (let y = 0; y <= oldH; y++) terrain[at(oldW, y)] = 'mountain';
+  for (const k of [at(...gate.wall), ...gate.carve]) terrain[k] = 'road';
+
+  // Un camino en ele recorre la tierra nueva.
+  const ry = oldH + 1 + Math.floor((h - oldH - 3) / 2), cx = oldW + 1 + Math.floor((w - oldW - 3) / 2);
+  const road = [];
+  for (let x = 2; x <= cx; x++) road.push([x, ry]);
+  for (let y = ry - 1; y >= 2; y--) road.push([cx, y]);
+  const [gx, gy] = gate.wall;
+  const spur = gx === oldW
+    ? Array.from({ length: cx - oldW }, (_, i) => [oldW + 1 + i, gy])
+    : Array.from({ length: ry - oldH }, (_, i) => [gx, oldH + 1 + i]);
+  for (const [x, y] of [...road, ...spur]) terrain[at(x, y)] = 'road';
+
+  // Sitios junto al camino, repartidos de punta a punta.
+  const camps = people ? WILD_GUARDS[people] : null;
+  const plan = ['mine', 'chest', 'camp', 'pile', 'mine', 'chest', 'camp', 'mine', 'pile', 'chest', 'camp', 'mine', 'chest', 'camp'].slice(0, 5 + rank);
+  const mines = [['Veta apartada', 'gold'], ['Talas lejanas', 'wood'], ['Cantera del confín', 'stone'], ['Grieta azul', 'essence']];
+  let mine = 0, camp = 0;
+  plan.forEach((kind, index) => {
+    const [x, y] = road[Math.floor((index + 0.5) * road.length / plan.length)];
+    // Arriba o abajo del tramo horizontal; a los lados del vertical, alternando.
+    const side = index % 2 ? 1 : -1;
+    let px = x, py = y;
+    if (y === ry && x < cx) py = y + side; else px = x + side;
+    let k = at(px, py);
+    if (locations[k] || px >= w - 1 || py >= h - 1 || (px <= oldW && py <= oldH)) { px = x; py = y; k = at(px, py); }
+    if (locations[k]) return;
+    terrain[k] = terrain[k] === 'road' ? 'road' : 'plains';
+    if (kind === 'mine') {
+      const [name, type] = mines[mine++ % mines.length];
+      locations[k] = { name, type, description: 'En tierras que nadie ha reclamado.' };
+    } else if (kind === 'chest') locations[k] = { name: 'Cofre perdido', type: 'chest', gold: 300 + rank * 150, description: 'Lejos de todo camino conocido.' };
+    else if (kind === 'pile') locations[k] = { name: 'Acopio abandonado', type: 'pile', resource: index % 4 < 2 ? 'wood' : 'stone', amount: 4 + rank, description: 'Alguien lo juntó y no volvió.' };
+    else if (camps) {
+      const id = `wild_${chapter}_${camp}`, name = camps.names[camp++ % camps.names.length];
+      enemyGarrisons[id] = camps.build((WILD_SIZE[chapter] || 8 + rank * 5) + camp * 3);
+      encounterFlags[id] = id;
+      rewards[id] = { gold: 400 + rank * 150, essence: camp > 1 ? 1 : 0, text: `${name} ya no cierran el paso.` };
+      CombatRules.addScenario(id, 'orcScouts');
+      locations[k] = { name, type: 'orcCamp', guard: id, description: 'Opcional: guardan su botín y no van a moverse.' };
+    }
+  });
+  return { w, h, terrain, locations };
+}
