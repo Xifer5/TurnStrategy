@@ -72,7 +72,7 @@ const HORDE = {
     army: { clanRaiders: 30, clanArchers: 16, clanBoars: 6 }, resources: { gold: 7000, wood: 20, stone: 20, essence: 5 },
     need: 90,
     foes: [
-      { id: 'h4Clan', at: '15,6', name: 'Clan Garra de Hierro', desc: 'El clan de Vorga. Quien quiera hablar con Kharzug pasa antes por ellos.', title: ['PRUEBA · ANTE LA HORDA', 'El clan de la prueba'],
+      { id: 'h4Clan', at: '30,13', name: 'Clan Garra de Hierro', desc: 'El clan de Vorga. Quien quiera hablar con Kharzug pasa antes por ellos.', title: ['PRUEBA · ANTE LA HORDA', 'El clan de la prueba'],
         troops: () => factionEncounter('orc', [['bonebreakers', 30], ['warArchers', 28], ['boarRiders', 12], ['raiders', 45]]), reward: { gold: 1200, text: 'El otro clan cede. El lord quiere oírte.' },
         boss: { name: 'Vorga', attack: 1, defense: 1, trait: 'Sus tropas pegan y aguantan algo más.' }, step: 'Gana la prueba ante el otro clan', hint: 'Al este, junto a la horda.' }
     ],
@@ -83,11 +83,11 @@ const HORDE = {
     army: { clanRaiders: 46, clanArchers: 28, clanBreakers: 18, clanBoars: 12 }, resources: { gold: 8000, wood: 22, stone: 22, essence: 6 },
    
     foes: [
-      { id: 'h5GateA', at: '9,2', name: 'Puerta del norte', desc: 'Durna manda aquí, y ya esperaba orcos.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del norte'], base: 'gate1',
+      { id: 'h5GateA', at: '16,3', name: 'Puerta del norte', desc: 'Durna manda aquí, y ya esperaba orcos.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del norte'], base: 'gate1',
         troops: () => dwarfTroops([['dwarfWarriors', 36], ['dwarfCrossbows', 18], ['dwarfShields', 12]]), reward: { gold: 900, text: 'La puerta del norte cae. Los supervivientes quedan en tus manos.' }, step: 'Toma la puerta del norte', hint: 'Al norte del camino.' },
-      { id: 'h5GateB', at: '9,10', name: 'Puerta del sur', desc: 'Harlok cierra el otro paso.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del sur'], base: 'towerOne',
+      { id: 'h5GateB', at: '17,17', name: 'Puerta del sur', desc: 'Harlok cierra el otro paso.', title: ['ASEDIO · BURUNHAVOK', 'Puerta del sur'], base: 'towerOne',
         troops: () => dwarfTroops([['dwarfWarriors', 30], ['dwarfCrossbows', 16], ['dwarfShields', 14], ['dwarfRiders', 6]]), reward: { gold: 900, text: 'La puerta del sur cae.' }, step: 'Toma la puerta del sur', hint: 'Al sur del camino.' },
-      { id: 'h5Hold', at: '16,6', name: 'Fortaleza de los pasos', desc: 'Quien mande aquí sabrá adónde ha ido el rey.', title: ['ASEDIO · BURUNHAVOK', 'Fortaleza de los pasos'], base: 'lookout', after: ['h5GateA', 'h5GateB'],
+      { id: 'h5Hold', at: '31,9', name: 'Fortaleza de los pasos', desc: 'Quien mande aquí sabrá adónde ha ido el rey.', title: ['ASEDIO · BURUNHAVOK', 'Fortaleza de los pasos'], base: 'lookout', after: ['h5GateA', 'h5GateB'],
         troops: () => dwarfTroops([['dwarfShields', 24], ['dwarfCrossbows', 24], ['dwarfWarriors', 36], ['dwarfCannon', 2], ['dwarfGolem', 2]]), reward: { gold: 1500, essence: 2, text: 'La fortaleza se rinde.' },
         boss: { name: 'Rógin', attack: 0, defense: 2, gateHp: 1, trait: 'Sus tropas resisten más y la puerta aguanta un golpe extra.' }, step: 'Toma la Fortaleza de los pasos', hint: 'Antes hay que tener las dos puertas.' }
     ],
@@ -98,13 +98,13 @@ const HORDE = {
     army: { clanRaiders: 30, clanArchers: 20, clanBreakers: 12, clanBoars: 8, dwarfWarriors: 20, dwarfCrossbows: 12 }, resources: { gold: 8000, wood: 22, stone: 22, essence: 6 },
    
     foes: [
-      { id: 'h6FortA', at: '9,3', name: 'Bastión del escudo', desc: 'Brinna no ha recibido ningún mensaje; sus órdenes son cerrar el paso.', title: ['ASEDIO · MINASURGHT', 'Bastión del escudo'], base: 'gate1',
+      { id: 'h6FortA', at: '17,3', name: 'Bastión del escudo', desc: 'Brinna no ha recibido ningún mensaje; sus órdenes son cerrar el paso.', title: ['ASEDIO · MINASURGHT', 'Bastión del escudo'], base: 'gate1',
         troops: () => dwarfTroops([['dwarfShields', 24], ['dwarfCrossbows', 20], ['dwarfWarriors', 34]]), reward: { gold: 1000, text: 'El bastión cae. Sus órdenes hablaban de una invasión ya en marcha.' }, step: 'Supera el Bastión del escudo', hint: 'Camino del norte.' },
-      { id: 'h6FortB', at: '11,9', name: 'Bastión de la forja', desc: 'Odrik no cree a una humana que llega con orcos.', title: ['ASEDIO · MINASURGHT', 'Bastión de la forja'], base: 'towerTwo',
+      { id: 'h6FortB', at: '23,18', name: 'Bastión de la forja', desc: 'Odrik no cree a una humana que llega con orcos.', title: ['ASEDIO · MINASURGHT', 'Bastión de la forja'], base: 'towerTwo',
         troops: () => dwarfTroops([['dwarfRiders', 14], ['dwarfCrossbows', 22], ['dwarfShields', 18], ['dwarfCannon', 2], ['dwarfGolem', 3]]), reward: { gold: 1500, essence: 2, text: 'El bastión cae. El camino al rey queda libre.' },
         boss: { name: 'Odrik', attack: 1, defense: 1, trait: 'Sus cañones y ballestas pegan más.' }, step: 'Supera el Bastión de la forja', hint: 'Camino del sur.' }
     ],
-    goal: { at: '16,6', name: 'La cámara de la esmeralda', desc: 'Allí ha llegado el rey enano.', action: 'Alcanzar al rey →', flag: 'h6King', after: ['h6FortA', 'h6FortB'], step: 'Alcanza al rey enano', hint: 'Al fondo, tras los dos bastiones.' },
+    goal: { at: '33,9', name: 'La cámara de la esmeralda', desc: 'Allí ha llegado el rey enano.', action: 'Alcanzar al rey →', flag: 'h6King', after: ['h6FortA', 'h6FortB'], step: 'Alcanza al rey enano', hint: 'Al fondo, tras los dos bastiones.' },
     ending: ['La Gran Esmeralda ha desaparecido. El rey enano está gravemente herido.', 'No habrá guerra entre la horda y los enanos.', 'Orcos y enanos prometen ayuda si Mara descubre quién los manipuló.'], next: 17
   },
   17: {
@@ -112,12 +112,12 @@ const HORDE = {
     army: { clanRaiders: 40, clanArchers: 26, clanBreakers: 16, clanBoars: 10, dwarfWarriors: 16, dwarfCrossbows: 10 }, resources: { gold: 6000, wood: 16, stone: 16, essence: 4 },
    
     foes: [
-      { id: 'h7Demons', at: '8,6', name: 'Sabuesos en el camino', desc: 'No deberían estar tan cerca del reino.', title: ['CAMINO DE VUELTA', 'Demonios en el camino'],
+      { id: 'h7Demons', at: '15,8', name: 'Sabuesos en el camino', desc: 'No deberían estar tan cerca del reino.', title: ['CAMINO DE VUELTA', 'Demonios en el camino'],
         troops: () => demonTroops([['demonHound', 30], ['demonImp', 40]]), reward: { gold: 700, text: 'El camino sigue.' }, step: 'Abre paso entre los demonios', hint: 'Camino adelante.' },
-      { id: 'h7Block', at: '13,6', name: 'El corte del camino', desc: 'Alguien no quiere que llegues.', title: ['CAMINO DE VUELTA', 'El corte del camino'], after: ['h7Demons'],
+      { id: 'h7Block', at: '26,15', name: 'El corte del camino', desc: 'Alguien no quiere que llegues.', title: ['CAMINO DE VUELTA', 'El corte del camino'], after: ['h7Demons'],
         troops: () => demonTroops([['demonBrute', 24], ['demonImp', 50], ['demonWing', 10]]), reward: { gold: 1000, essence: 1, text: 'Al otro lado hay un jinete de la corte.' }, step: 'Rompe el corte del camino', hint: 'Más adelante.' }
     ],
-    goal: { at: '17,6', name: 'Mensajero de la corte', desc: 'Trae noticias del rey.', action: 'Recibir las noticias →', flag: 'h7News', after: ['h7Block'], step: 'Recibe las noticias de la corte', hint: 'Al final del camino.' },
+    goal: { at: '36,19', name: 'Mensajero de la corte', desc: 'Trae noticias del rey.', action: 'Recibir las noticias →', flag: 'h7News', after: ['h7Block'], step: 'Recibe las noticias de la corte', hint: 'Al final del camino.' },
     ending: ['El rey no estaba envenenado: estaba maldecido.', 'Fujur reunió las tres piezas y el rey fue dado por salvado.', 'Los demonios avanzan sobre el reino. Orcos y enanos han prometido ayuda.'], next: 8
   }
 };
@@ -136,6 +136,8 @@ const hordeTitles = () => Object.fromEntries(Object.values(HORDE).flatMap(data =
 const HORDE_AT = '2,6';
 const hordeCastles = () => [{ id: `horde${state.chapter}`, at: HORDE_AT, flag: 'hordeBase', name: hordeData().castle, short: 'Base', art: HORDE_CITY[hordeData().city].art, ...(hordeData().city === 'dwarf' ? { culture: 'dwarf' } : {}) }];
 const hordeHome = () => ({ x: 2, y: 6 });
+// Una partida guardada antes de repartir los objetivos puede quedar sobre una montaña.
+const hordeStranded = () => hordeChapter() && ['mountain', 'water'].includes(terrainAt(state.hero.x, state.hero.y));
 for (const [chapter, data] of Object.entries(HORDE)) {
   CLAN_PREBUILT[`horde${chapter}`] = HORDE_CITY[data.city].prebuilt;
   CLAN_START_STOCK[`horde${chapter}`] = HORDE_CITY[data.city].stock;
@@ -149,35 +151,52 @@ const hordeBlocked = scenario => {
   if (foe.after?.some(flag => !state.flags[flag])) return 'Todavía hay posiciones que cierran el paso.';
   return '';
 };
+// Recursos y campamentos, como fracción del ancho y del alto.
+const HORDE_SITES = [
+  ['mine', .16, .22], ['pile', .10, .78], ['mine', .30, .86], ['camp', .38, .24], ['chest', .08, .12], ['mine', .48, .12],
+  ['chest', .42, .72], ['camp', .56, .80], ['mine', .66, .20], ['pile', .72, .66], ['chest', .90, .88], ['camp', .82, .32],
+  ['mine', .92, .14], ['chest', .62, .44]
+];
 function hordeMap(chapter) {
-  const data = HORDE[chapter], w = 20, h = 13, terrain = {};
+  const data = HORDE[chapter], [w, h, rank, people] = MAP_GROWTH[chapter], terrain = {};
   // Los jefes de la horda aún no tienen retrato pintado: su inicial.
   for (const foe of data.foes) if (foe.boss) PORTRAITS[foe.boss.name] ||= initialPortrait(foe.boss.name[0], '#5a3a1c');
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) terrain[key(x, y)] = 'plains';
-  const box = (kind, x0, y0, x1, y1) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) terrain[key(x, y)] = kind;
-  };
-  [[0,0,19,0],[0,12,19,12],[0,1,0,11]].forEach(a => box('mountain', ...a));
-  [[4,1,5,3],[12,4,13,4],[5,8,6,9],[14,10,16,11]].forEach(a => box('forest', ...a));
-  [[chapter === 17 ? 'hill' : 'mountain', 18, 1, 19, 4], ['hill', 18, 8, 19, 11], ['hill', 6, 4, 7, 4]].forEach(a => box(...a));
-  const spots = [...data.foes.map(foe => foe.at), ...(data.goal ? [data.goal.at] : [])];
-  box('road', 2, 6, 17, 6);
-  for (const at of spots) {
-    const [x, y] = at.split(',').map(Number);
-    box('road', x, Math.min(y, 6), x, Math.max(y, 6));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const n = (Math.floor(x / 2) * 31 + Math.floor(y / 2) * 17 + chapter * 7) % 11;
+    terrain[key(x, y)] = x === 0 || y === 0 || x === w - 1 || y === h - 1 ? 'mountain' : n < 2 ? 'forest' : n === 2 ? 'hill' : n === 3 ? 'mountain' : 'plains';
   }
-  const places = {
-    [HORDE_AT]: { ...site(data.castle, 'stronghold', 'Tu base. Recluta antes de avanzar.'), art: HORDE_CITY[data.city].art },
-    '5,4': site('Mina', 'gold', 'Oro para la marcha.'),
-    '5,10': site('Aserradero', 'wood', 'Madera del camino.'),
-    '12,2': site('Cantera', 'stone', 'Piedra suelta.'),
-    '13,11': site('Veta azul', 'essence', 'Esencia en la roca.'),
-    '2,2': { name: 'Provisiones', type: 'chest', gold: 1200, description: 'Lo que dejó otra columna.' },
-    '17,10': { name: 'Arca olvidada', type: 'chest', gold: 1200, description: 'Nadie volvió a por ella.' }
+  // Un camino principal cruza el mapa y de él salen los ramales.
+  const trunk = Math.floor(h / 2);
+  const line = (kind, x0, y0, x1, y1) => {
+    for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (terrain[key(x, y)] !== 'road') terrain[key(x, y)] = kind;
   };
+  const spots = [...data.foes.map(foe => foe.at), ...(data.goal ? [data.goal.at] : []), data.extra.at].map(at => at.split(',').map(Number));
+  const far = Math.max(...spots.map(([x]) => x));
+  line('road', 2, 6, 3, 6);
+  line('road', 3, 6, 3, trunk);
+  line('road', 3, trunk, far, trunk);
+  for (const [x, y] of spots) line('road', x, trunk, x, y);
+  const places = { [HORDE_AT]: { ...site(data.castle, 'stronghold', 'Tu base. Recluta antes de avanzar.'), art: HORDE_CITY[data.city].art } };
   for (const foe of data.foes) places[foe.at] = site(foe.name, 'tower', foe.desc, foe.id);
   if (data.goal) places[data.goal.at] = site(data.goal.name, 'ruins', data.goal.desc);
   places[data.extra.at] = { ...site(data.extra.name, 'ruins', data.extra.desc), extra: true };
+  const mines = [['Mina', 'gold'], ['Aserradero', 'wood'], ['Cantera', 'stone'], ['Veta azul', 'essence']];
+  let mine = 0, chest = 0, camp = 0;
+  for (const [kind, fx, fy] of HORDE_SITES) {
+    let x = Math.max(2, Math.min(w - 3, Math.round(fx * w)));
+    const y = Math.max(2, Math.min(h - 3, Math.round(fy * h)));
+    while (places[key(x, y)] && x < w - 3) x++;
+    if (places[key(x, y)]) continue;
+    if (kind === 'mine') {
+      const [name, type] = mines[mine++ % mines.length];
+      places[key(x, y)] = site(name, type, 'Nadie la defiende. De momento.');
+    } else if (kind === 'chest') places[key(x, y)] = { name: ['Provisiones', 'Arca olvidada', 'Cofre perdido', 'Tributo sin recoger'][chest++ % 4], type: 'chest', gold: 600 + rank * 100, description: 'Lo que dejó otra columna.' };
+    else if (kind === 'pile') places[key(x, y)] = { name: 'Acopio abandonado', type: 'pile', resource: y > trunk ? 'wood' : 'stone', amount: 4 + rank, description: 'Alguien lo juntó y no volvió.' };
+    else places[key(x, y)] = wildCamp(chapter, camp++, people, rank);
+    // Un paso abierto hasta el camino principal, para que nada quede encerrado.
+    line('plains', x, trunk, x, y);
+    if (x > far) line('plains', far, trunk, x, trunk);
+  }
   return { w, h, locations: places, terrain };
 }
 

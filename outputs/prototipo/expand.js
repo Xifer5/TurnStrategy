@@ -17,9 +17,20 @@ const WILD_GUARDS = {
   demons: { names: ['Rezagados del abismo', 'Jauría suelta', 'Saqueo demoníaco'], build: n => demonTroops([['demonImp', n], ['demonHound', Math.ceil(n / 2)]]) }
 };
 
+// Un guardián opcional: se registra como combate y da su botín una vez.
+function wildCamp(chapter, index, people, rank) {
+  const camps = WILD_GUARDS[people], id = `wild_${chapter}_${index}`, name = camps.names[index % camps.names.length];
+  enemyGarrisons[id] = camps.build((WILD_SIZE[chapter] || 8 + rank * 5) + (index + 1) * 3);
+  encounterFlags[id] = id;
+  rewards[id] = { gold: 400 + rank * 150, essence: index ? 1 : 0, text: `${name} ya no cierran el paso.` };
+  CombatRules.addScenario(id, 'orcScouts');
+  return { name, type: 'orcCamp', guard: id, description: 'Opcional: guardan su botín y no van a moverse.' };
+}
+
+// La horda dibuja sus propios mapas grandes (horde.js).
 function expandMap(map, chapter) {
   const growth = MAP_GROWTH[chapter];
-  if (!growth) return map;
+  if (!growth || chapter >= 14) return map;
   const [w, h, rank, people, start] = growth;
   const oldW = map.w, oldH = map.h, terrain = { ...map.terrain }, locations = { ...map.locations };
   const at = (x, y) => `${x},${y}`;
@@ -83,7 +94,6 @@ function expandMap(map, chapter) {
   for (const [x, y] of [...road, ...spur]) terrain[at(x, y)] = 'road';
 
   // Sitios junto al camino, repartidos de punta a punta.
-  const camps = people ? WILD_GUARDS[people] : null;
   const plan = ['mine', 'chest', 'camp', 'pile', 'mine', 'chest', 'camp', 'mine', 'pile', 'chest', 'camp', 'mine', 'chest', 'camp'].slice(0, 5 + rank);
   const mines = [['Veta apartada', 'gold'], ['Talas lejanas', 'wood'], ['Cantera del confín', 'stone'], ['Grieta azul', 'essence']];
   let mine = 0, camp = 0;
@@ -102,14 +112,7 @@ function expandMap(map, chapter) {
       locations[k] = { name, type, description: 'En tierras que nadie ha reclamado.' };
     } else if (kind === 'chest') locations[k] = { name: 'Cofre perdido', type: 'chest', gold: 300 + rank * 150, description: 'Lejos de todo camino conocido.' };
     else if (kind === 'pile') locations[k] = { name: 'Acopio abandonado', type: 'pile', resource: index % 4 < 2 ? 'wood' : 'stone', amount: 4 + rank, description: 'Alguien lo juntó y no volvió.' };
-    else if (camps) {
-      const id = `wild_${chapter}_${camp}`, name = camps.names[camp++ % camps.names.length];
-      enemyGarrisons[id] = camps.build((WILD_SIZE[chapter] || 8 + rank * 5) + camp * 3);
-      encounterFlags[id] = id;
-      rewards[id] = { gold: 400 + rank * 150, essence: camp > 1 ? 1 : 0, text: `${name} ya no cierran el paso.` };
-      CombatRules.addScenario(id, 'orcScouts');
-      locations[k] = { name, type: 'orcCamp', guard: id, description: 'Opcional: guardan su botín y no van a moverse.' };
-    }
+    else if (people) locations[k] = wildCamp(chapter, camp++, people, rank);
   });
   return { w, h, terrain, locations };
 }

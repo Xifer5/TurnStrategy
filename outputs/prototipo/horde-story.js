@@ -179,13 +179,13 @@ Object.assign(SCENES, {
 // Qué se ve al llegar, tras cada victoria o meta, y en el desvío opcional.
 const HORDE_STORY = {
   14: { open: ['h4Arrive', 'h4Letter', 'h4Vorga'], after: { h4Clan: ['h4Yield', 'h4Audience'] },
-    extra: { at: '8,9', name: 'Campamento de los que se quedaron', desc: 'Humo pequeño lejos de la horda.', action: 'Acercarse →', scene: 'h4Families', reward: { gold: 800 }, text: 'Ghazza te da lo que la horda no pudo cargar.' } },
+    extra: { at: '9,16', name: 'Campamento de los que se quedaron', desc: 'Humo pequeño lejos de la horda.', action: 'Acercarse →', scene: 'h4Families', reward: { gold: 800 }, text: 'Ghazza te da lo que la horda no pudo cargar.' } },
   15: { open: ['h5Offer', 'h5Parley'], after: { h5GateA: ['h5GateA'], h5GateB: ['h5GateB'], h5Hold: ['h5Truth', 'h5Message'] },
-    extra: { at: '13,8', name: 'Relevo abandonado', desc: 'Un poste de correo enano sin nadie.', action: 'Registrar →', scene: 'h5Post', reward: { essence: 2 }, text: 'Entre las cosas del correo hay esencia.' } },
+    extra: { at: '27,17', name: 'Relevo abandonado', desc: 'Un poste de correo enano sin nadie.', action: 'Registrar →', scene: 'h5Post', reward: { essence: 2 }, text: 'Entre las cosas del correo hay esencia.' } },
   16: { open: ['h6Arrive', 'h6Brinna'], after: { h6FortA: ['h6FortA'], h6FortB: ['h6Odrik'], h6King: ['h6Ledger', 'h6Emerald', 'h6Pedestal', 'h6Truce'] },
-    extra: { at: '6,2', name: 'La bocamina vieja', desc: 'Alguien vive todavía junto a la galería cerrada.', action: 'Hablar →', scene: 'h6Miner', reward: { stone: 8 }, text: 'Torm te deja la piedra que ya no va a usar.' } },
+    extra: { at: '30,3', name: 'La bocamina vieja', desc: 'Alguien vive todavía junto a la galería cerrada.', action: 'Hablar →', scene: 'h6Miner', reward: { stone: 8 }, text: 'Torm te deja la piedra que ya no va a usar.' } },
   17: { open: ['h7Road', 'h7Count'], after: { h7Demons: ['h7Demons'], h7Block: ['h7Block'], h7News: ['h7News', 'h7Letter', 'h7Thought'] },
-    extra: { at: '10,9', name: 'Aldea sin nadie', desc: 'No sale humo de ninguna casa.', action: 'Entrar →', scene: 'h7Village', reward: { gold: 600, wood: 6 }, text: 'Recoges lo que nadie va a volver a buscar.' } }
+    extra: { at: '8,18', name: 'Aldea sin nadie', desc: 'No sale humo de ninguna casa.', action: 'Entrar →', scene: 'h7Village', reward: { gold: 600, wood: 6 }, text: 'Recoges lo que nadie va a volver a buscar.' } }
 };
 for (const [chapter, story] of Object.entries(HORDE_STORY)) {
   Object.assign(HORDE[chapter], story, {

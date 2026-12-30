@@ -87,6 +87,7 @@ function loadGame(storageKey = SAVE_KEY) {
     state.bench = saved.bench || null;
     state.flags = { ...chapterFlags(), ...(saved.flags || {}) };
     state.resources = { gold: 0, wood: 0, stone: 0, essence: 0, ...saved.resources };
+    if (hordeStranded()) { state.hero = hordeHome(); state.selected = hordeHome(); state.lastSafePosition = hordeHome(); }
     centerMapAt(state.hero.x, state.hero.y);
     lastCityWork = null;
     state.lastBuildDay = { ...saved.lastBuildDay };
