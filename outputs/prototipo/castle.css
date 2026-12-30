@@ -7,7 +7,9 @@
   background: linear-gradient(color-mix(in srgb, var(--ink-900) 20%, transparent), color-mix(in srgb, var(--ink-900) 67%, transparent)), url("art/cantoalba.webp") center 40% / cover;
 }
 #castle-screen[data-castle="clan"] .tv-stage { background: url("art/orc/fondo.webp") center 60% / cover, var(--ink-900); }
-#castle-screen[data-castle="elf"] .tv-stage { background-image: linear-gradient(color-mix(in srgb, var(--ink-700) 40%, transparent), color-mix(in srgb, var(--ink-800) 67%, transparent)), url("art/elfos-edificios/fondo.webp"); }
+#castle-screen[data-castle="elf"] .tv-stage { background: linear-gradient(#08100a40, #08100a80), url("art/elfos-edificios/fondo.webp") center 60% / cover, var(--ink-900); }
+/* El bosque es tan verde como los edificios: contorno oscuro y algo más de luz para separarlos. */
+#castle-screen[data-castle="elf"] #tv-plots.scene .tv-plot .building-art { filter: brightness(1.18) drop-shadow(0 0 2px #050a06) drop-shadow(0 0 7px #050a06); }
 #castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(16.66% - 8px); }
 @media (max-width: 599px) { #castle-screen[data-castle="elf"] .tv-plot { flex-basis: calc(50% - 8px); } }
 /* La ciudad orca tiene doce parcelas: seis por fila. */

@@ -256,6 +256,11 @@ function plotHint(city, base) {
 }
 // Vista panorámica: cada edificio construido ocupa su sitio en el paisaje. [izquierda, suelo, ancho] en %.
 const CITY_SCENES = {
+  elf: {
+    elfHall: [41, 41, 19], elfFort: [11, 44, 18], mageGuild: [66, 45, 15], dragonCrown: [80, 38, 18],
+    scoutLodge: [1, 23, 18], bowGrove: [22, 25, 17], oakGuard: [62, 23, 18],
+    stagGlade: [10, 1, 19], market: [34, 3, 17], elfDrill: [55, 0, 19], rootWorks: [80, 6, 19]
+  },
   human: {
     townHall: [41, 42, 19], fort: [12, 45, 18], mageGuild: [72, 41, 16],
     barracks: [1, 24, 18], gallery: [22, 25, 16], stables: [61, 25, 17], aerie: [80, 23, 18],
