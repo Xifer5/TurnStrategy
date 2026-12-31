@@ -3,7 +3,9 @@
 const SOUND_KEY = 'cantoalba-sound';
 const LEVELS_KEY = 'cantoalba-volume';
 // Pistas propias (outputs/prompts-audio.md). Por ejemplo: map: 'audio/map.mp3', 'sfx-coin': 'audio/coin.mp3'.
-const AUDIO_FILES = {};
+const AUDIO_FILES = {
+  title: 'audio/title.mp3', map: 'audio/map.mp3', castle: 'audio/castle.mp3', battle: 'audio/battle.mp3', siege: 'audio/siege.mp3'
+};
 const soundLevels = (() => { try { return { music: 100, effects: 100, ...JSON.parse(localStorage.getItem(LEVELS_KEY)) }; } catch { return { music: 100, effects: 100 }; } })();
 const audio = { context: null, buses: {}, room: null, noise: null, timer: null, track: null, step: 0, next: 0, player: null,
   muted: (() => { try { return localStorage.getItem(SOUND_KEY) === 'off'; } catch { return false; } })() };

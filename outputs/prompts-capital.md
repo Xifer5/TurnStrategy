@@ -1,6 +1,6 @@
 # Prompts para la capital (capítulo IV)
 
-Ahora hay dibujos provisionales. Guarda las imágenes en `outputs/artes2/capital/` con el nombre indicado.
+Ya están pintadas y puestas en el juego (`outputs/prototipo/art/mapa/`). Estos prompts sirven para rehacerlas.
 
 Pega esta base delante de cada prompt:
 

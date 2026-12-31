@@ -4,14 +4,14 @@ const VISIT_DAYS = 3;
 const CITADEL = '19,8';
 const capitalPlaces = () => ({
   [CITADEL]: { name: 'Ciudadela real', type: 'castle', description: 'El castillo del rey. Aquí reclutas y mejoras tus tropas.', art: 'art/humanos/royalKeep.webp' },
-  '15,11': { name: 'Mercado de la plaza', type: 'market', description: 'Puestos de madera, piedra y esencia.', art: 'art/mapa/puesto.svg' },
-  '19,11': { name: 'Manantial de la plaza', type: 'spring', description: 'Agua que sube desde muy abajo. Devuelve la magia una vez al día.', art: 'art/mapa/fuente.svg' },
-  '16,10': { name: 'Guardia de la escalera', type: 'guardpost', description: 'Conoce cada puerta de la ciudadela.', art: 'art/mapa/guardia.svg' },
-  '18,10': { name: 'Guardia de la puerta', type: 'guardpost', description: 'Lleva el turno desde antes del atentado.', art: 'art/mapa/guardia.svg' },
-  '14,10': { name: 'Casa del panadero', type: 'house', description: 'Huele a pan desde la calle.', art: 'art/mapa/casa.svg', says: 'Desde que el rey duerme se compra menos pan y se habla más bajo. Llévate uno, hija.' },
-  '21,8': { name: 'Casa de la costurera', type: 'house', description: 'Hay telas negras a medio coser.', art: 'art/mapa/casa.svg', says: 'Me han pedido luto por adelantado. No pienso entregarlo.' },
-  '15,8': { name: 'Casa del viejo soldado', type: 'house', description: 'Un escudo abollado cuelga de la puerta.', art: 'art/mapa/casa.svg', says: 'Si vas a tierras élficas, no enseñes el acero antes de saludar.' },
-  '19,12': { name: 'Casa de las aguadoras', type: 'house', description: 'Cántaros en fila junto a la puerta.', art: 'art/mapa/casa.svg', says: 'La fuente de la plaza nunca se ha secado. Los magos beben de ella antes de un examen.' }
+  '15,11': { name: 'Mercado de la plaza', type: 'market', description: 'Puestos de madera, piedra y esencia.', art: 'art/mapa/puesto.webp' },
+  '19,11': { name: 'Manantial de la plaza', type: 'spring', description: 'Agua que sube desde muy abajo. Devuelve la magia una vez al día.', art: 'art/mapa/manantial.webp' },
+  '16,10': { name: 'Guardia de la escalera', type: 'guardpost', description: 'Conoce cada puerta de la ciudadela.', art: 'art/mapa/guardia-1.webp' },
+  '18,10': { name: 'Guardia de la puerta', type: 'guardpost', description: 'Lleva el turno desde antes del atentado.', art: 'art/mapa/guardia-2.webp' },
+  '14,10': { name: 'Casa del panadero', type: 'house', description: 'Huele a pan desde la calle.', art: 'art/mapa/casa-1.webp', says: 'Desde que el rey duerme se compra menos pan y se habla más bajo. Llévate uno, hija.' },
+  '21,8': { name: 'Casa de la costurera', type: 'house', description: 'Hay telas negras a medio coser.', art: 'art/mapa/casa-4.webp', says: 'Me han pedido luto por adelantado. No pienso entregarlo.' },
+  '15,8': { name: 'Casa del viejo soldado', type: 'house', description: 'Un escudo abollado cuelga de la puerta.', art: 'art/mapa/casa-3.webp', says: 'Si vas a tierras élficas, no enseñes el acero antes de saludar.' },
+  '19,12': { name: 'Casa de las aguadoras', type: 'house', description: 'Cántaros en fila junto a la puerta.', art: 'art/mapa/casa-2.webp', says: 'La fuente de la plaza nunca se ha secado. Los magos beben de ella antes de un examen.' }
 });
 const GUARD_PLACES = [['17,7', 'La cámara del rey'], [CITADEL, 'La ciudadela, para reclutar'], ['17,12', 'El archivo'], ['15,11', 'El mercado'], ['19,11', 'El manantial'], [MASTER_PLACES.druid, 'El claro del druida'], [MASTER_PLACES.mage, 'La torre del mago'], ['31,9', 'El camino élfico']];
 function showWay(at, name) {
