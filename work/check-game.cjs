@@ -831,6 +831,13 @@ test('las seis tropas humanas mejoran y las piezas de asedio disparan a la puert
   for (const id of ['champions', 'oathKnights', 'royalTrebuchets', 'royalGriffins']) assert(require('fs').existsSync(`outputs/prototipo/${run(`spriteArt['${id}']`)}`), id);
 });
 
+test('un clic marca la casilla y el doble clic viaja hasta ella', ({ run }) => {
+  run("canAnimateWalk = () => false; const next = [[3, 4], [2, 3], [2, 5]].map(([x, y]) => ({ x, y })).find(c => pathTo(c.x, c.y)); globalThis.goal = next; globalThis.start = { ...state.hero }; tileClick(goal.x, goal.y);");
+  assert(run('state.selected.x === goal.x && state.selected.y === goal.y && state.hero.x === start.x && state.hero.y === start.y'), 'un clic no mueve');
+  run('tileClick(goal.x, goal.y)');
+  assert(run('state.hero.x === goal.x && state.hero.y === goal.y'), 'el doble clic no movió');
+});
+
 test('cada retrato con nombre tiene su archivo', ({ run }) => {
   for (const [name, file] of Object.entries(JSON.parse(run('JSON.stringify(PORTRAITS)')))) assert(require('fs').existsSync(`outputs/prototipo/art/retratos/${file}.webp`), name);
   assert(run('portraitImg("Hydro").src.endsWith("art/retratos/hydro.webp")'));

@@ -11,6 +11,7 @@ const PORTRAITS = {
   'Capitán del rey demonio': 'capitan', Nereth: 'capitan',
   Kharzug: 'lord', 'Bórek': 'rey-enano',
   Vorga: 'vorga', 'Rógin': 'rogin', Odrik: 'odrik', 'Vélda': 'velda', Durna: 'durna', Brinna: 'brinna', Alda: 'alda',
+  'General Rodan': 'rodan', Rodan: 'rodan', Harlok: 'harlok', Torm: 'torm', Dorin: 'dorin', Ghazza: 'ghazza',
   'Capataz de la Brasa': 'capataz', 'Carcelera de los Grilletes': 'carcelera', 'General de segundo rango': 'general'
 };
 function portraitImg(name) {

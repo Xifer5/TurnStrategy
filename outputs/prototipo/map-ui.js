@@ -212,7 +212,7 @@ function renderMap() {
       if (path && path.cost > 0) tile.classList.add('reachable');
       if (x === state.selected.x && y === state.selected.y) tile.classList.add('path-target');
     }
-    tile.addEventListener('click', () => selectTile(x, y));
+    tile.addEventListener('click', () => tileClick(x, y));
     tile.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') previewRoute(x, y); });
     tile.addEventListener('focus', () => previewRoute(x, y));
     tile.addEventListener('blur', clearRoutePreview);
@@ -307,6 +307,18 @@ function previewRoute(x, y) {
 mapGrid.addEventListener('pointerleave', clearRoutePreview);
 function terrainName(t) { return ({mountain:'montaña',forest:'bosque',hill:'colina',marsh:'pantano',water:'agua',road:'camino',plains:'llanura'})[t]; }
 
+// Un clic marca el destino; el segundo seguido sobre la misma casilla, viaja.
+// Se cuenta aquí porque el primer clic redibuja el mapa y el navegador pierde el doble clic.
+const DOUBLE_CLICK = 450;
+let lastTileClick = { k: '', at: 0 };
+function tileClick(x, y) {
+  const k = key(x, y), now = Date.now(), again = lastTileClick.k === k && now - lastTileClick.at < DOUBLE_CLICK;
+  lastTileClick = again ? { k: '', at: 0 } : { k, at: now };
+  if (!again) { selectTile(x, y); return; }
+  if (state.screen !== 'map' || !state.revealed.has(k) || (x === state.hero.x && y === state.hero.y)) return;
+  state.selected = { x, y };
+  travelToSelection();
+}
 function selectTile(x, y) {
   const k = key(x, y);
   if (!state.revealed.has(k)) { notify('Esa zona aún está cubierta por la niebla.'); return; }
@@ -414,12 +426,12 @@ function renderLocation() {
       action.disabled = true;
       action.onclick = null;
     } else if (route) {
-      desc.textContent = 'Terreno descubierto. Confirma el movimiento para llevar a Mara hasta esta casilla.';
+      desc.textContent = 'Terreno descubierto. Haz doble clic en la casilla, o usa el botón, para ir hasta ella.';
       action.textContent = `Mover a esta casilla · ${route.cost} mov.`;
       action.disabled = false;
       action.onclick = travelToSelection;
     } else if (pathTo(state.selected.x, state.selected.y, Infinity)) {
-      desc.textContent = 'Está más lejos de lo que Mara puede andar hoy. Avanzará lo posible y recordará el destino.';
+      desc.textContent = 'Está más lejos de lo que Mara puede andar hoy. Con doble clic o con el botón avanzará lo posible y recordará el destino.';
       action.textContent = 'Avanzar hacia aquí';
       action.disabled = state.move < 1;
       action.onclick = travelToSelection;
