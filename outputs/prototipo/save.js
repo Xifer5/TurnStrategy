@@ -103,7 +103,7 @@ function loadGame(storageKey = SAVE_KEY) {
     state.chapter = saved.chapter ?? 1;
     state.asleep = Boolean(saved.asleep);
     state.destination = saved.destination || null;
-    state.army = { spearmen:0, archers:0, pikes:0, royalArchers:0, swordsmen:0, knights:0, trebuchets:0, griffins:0, ...(saved.army || {}) };
+    state.army = { spearmen:0, archers:0, pikes:0, royalArchers:0, swordsmen:0, knights:0, trebuchets:0, griffins:0, champions:0, oathKnights:0, royalTrebuchets:0, royalGriffins:0, ...(saved.army || {}) };
     state.recruitStock = { ...(saved.recruitStock || {}) };
     for (const unit of recruitData) {
       if (state.recruitStock[unit.id] == null) state.recruitStock[unit.id] = state.buildings.has(unit.building) ? weeklyGrowth(unit) : 0;

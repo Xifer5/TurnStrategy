@@ -702,7 +702,7 @@
     } else if (action.type === 'breach') {
       const k = key(action.x, action.y), gate = { x: action.x, y: action.y };
       if (unit.side !== 'player' || !(battle.gates?.[k] > 0)) return null;
-      if (unit.kind === 'trebuchets' && canShoot(battle, unit)) {
+      if ((unit.kind === 'trebuchets' || has(unit, 'breaker')) && canShoot(battle, unit)) {
         unit.shots -= 1;
         hitGate(battle, k, GATE_HP, unit.name, events);
       } else {
@@ -757,7 +757,7 @@
     const foes = enemiesOf(battle, unit).filter(foe => !warded(battle, foe) && !foe.revealed);
     const average = e => (e.min + e.max) / 2;
     const standing = unit.side === 'player' ? Object.keys(battle.gates || {}).filter(k => battle.gates[k] > 0).map(k => k.split(',').map(Number)) : [];
-    if (unit.kind === 'trebuchets' && canShoot(battle, unit) && standing.length && !breached(battle)) return { type: 'breach', x: standing[0][0], y: standing[0][1] };
+    if ((unit.kind === 'trebuchets' || has(unit, 'breaker')) && canShoot(battle, unit) && standing.length && !breached(battle)) return { type: 'breach', x: standing[0][0], y: standing[0][1] };
     // En el santuario, las tropas de cuerpo a cuerpo van primero a por las piedras.
     const stones = unit.side === 'player' ? litStones(battle).map(k => k.split(',').map(Number)).map(([x, y]) => ({ x, y })) : [];
     if (stones.length && !canShoot(battle, unit)) {

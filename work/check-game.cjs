@@ -823,6 +823,14 @@ test('los enanos tienen gremio de cinco niveles y mejoran sus seis tropas', ({ r
   assert(run("dwarfBuildings.filter(item => !item.upgradeOf).every(item => CITY_SCENES.dwarf[item.id])"));
 });
 
+test('las seis tropas humanas mejoran y las piezas de asedio disparan a la puerta', ({ run }) => {
+  assert(run("evolveData.length === 6 && evolveData.every(e => { const a = armyUnits().find(u => u.id === e.from).battle, b = armyUnits().find(u => u.id === e.to).battle; return b.hp > a.hp && b.attack > a.attack && b.defense > a.defense; })"));
+  run("state.army.royalTrebuchets = 2; startBattle('towerOne', { x: 2, y: 4 }); CombatRules.begin(state.battle);");
+  run("const siege = state.battle.units.find(u => u.kind === 'royalTrebuchets'); state.battle.activeId = siege.id; globalThis.shot = CombatRules.act(state.battle, { type: 'breach', x: +Object.keys(state.battle.gates)[0].split(',')[0], y: +Object.keys(state.battle.gates)[0].split(',')[1] }); globalThis.left = siege.shots;");
+  assert(run('shot && left === 11'));
+  for (const id of ['champions', 'oathKnights', 'royalTrebuchets', 'royalGriffins']) assert(require('fs').existsSync(`outputs/prototipo/${run(`spriteArt['${id}']`)}`), id);
+});
+
 test('cada retrato con nombre tiene su archivo', ({ run }) => {
   for (const [name, file] of Object.entries(JSON.parse(run('JSON.stringify(PORTRAITS)')))) assert(require('fs').existsSync(`outputs/prototipo/art/retratos/${file}.webp`), name);
   assert(run('portraitImg("Hydro").src.endsWith("art/retratos/hydro.webp")'));

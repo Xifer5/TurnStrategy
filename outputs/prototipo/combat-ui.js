@@ -138,7 +138,7 @@ function intent(x, y, aim) {
   }
   if (!target) {
     if (battle.gates?.[Rules.key(x, y)] > 0) {
-      if (active.kind === 'trebuchets' && Rules.canShoot(battle, active)) return { action: { type: 'breach', x, y } };
+      if ((active.kind === 'trebuchets' || active.abilities.includes('breaker')) && Rules.canShoot(battle, active)) return { action: { type: 'breach', x, y } };
       const spot = [...Rules.reachable(battle, active).values()].filter(c => Rules.distance(c, { x, y }) === 1).sort((a, b) => a.steps - b.steps)[0];
       return spot ? { action: { type: 'breach', x, y, from: { x: spot.x, y: spot.y } }, spot } : null;
     }

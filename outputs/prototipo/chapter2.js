@@ -102,7 +102,7 @@ Object.assign(rewards, {
 
 // --- Paso al capítulo II ---
 // Expedición mínima: nadie llega sin posibilidad de tomar el primer castillo.
-const MINIMUM = [['spearmen', ['spearmen', 'pikes'], 24], ['archers', ['archers', 'royalArchers'], 16], ['swordsmen', ['swordsmen', 'knights'], 8]];
+const MINIMUM = [['spearmen', ['spearmen', 'pikes'], 24], ['archers', ['archers', 'royalArchers'], 16], ['swordsmen', ['swordsmen', 'champions', 'knights', 'oathKnights'], 8]];
 function regroupExpedition() {
   let added = 0;
   for (const [id, family, minimum] of MINIMUM) {

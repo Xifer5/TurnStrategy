@@ -62,11 +62,19 @@ window.STRATEGY_CONTENT = {
         { id: 'trebuchets', name: 'Trebuchet', category: 'siege', tier: 5, role: 'Asedio a distancia', buildingId: 'workshop', icon: '⚒', recruit: { cost: { gold: 220, wood: 2 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-trebuchet', hp: 40, attack: 10, defense: 8, damage: [8, 12], speed: 3, shots: 10, abilities: ['noRangePenalty'] } },
         { id: 'griffins', name: 'Grifos', category: 'mythic', tier: 6, role: 'Asalto aéreo', buildingId: 'aerie', icon: '✦', recruit: { cost: { gold: 350, essence: 1 }, groupSize: 1, weeklyGrowth: 1 }, battle: { id: 'p-griffin', hp: 25, attack: 9, defense: 9, damage: [5, 8], speed: 8, abilities: ['flying', 'unlimitedRetaliation'] } },
         { id: 'pikes', name: 'Guardias de pica', category: 'evolved', tier: 1, role: 'Línea defensiva', icon: '⚔', battle: { id: 'p-pikes', hp: 10, attack: 5, defense: 7, damage: [2, 3], speed: 5 } },
-        { id: 'royalArchers', name: 'Arqueros de la corona', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'p-royal', hp: 7, attack: 6, defense: 4, damage: [3, 4], speed: 6, shots: 24 } }
+        { id: 'royalArchers', name: 'Arqueros de la corona', category: 'evolved', tier: 2, role: 'Ataque a distancia', icon: '➶', battle: { id: 'p-royal', hp: 7, attack: 6, defense: 4, damage: [3, 4], speed: 6, shots: 24 } },
+        { id: 'champions', name: 'Adalides', category: 'evolved', tier: 3, role: 'Ataque flexible', icon: '✣', battle: { id: 'p-champion', hp: 16, attack: 8, defense: 9, damage: [3, 5], speed: 5 } },
+        { id: 'oathKnights', name: 'Caballeros del juramento', category: 'evolved', tier: 4, role: 'Carga y movilidad', icon: '♞', battle: { id: 'p-oath', hp: 34, attack: 11, defense: 10, damage: [6, 10], speed: 8, abilities: ['charge'] } },
+        { id: 'royalTrebuchets', name: 'Trebuchet real', category: 'evolved', tier: 5, role: 'Asedio a distancia', icon: '⚒', battle: { id: 'p-royaltrebuchet', hp: 45, attack: 11, defense: 9, damage: [9, 13], speed: 3, shots: 12, abilities: ['noRangePenalty', 'breaker'] } },
+        { id: 'royalGriffins', name: 'Grifos reales', category: 'evolved', tier: 6, role: 'Asalto aéreo', icon: '✦', battle: { id: 'p-royalgriffin', hp: 30, attack: 10, defense: 10, damage: [6, 9], speed: 10, abilities: ['flying', 'unlimitedRetaliation'] } }
       ],
       evolutions: [
         { from: 'spearmen', to: 'pikes', perUnit: 20, desc: '+1 vida por unidad · +daño' },
-        { from: 'archers', to: 'royalArchers', perUnit: 25, desc: '+1 iniciativa · +alcance y daño' }
+        { from: 'archers', to: 'royalArchers', perUnit: 25, desc: '+1 iniciativa · +alcance y daño' },
+        { from: 'swordsmen', to: 'champions', perUnit: 28, desc: '+vida, ataque y defensa' },
+        { from: 'knights', to: 'oathKnights', perUnit: 55, desc: '+1 iniciativa · +vida y daño' },
+        { from: 'trebuchets', to: 'royalTrebuchets', perUnit: 75, desc: '+disparos · +daño de asedio' },
+        { from: 'griffins', to: 'royalGriffins', perUnit: 90, desc: '+2 iniciativa · +vida y daño' }
       ]
     },
     orc: {

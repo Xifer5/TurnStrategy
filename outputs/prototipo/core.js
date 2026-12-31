@@ -24,7 +24,7 @@ function createInitialState() {
     leader: 'mara', bench: null, lastBuildDay: {}, garrisons: { cantoalba: {} },
     resources: { gold: 700, wood: 8, stone: 6, essence: 1 },
     hero: { ...chapterOneMap.start }, lastSafePosition: { ...chapterOneMap.start }, heroHP: startingHero.hp, heroMaxHP: startingHero.hp, heroMagic: startingHero.magic, heroMaxMagic: startingHero.magic, heroStats: { power: 1, knowledge: 1, ...startingHero.stats, pendingChoice: false }, selected: { ...chapterOneMap.start },
-    army: { spearmen: 8, archers: 4, pikes: 0, royalArchers: 0, swordsmen: 0, knights: 0, trebuchets: 0, griffins: 0 }, recruitStock: { spearmen: 12, archers: 0, swordsmen: 8, knights: 0, trebuchets: 0, griffins: 0 }, buildings: new Set(['townHall', 'barracks', 'fort']), inventory: ['apprentice_robe'],
+    army: { spearmen: 8, archers: 4, pikes: 0, royalArchers: 0, swordsmen: 0, knights: 0, trebuchets: 0, griffins: 0, champions: 0, oathKnights: 0, royalTrebuchets: 0, royalGriffins: 0 }, recruitStock: { spearmen: 12, archers: 0, swordsmen: 8, knights: 0, trebuchets: 0, griffins: 0 }, buildings: new Set(['townHall', 'barracks', 'fort']), inventory: ['apprentice_robe'],
     equipment: { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null },
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(),
     flags: chapterFlags(), world: initialWorld(), skills: {}, spells: ['spark', 'heal', 'haste', 'shield'],
@@ -149,6 +149,7 @@ const unitSpriteOrder = [
 // Tropas sin dibujo propio todavía: toman prestado otro, teñido.
 const spriteAliases = {};
 const spriteArt = {}; // tropas con imagen propia
+for (const id of ['champions', 'oathKnights', 'royalTrebuchets', 'royalGriffins']) spriteArt[id] = `art/humanos/tropa-${id}.webp`;
 function unitSprite(kind) {
   const alias = spriteAliases[kind];
   if (alias) { const borrowed = unitSprite(alias.base); borrowed.style.filter = alias.filter; return borrowed; }
