@@ -80,6 +80,7 @@ function loadGame(storageKey = SAVE_KEY) {
     // Las partidas guardadas antes de las dificultades siguen como estaban.
     state.difficulty = saved.difficulty || 'facil';
     state.growthFrom = saved.growthFrom || null;
+    state.captains = saved.captains || null;
     renderDifficulty();
     state.skirmish = saved.skirmish || null;
     setChapterMap(saved.chapter ?? 1);

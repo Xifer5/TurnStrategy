@@ -111,6 +111,7 @@ function endBattle(result) {
   if (!b || b.settled) return;
   b.settled = true;
   b.result = result;
+  if (typeof sfx === 'function' && (result === 'victory' || result === 'defeat')) sfx(result);
   b.auto = false;
   b.activeId = null;
   // Una lección no toca el ejército, la magia ni la experiencia.
@@ -136,14 +137,15 @@ function endBattle(result) {
   if (result === 'victory') {
     const reward = isBeastFight(b.scenario) ? beastVictory(b) : rewards[b.scenario];
     if (state.chapter === 0) skirmishAfterBattle(b, result);
+    warlordAfterBattle(b, result);
     if (b.scenario === 'raid') state.world.raid = null;
-    else if (!isBeastFight(b.scenario)) state.flags[encounterFlags[b.scenario]] = true;
+    else if (!isBeastFight(b.scenario) && !isWarlordFight(b.scenario)) state.flags[encounterFlags[b.scenario]] = true;
     revealSector(b.scenario);
     if (b.scenario === 'chief') state.clan.chief = null;
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);
     if (state.chapter === 8) afterEightBattle(b.scenario);
-    if (hordeChapter() && !b.scenario.startsWith('wild') && !isBeastFight(b.scenario)) state.flags.pendingEnding = true;
+    if (hordeChapter() && !b.scenario.startsWith('wild') && !isWarlordFight(b.scenario) && !isBeastFight(b.scenario)) state.flags.pendingEnding = true;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;
@@ -157,6 +159,7 @@ function endBattle(result) {
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
     if (state.chapter === 0) skirmishAfterBattle(b, result);
+    warlordAfterBattle(b, result);
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
     if ((b.scenario === 'chief' || b.scenario === 'hunter') && state.clan.chief) state.clan.chief.rest = CHIEF_REST;
     const home = result === 'retreat' ? b.returnPosition : homeBase();

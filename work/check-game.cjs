@@ -636,11 +636,11 @@ test('la dificultad hace crecer a los enemigos cada semana', ({ run }) => {
   run(`state.day += 14;`);
   assert.strictEqual(size(), base, 'en fácil no cambia');
   run(`state.difficulty = 'leyenda'; difficultyWeeks();`);
-  assert.strictEqual(run('difficultyGrowth()'), 0.3, 'sin castillo el enemigo no crece cada semana');
+  assert.strictEqual(run('difficultyGrowth()'), 0.15, 'sin castillo el enemigo no crece cada semana');
   run(`state.flags[encounterFlags.gate1] = true; takeStronghold('gate1'); state.day += 14;`);
-  assert(Math.abs(run('difficultyGrowth()') - 0.54) < 1e-9, 'con castillo, crece cada semana');
+  assert(Math.abs(run('difficultyGrowth()') - 0.27) < 1e-9, 'con castillo, crece cada semana');
   run(`state.day += 700;`);
-  assert.strictEqual(run('difficultyGrowth()'), 0.9, 'tiene tope');
+  assert.strictEqual(run('difficultyGrowth()'), 0.45, 'tiene tope');
   assert.strictEqual(run(`reinforced([{ count: 1 }])[0].count`), 1, 'los jefes siguen siendo uno');
 });
 
@@ -851,6 +851,62 @@ test('el rey y el demonio salen en la crónica solo cuando se revelan', ({ run }
   assert(faces() === "El rey", "rey: [" + faces() + "]");
   run('startChapterSixDirect(); state.flags.curseKnown = true; state.flags.hydroBeaten = true');
   assert(faces() === 'El rey,Nhazir', faces());
+});
+
+const warStart = "startChapterTwoDirect(); sceneQueue.length = 0; state.flags[encounterFlags.gate1] = true; takeStronghold('gate1'); state.hero = { x: 2, y: 9 }; difficultyWeeks();";
+const day = "var ev = { lines: [] }; state.day += 1; moveWarlords(ev); ";
+
+test('capitanes: en fácil no salen y en las demás dificultades salen a su tiempo', ({ run }) => {
+  run(warStart + " state.difficulty = 'facil';");
+  run(`for (let i = 0; i < 20; i++) { ${day} }`);
+  assert(!run('state.captains'), 'en fácil no hay capitanes');
+  for (const [level, count, first] of [['medio', 1, 7], ['dificil', 2, 7], ['leyenda', 3, 4]]) {
+    run(`state.difficulty = '${level}'; state.day = 1; state.growthFrom = null; state.captains = null; difficultyWeeks();`);
+    run(`for (let i = 0; i < ${first - 1}; i++) { ${day} }`);
+    assert.strictEqual(run('state.captains.list.length'), count, level);
+    assert.strictEqual(run('state.captains.list.filter(c => c.x != null).length'), 0, `${level}: todavía no`);
+    run(day);
+    assert.strictEqual(run('state.captains.list.filter(c => c.x != null).length'), 1, `${level}: sale el primero`);
+  }
+});
+
+test('capitanes: ocupan un castillo sin guarnición y se recupera peleando', ({ run }) => {
+  run(warStart + " state.difficulty = 'leyenda'; state.ownedSites = new Set();");
+  run(`for (let i = 0; i < 25 && !warlordHolds('gate1'); i++) { ${day} }`);
+  assert(run("warlordHolds('gate1')"), 'no tomó el castillo');
+  assert(run("takenStrongholds().length === 0 && state.flags.gateTaken"), 'no produce, pero la historia sigue igual');
+  assert(run("hostileEncounter(tileLocation(6, 9)) === 'occupied_gate1' && garrisonFor('occupied_gate1').troops.length > 0"));
+  run("saveGame(true); Object.assign(state, createInitialState()); loadGame();");
+  assert(run("warlordHolds('gate1')"), 'se guarda');
+  run("state.hero = { x: 6, y: 9 }; startBattle('occupied_gate1', { x: 5, y: 9 }); endBattle('victory');");
+  assert(run("!warlordHolds('gate1') && takenStrongholds().length === 1"), 'recuperado');
+});
+
+test('capitanes: vencido, vuelve a la semana; sin su fortaleza, no vuelve', ({ run }) => {
+  run(warStart + " state.difficulty = 'medio'; state.army.clanRaiders = 500;");
+  run(`for (let i = 0; i < 8; i++) { ${day} }`);
+  assert(run('state.captains.list[0].x != null'));
+  run("startBattle('warlord0', { x: 2, y: 9 }); endBattle('victory');");
+  assert(run('state.captains.list[0].x === null && state.captains.list[0].back === state.day + 7 && !state.flags.undefined'));
+  run(`for (let i = 0; i < 6; i++) { ${day} }`);
+  assert(run('state.captains.list[0].x === null'), 'aún no vuelve');
+  run(day);
+  assert(run('state.captains.list[0].x != null'), 'vuelve');
+  run(`state.flags[encounterFlags.forge] = true; ${day}`);
+  assert(run('state.captains.list[0].x === null && state.captains.list[0].gone'));
+});
+
+test('capitanes: un mes en cada capítulo sin errores', ({ run }) => {
+  for (const start of ['startChapterTwoDirect()', 'startChapterThreeDirect()', 'startChapterFiveDirect()', 'startChapterSixDirect()', 'startChapterSevenDirect()', 'startChapterEightDirect()', 'startHordeDirect(14)', 'startHordeDirect(15)', 'startHordeDirect(16)', 'startHordeDirect(17)']) {
+    run(`Object.assign(state, createInitialState()); ${start}; sceneQueue.length = 0; state.difficulty = 'leyenda';
+      if (state.chapter === 2) { state.flags[encounterFlags.gate1] = true; takeStronghold('gate1'); }
+      if (!warlordCastles().length) for (const castle of castleList()) if (!castle.id.match(/ember|chains|sunken/)) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
+      state.captains = null; state.growthFrom = null; difficultyWeeks();`);
+    run(`for (let i = 0; i < 30; i++) { ${day} state.flags.warlordDefeat = false; }`);
+    assert(run('state.captains.list.length > 0'), `${start}: sin capitanes`);
+    assert(run('state.captains.list.some(c => c.x != null || c.back > 0 || Object.keys(state.captains.occupied).length)'), `${start}: no salieron`);
+    run('for (const c of state.captains.list) if (c.x != null) garrisonFor(c.id); renderMap();');
+  }
 });
 
 console.log(`${passed} pruebas del juego correctas`);

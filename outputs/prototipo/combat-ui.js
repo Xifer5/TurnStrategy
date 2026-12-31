@@ -892,6 +892,7 @@ function renderBattle() {
   }
   const titles = {
     ...hordeTitles(),
+    ...warlordTitles(battle.scenario),
     ...(isBeastFight(battle.scenario) && beastPack(battle.scenario) ? { [battle.scenario]: ['ENCUENTRO · MANADA SALVAJE', BEASTS[beastPack(battle.scenario).kind].name] } : {}),
     quarryBandits: ['ENCUENTRO · CANTERA GRIS', 'Saqueadores de la cantera'],
     roots: ['ASEDIO · BOSQUE VIEJO', 'Castillo de las Raíces'],

@@ -411,7 +411,7 @@ function renderLocation() {
   const knownPlace = Boolean(loc && state.revealed.has(k));
   art.hidden = !knownPlace;
   art.replaceChildren(...(knownPlace ? [mapPlaceArt(loc.type, loc.art)] : []));
-  type.textContent = knownPlace ? mapPlaceLabel(loc, mapPlaceStatus(loc, k)) : 'Terreno';
+  type.textContent = knownPlace ? loc.kicker || mapPlaceLabel(loc, mapPlaceStatus(loc, k)) : 'Terreno';
   type.classList.toggle('hostile', knownPlace && mapPlaceStatus(loc, k) === 'hostile');
   enemyDetails.hidden = true;
   enemyRoster.replaceChildren();

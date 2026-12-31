@@ -15,13 +15,15 @@ const difficulty = () => DIFFICULTIES[state.difficulty] || DIFFICULTIES.facil;
 // Semanas completas desde que empezó el capítulo actual.
 function difficultyWeeks() {
   // El II empieza sin castillos: hasta tomar el primero no hay dónde reclutar, así que el enemigo no crece.
-  const waiting = state.chapter === 2 && !takenStrongholds().length;
+  const waiting = state.chapter === 2 && !castleList().some(castle => state.flags[castle.flag]);
   if (waiting || state.growthFrom?.chapter !== state.chapter || state.growthFrom.day > state.day) state.growthFrom = { chapter: state.chapter, day: state.day };
   return Math.floor((state.day - state.growthFrom.day) / 7);
 }
 const difficultyGrowth = () => {
   const { start, weekly, cap } = difficulty();
-  return Math.min(cap, start + weekly * difficultyWeeks());
+  // Donde salen capitanes, el enemigo ya crece reclutando: los refuerzos gratis son la mitad.
+  const share = typeof WARLORD_LAIRS !== 'undefined' && WARLORD_LAIRS[state.chapter] ? 0.5 : 1;
+  return Math.min(cap, start + weekly * difficultyWeeks()) * share;
 };
 // Los jefes y brujos son uno solo: no se multiplican.
 function reinforced(troops) {
@@ -41,7 +43,8 @@ function renderDifficulty() {
       const option = document.createElement('option');
       option.value = id;
       const percent = value => Math.round(value * 100);
-      option.textContent = level.cap ? `${level.name}: +${percent(level.start)}%, +${percent(level.weekly)}% semanal, tope ${percent(level.cap)}%` : `${level.name}: sin refuerzos extra`;
+      const captains = { medio: '1 capitán enemigo', dificil: '2 capitanes enemigos', leyenda: '3 capitanes enemigos' }[id];
+      option.textContent = level.cap ? `${level.name}: ${captains} y enemigos más numerosos` : `${level.name}: sin capitanes ni refuerzos`;
       select.append(option);
     }
     select.value = state.difficulty || chosenDifficulty();

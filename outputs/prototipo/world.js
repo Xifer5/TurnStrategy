@@ -6,6 +6,8 @@ const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 
 
 // Guarnición actual: la base más el crecimiento acumulado mientras siga en pie.
 function garrisonFor(scenario) {
+  const warlord = warlordGarrison(scenario);
+  if (warlord) return warlord;
   const fielded = skirmishGarrison(scenario);
   if (fielded) return { ...fielded, troops: reinforced(fielded.troops) };
   if (isBeastFight(scenario)) return { ...beastGarrison(scenario), troops: reinforced(beastGarrison(scenario).troops) };
@@ -115,6 +117,7 @@ function spawnRaid(events) {
 
 function endDay() {
   if (state.battle && !state.battle.result) return;
+  if (state.flags.warlordDefeat) { openWarlordDefeat(); return; }
   if (state.chapter === 0 && state.skirmish.over) { openSkirmishDefeat(); return; }
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
@@ -149,6 +152,7 @@ function endDay() {
   state.heroMagic = Math.min(maxMagic(), state.heroMagic + 2);
   moveRaid(events);
   moveChief(events);
+  moveWarlords(events);
   if (state.chapter === 3 && ritualLevel() > 1 && (state.day - state.clan.ch3Day) % 7 === 0 && state.day - state.clan.ch3Day <= 14) events.lines.push(`El ritual avanza: nivel ${ritualLevel()} de 3.`);
   spawnRaid(events);
   revealAround(state.hero.x, state.hero.y);
@@ -156,11 +160,11 @@ function endDay() {
   if (newWeek && typeof autosaveWeek === 'function') autosaveWeek();
   const report = () => {
     maybeIncident();
-    showDayReport(newWeek, [...sources, ...events.lines], events.fight, events.chief);
+    showDayReport(newWeek, [...sources, ...events.lines], events.fight, events.chief, events.warlord);
   };
   if (!playEnemyWalk(report)) report();
 }
-function showDayReport(newWeek, lines, fight, chief) {
+function showDayReport(newWeek, lines, fight, chief, warlord) {
   const dialog = document.querySelector('#day-report');
   document.querySelector('#day-report-title').textContent = newWeek ? `Semana ${Math.floor((state.day - 1) / 7) + 1}` : `Día ${state.day}`;
   document.querySelector('#day-report-list').replaceChildren(...lines.map(text => {
@@ -170,10 +174,14 @@ function showDayReport(newWeek, lines, fight, chief) {
   }));
   dialog.dataset.fight = String(fight);
   dialog.dataset.chief = String(Boolean(chief));
+  dialog.dataset.warlord = warlord || '';
   if (typeof sfx === 'function') sfx(newWeek ? 'week' : 'day');
   dialog.showModal();
 }
 document.querySelector('#day-report').addEventListener('close', event => {
+  if (state.flags.warlordDefeat) { openWarlordDefeat(); return; }
+  const warlord = event.target.dataset.warlord;
+  if (warlord) { event.target.dataset.warlord = ''; startBattle(warlord, state.lastSafePosition); return; }
   if (state.chapter === 0) {
     if (state.skirmish.over) openSkirmishDefeat();
     else if (event.target.dataset.chief === 'true') { event.target.dataset.chief = 'false'; startBattle('rival', state.lastSafePosition); }

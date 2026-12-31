@@ -164,7 +164,8 @@ const ARMY_LIMIT = 8;
 // Los capítulos V y VI se juegan en tierra élfica.
 const elfChapter = () => state.chapter === 5 || state.chapter === 6;
 const castleList = () => state.chapter === 0 ? skirmishCastles() : state.chapter >= 14 ? hordeCastles() : state.chapter === 7 ? [...SEVEN_CASTLES, ...SEVEN_FORTS] : state.chapter === 8 ? EIGHT_CASTLES : elfChapter() ? ELF_CASTLES : STRONGHOLDS;
-const takenStrongholds = () => castleList().filter(castle => state.flags[castle.flag]);
+// Un castillo ocupado por un capitán enemigo no produce ni recluta hasta recuperarlo.
+const takenStrongholds = () => castleList().filter(castle => state.flags[castle.flag] && !(typeof warlordHolds === 'function' && warlordHolds(castle.id)));
 const strongholdIncome = () => takenStrongholds().reduce((sum, castle) => sum + clanCity(castle.id).income(), 0);
 // Completa los datos que no tenían las partidas guardadas en el primer tramo.
 function normalizeClan() {
