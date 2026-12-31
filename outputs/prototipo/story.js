@@ -42,6 +42,7 @@ document.querySelector('#close-story').addEventListener('click', () => {
   state.flags.pendingEnding = false;
   document.querySelector('#story-modal').hidden = true;
   if (intro) playScene('master');
+  announceChapter();
   saveGame(true);
   openLevelUp();
 });

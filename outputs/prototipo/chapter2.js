@@ -222,7 +222,10 @@ const armyGroups = () => armyUnits().filter(unit => (state.army[unit.id] || 0) >
 const cantoalbaSlot = document.querySelector('[data-castle]');
 function renderCastleRoster() {
   const list = document.querySelector('#owned-castles');
-  if (state.chapter === 1 || state.chapter === 4) { list.replaceChildren(cantoalbaSlot); return; }
+  if (state.chapter === 1 || state.chapter === 4) {
+    cantoalbaSlot.querySelector('.roster-name').textContent = state.chapter === 4 ? 'Ciudadela' : 'Cantoalba';
+    list.replaceChildren(cantoalbaSlot); return;
+  }
   list.replaceChildren(...takenStrongholds().map(castle => {
     const button = document.createElement('button'), art = document.createElement('span'), name = document.createElement('span');
     button.type = 'button';

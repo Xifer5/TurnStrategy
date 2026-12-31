@@ -47,6 +47,10 @@ const mapPlaces = {
   village: { atlas: 2, label: 'Aldea' },
   trail: { atlas: 6, label: 'Rastro' },
   orcCamp: { atlas: 6, label: 'Campamento orco' },
+  house: { atlas: 2, label: 'Casa' },
+  market: { atlas: 2, label: 'Mercado' },
+  spring: { atlas: 2, label: 'Manantial' },
+  guardpost: { atlas: 2, label: 'Guardia' },
   tower: { atlas: 8, label: 'Torre orca' },
   frontier: { atlas: 7, label: 'Frontera' },
   chest: { atlas: 0, label: 'Cofre' },
@@ -128,6 +132,7 @@ function centerMapAt(x, y) {
 }
 function renderMap() {
   revealHoldings();
+  if (typeof announceChapter === 'function') announceChapter();
   syncBridge();
   syncForts();
   syncBeasts();
@@ -653,7 +658,7 @@ function showScreen(screen) {
   document.querySelector('#end-day').hidden = screen !== 'map';
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.querySelector(`#${screen}-screen`).classList.add('active');
-  document.querySelector('#screen-title').textContent = screen === 'map' ? (state.chapter === 0 ? 'Escaramuza' : hordeChapter() ? hordeData().name : state.chapter === 8 ? 'La victoria inquieta' : state.chapter === 7 ? 'Los castillos que quedaron' : state.chapter === 6 ? 'Las visiones de Hydro' : state.chapter === 5 ? 'El anillo y la acusación' : state.chapter === 4 ? 'Lo que el tiempo no cura' : state.chapter === 3 ? 'La voz que queda' : state.chapter === 2 ? 'La ley de los cuatro clanes' : 'Un bastión en ruinas') : screen === 'castle' ? cityData().name : 'Combate';
+  document.querySelector('#screen-title').textContent = screen === 'map' ? (chapterName(state.chapter)) : screen === 'castle' ? cityData().name : 'Combate';
   if (screen === 'castle') renderCastle();
   if (screen === 'battle' && state.battle) renderBattle();
 }
@@ -665,6 +670,8 @@ function castleIncome() {
 }
 function openCastle() {
   if (state.screen !== 'map') return;
+  // La capitana Elen te recibe la primera vez que entras en la ciudadela.
+  if (state.chapter === 4) playScene('c4Home');
   castleUi.selected = null;
   castleUi.split = false;
   showScreen('castle');

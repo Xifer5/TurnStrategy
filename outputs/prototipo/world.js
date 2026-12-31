@@ -122,7 +122,7 @@ function endDay() {
   if (!state.asleep && canStillMove() && !window.confirm(`A ${leaderName()} le quedan ${state.move} movimientos. ¿Terminar el día?`)) return;
   if (state.bench && !state.bench.asleep && state.bench.move > 0 && !window.confirm(`A ${benchName()} le quedan ${state.bench.move} movimientos. ¿Terminar el día?`)) return;
   const production = siteProduction();
-  const sources = [`${state.chapter === 0 ? 'Tus castillos' : state.chapter >= 7 ? 'Castillos aliados' : elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
+  const sources = [`${state.chapter === 0 ? 'Tus castillos' : state.chapter >= 7 ? 'Castillos aliados' : elfChapter() ? 'Castillos élficos' : clanChapter() ? 'Castillos de los clanes' : state.chapter === 4 ? 'Ciudadela' : 'Cantoalba'}: +${castleIncome()} oro`, ...[...state.ownedSites].map(id => {
     const site = resourceSites[locations[id]?.type];
     return site ? `${locations[id].name}: +${site.daily} ${site.label}` : null;
   }).filter(Boolean), ...(skillRank('estates') ? [`Mercader (Mara): +${skillRank('estates') * 50} oro`] : [])];

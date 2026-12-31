@@ -271,6 +271,16 @@
   <dialog id="chamber-dialog" class="sheet" aria-labelledby="chamber-title">
     <h2 id="chamber-title"></h2><div id="chamber-body"></div>
   </dialog>
+  <dialog id="chapter-card" class="sheet" aria-labelledby="card-title">
+    <p id="card-label"></p><h2 id="card-title"></h2><p id="card-text"></p>
+    <p class="choice-label">TU OBJETIVO</p><p id="card-goal"></p>
+    <form method="dialog"><button class="sheet-main">Comenzar</button></form>
+  </dialog>
+  <dialog id="book-dialog" class="sheet" aria-labelledby="book-title">
+    <h2 id="book-title"></h2><div id="book-page" tabindex="0"></div>
+    <div class="book-turn"><button type="button" id="book-previous">← Anterior</button><span id="book-number"></span><button type="button" id="book-next">Siguiente →</button></div>
+    <form method="dialog"><button class="sheet-main">Cerrar el libro</button></form>
+  </dialog>
   <dialog id="chronicle-dialog" class="sheet" aria-labelledby="chronicle-title">
     <h2 id="chronicle-title">Crónica</h2>
     <div class="chronicle-tabs" role="group" aria-label="Parte de la crónica">
@@ -406,6 +416,8 @@
   <script src="skirmish.js"></script>
   <script src="rival.js"></script>
   <script src="captains.js"></script>
+  <script src="chapter-cards.js"></script>
+  <script src="library.js"></script>
   <script src="beasts.js"></script>
   <script src="editor.js"></script>
 

@@ -16,7 +16,7 @@ function cityData() {
   // En la pantalla de castillo manda el que se está mirando, aunque el héroe esté en otro.
   if (clanChapter()) return clanCity(state.screen === 'castle' && castleUi.city || strongholdHere()?.id || castleUi.city);
   return {
-    id: 'cantoalba', name: 'Bastión de Cantoalba', catalog: buildingData, built: state.buildings,
+    id: 'cantoalba', name: state.chapter === 4 ? 'Ciudadela real' : 'Bastión de Cantoalba', catalog: buildingData, built: state.buildings,
     stock: state.recruitStock, garrison: state.garrisons.cantoalba, units: recruitData,
     allUnits: humanFactionData.units, evolutions: evolveData, hall: 'townHall', fort: 'fort', training: 'training',
     builtToday: state.lastBuildDay.cantoalba === state.day,

@@ -325,8 +325,8 @@ test('el capítulo IV: examen, reliquias, jornadas, maestros y anillo', ({ run }
   run("state.flags.curseKnown = true; openChamber();");
   assert(run("!state.flags.ringGiven && acceptQuest() && !acceptQuest()"), 'el anillo se entrega al aceptar la petición');
   assert(run("state.flags.ringGiven && state.inventory.includes('left_hand_ring')"));
-  run("openMaster('druid'); state.clan.four.told.druid = 'part'; openMaster('druid'); visitPlace('archive', 'c4Archive'); openMaster('mage'); visitPlace('home', 'c4Home');");
-  assert(run("daysLeft() === 0 && !state.clan.four.visits.includes('home') && state.clan.four.visits.length === 3"));
+  run("openMaster('druid'); state.clan.four.told.druid = 'part'; openMaster('druid'); visitPlace('archive', 'c4Archive'); openMaster('mage');");
+  assert(run("daysLeft() === 0 && !spendVisit('extra') && state.clan.four.visits.length === 3 && heroAtCastle()"), 'en la capital se recluta sin gastar jornadas');
   run("endDay(); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
   assert(run("state.chapter === 4 && state.flags.ringGiven && state.clan.four.told.druid === 'part' && chronicleChapterFour().length === 2"));
   assert(run("/maldecido/.test(JSON.stringify(chronicleWorldNow())) && !/Hydro/.test(JSON.stringify([chronicleWorldNow(), chronicleMaraNow()]))"));
@@ -369,9 +369,9 @@ test('capítulo IV: estudios, bastón, lección sin bajas y partida', ({ run }) 
   assert(run("state.spells.includes('drain') && !state.spells.includes('quake') && state.equipment.rightWeapon === 'druid_staff' && readyToLeave()"));
   assert(run("!chooseFamily('elemental') && !chooseStaff('mage')"));
   run("state.resources.gold = 1000; openCastle();");
-  assert(run("cityData().name === 'Bastión de Cantoalba' && !cityData().present() && state.recruitStock.spearmen > 0"));
-  run("showScreen('map'); state.hero = { x: 5, y: 11 }; openHome(); sceneQueue.length = 0;");
-  assert(run("cityData().present() && daysLeft() === 1 && state.clan.four.heard.druid.includes('first')"));
+  assert(run("cityData().name === 'Ciudadela real' && cityData().present() && state.recruitStock.spearmen > 0"));
+  run("showScreen('map'); openCastle(); sceneQueue.length = 0;");
+  assert(run("cityData().present() && daysLeft() === 2 && state.clan.four.heard.druid.includes('first')"));
   run("showScreen('map');");
   run("leaveCitadel(); saveGame(true); state.study = null; loadGame();");
   assert(run("state.flags.chapterFourDone && state.study.staff === 'druid' && castleIncome() === 1100"));

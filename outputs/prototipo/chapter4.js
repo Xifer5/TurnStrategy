@@ -1,6 +1,41 @@
 // Capítulo IV: la ciudadela, el examen del rey, los maestros, los estudios, el bastón y la partida.
 const MASTER_PLACES = { druid: '5,3', mage: '29,2' };
 const VISIT_DAYS = 3;
+const CITADEL = '19,8';
+const capitalPlaces = () => ({
+  [CITADEL]: { name: 'Ciudadela real', type: 'castle', description: 'El castillo del rey. Aquí reclutas y mejoras tus tropas.', art: 'art/humanos/royalKeep.webp' },
+  '15,11': { name: 'Mercado de la plaza', type: 'market', description: 'Puestos de madera, piedra y esencia.', art: 'art/mapa/puesto.svg' },
+  '19,11': { name: 'Manantial de la plaza', type: 'spring', description: 'Agua que sube desde muy abajo. Devuelve la magia una vez al día.', art: 'art/mapa/fuente.svg' },
+  '16,10': { name: 'Guardia de la escalera', type: 'guardpost', description: 'Conoce cada puerta de la ciudadela.', art: 'art/mapa/guardia.svg' },
+  '18,10': { name: 'Guardia de la puerta', type: 'guardpost', description: 'Lleva el turno desde antes del atentado.', art: 'art/mapa/guardia.svg' },
+  '14,10': { name: 'Casa del panadero', type: 'house', description: 'Huele a pan desde la calle.', art: 'art/mapa/casa.svg', says: 'Desde que el rey duerme se compra menos pan y se habla más bajo. Llévate uno, hija.' },
+  '21,8': { name: 'Casa de la costurera', type: 'house', description: 'Hay telas negras a medio coser.', art: 'art/mapa/casa.svg', says: 'Me han pedido luto por adelantado. No pienso entregarlo.' },
+  '15,8': { name: 'Casa del viejo soldado', type: 'house', description: 'Un escudo abollado cuelga de la puerta.', art: 'art/mapa/casa.svg', says: 'Si vas a tierras élficas, no enseñes el acero antes de saludar.' },
+  '19,12': { name: 'Casa de las aguadoras', type: 'house', description: 'Cántaros en fila junto a la puerta.', art: 'art/mapa/casa.svg', says: 'La fuente de la plaza nunca se ha secado. Los magos beben de ella antes de un examen.' }
+});
+const GUARD_PLACES = [['17,7', 'La cámara del rey'], [CITADEL, 'La ciudadela, para reclutar'], ['17,12', 'El archivo'], ['15,11', 'El mercado'], ['19,11', 'El manantial'], [MASTER_PLACES.druid, 'El claro del druida'], [MASTER_PLACES.mage, 'La torre del mago'], ['31,9', 'El camino élfico']];
+function showWay(at, name) {
+  const [x, y] = at.split(',').map(Number);
+  closeChamber();
+  state.revealed.add(at);
+  state.selected = { x, y };
+  centerMapAt(x, y); renderMap(); selectPanel('map', 'location-card'); saveGame(true);
+  notify(`«${name}: allí, donde te señalo». Queda marcado en el mapa.`);
+}
+function openGuard() {
+  dialogOf('¿Buscas algo, Mara?', ...GUARD_PLACES.map(([at, name]) => choiceButton(`${name} →`, 'choice-again', () => showWay(at, name))), choiceButton('No, gracias', 'sheet-main', closeChamber));
+}
+function knockDoor() {
+  const house = locations[key(state.hero.x, state.hero.y)];
+  dialogOf(house.name, el('p', '', `«${house.says}»`), choiceButton('Seguir', 'sheet-main', closeChamber));
+}
+function drinkSpring() {
+  if (state.clan.four.spring === state.day) return;
+  state.clan.four.spring = state.day;
+  state.heroMagic = maxMagic();
+  renderMap(); saveGame(true);
+  notify('El agua está helada. Mara recupera toda su magia.');
+}
 const GOLD_CARRIED = 1500;
 
 function chapterFourMap() {
@@ -10,7 +45,7 @@ function chapterFourMap() {
     '17,12': { name: 'Archivo', type: 'archive', description: 'Inventarios y crónicas. Puede que digan algo de las reliquias.' },
     [MASTER_PLACES.druid]: { name: 'Claro del druida', type: 'glade', description: 'Tu maestro del bosque.' },
     [MASTER_PLACES.mage]: { name: 'Torre del mago', type: 'spire', description: 'Tu maestro del reino.' },
-    '5,11': { name: 'Cantoalba', type: 'home', description: 'El bastión que levantaste.', art: 'art/cantoalba.webp' },
+    ...capitalPlaces(),
     '31,9': { name: 'Camino élfico', type: 'closed', description: 'Lleva a los reinos élficos. Para partir hacen falta el anillo y un bastón.' }
   };
   return { w, h, locations: places, terrain };
@@ -66,8 +101,8 @@ Object.assign(SCENES, {
     ['Archivista', 'Dos de esos objetos figuran en inventarios élficos antiguos. El tercero no aparece en ninguno.'],
     ['Archivista', 'Y los elfos no abren sus puertas a un humano sin una razón que puedan comprobar.']
   ] },
-  c4Home: { title: 'Cantoalba', lines: [
-    ['Capitana Elen', 'Seguimos aquí. Volviste con menos ruido del que esperaba.'],
+  c4Home: { title: 'La capitana Elen', lines: [
+    ['Capitana Elen', 'La compañía de Cantoalba llegó antes que tú. Volviste con menos ruido del que esperaba.'],
     ['Mara', 'He vuelto distinta. Todavía no sé cómo.'],
     ['Capitana Elen', 'Cuando vayas a marcharte, tendrás a quien llevar.']
   ] }
@@ -376,14 +411,6 @@ function openStudyChoice() {
 function cantoalbaLevy() {
   return Object.fromEntries(recruitData.filter(unit => state.buildings.has(unit.building)).map(unit => [unit.id, weeklyGrowth(unit) * 2]));
 }
-function openHome() {
-  if (!state.flags.curseKnown) return notify('Antes hay que saber qué le pasa al rey.');
-  if (!spendVisit('home')) return notify('No quedan jornadas antes de que la estasis flaquee.');
-  saveGame(true); renderMap();
-  openCastle();
-  playScene('c4Home');
-}
-
 // --- La partida ---
 const readyToLeave = () => Boolean(state.flags.ringGiven && state.study?.staff);
 function openDeparture() {
@@ -420,10 +447,15 @@ function leaveCitadel() {
 
 // Qué hace el botón de acción en cada lugar de la ciudadela.
 function chapterFourAction(loc) {
+  if (loc.type === 'castle') return null;
+  if (loc.type === 'archive') return { text: 'Entrar al archivo →', run: openArchive };
+  if (loc.type === 'market') return { text: 'Comerciar →', run: openMarket };
+  if (loc.type === 'guardpost') return { text: 'Preguntar el camino →', run: openGuard };
+  if (loc.type === 'house') return { text: 'Llamar a la puerta →', run: knockDoor };
+  if (loc.type === 'spring') return state.clan.four.spring === state.day ? { text: 'Hoy ya has bebido', run: drinkSpring, disabled: true } : { text: 'Beber del manantial →', run: drinkSpring };
   if (loc.type === 'chamber') return { text: !state.flags.curseKnown ? 'Examinar al rey →' : state.flags.ringGiven ? (state.study?.staff ? 'Hablar con el consejero →' : 'Elegir estudios y bastón →') : 'Hablar con el consejero →', run: openChamber };
   if (loc.type === 'closed') return readyToLeave() ? { text: state.flags.chapterFourDone ? 'Ver la partida →' : 'Partir a los reinos élficos →', run: leaveCitadel } : { text: 'Faltan el anillo y un bastón', run: leaveCitadel, disabled: true };
-  const visit = { archive: ['archive', 'Consultar el archivo', () => visitPlace('archive', 'c4Archive')], home: ['home', 'Volver a Cantoalba', openHome],
-    glade: ['druid', 'Ver al druida', () => openMaster('druid')], spire: ['mage', 'Ver al maestro mago', () => openMaster('mage')] }[loc.type];
+  const visit = { glade: ['druid', 'Ver al druida', () => openMaster('druid')], spire: ['mage', 'Ver al maestro mago', () => openMaster('mage')] }[loc.type];
   if (!visit) return null;
   const [id, text, run] = visit;
   return { text: state.flags.curseKnown ? visitLabel(id, text) : 'Primero, la cámara del rey', run, disabled: !state.flags.curseKnown || (!visited4(id) && daysLeft() <= 0) };
