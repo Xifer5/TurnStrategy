@@ -91,6 +91,23 @@ test('el mercado compra y vende con diferencia de precio', ({ run }) => {
   assert.strictEqual(run('state.resources.gold'), 500 - 120 + 40);
 });
 
+test('el mercado mueve cantidades y mejora con más mercados y con Mercader', ({ run }) => {
+  run("state.resources.gold = 500; state.resources.wood = 10; trade('wood', 'sell', 7);");
+  assert.strictEqual(run('[state.resources.gold, state.resources.wood].join()'), '780,3');
+  run("trade('wood', 'buy', 99);");
+  assert.strictEqual(run('[state.resources.gold, state.resources.wood].join()'), '60,9', 'compra solo lo que puede pagar');
+  run("state.skills.estates = 2;");
+  assert.strictEqual(run("[marketPrice('wood', 'buy'), marketPrice('wood', 'sell')].join()"), '96,48');
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.skills = {}; for (const id of ['gate1', 'corrals']) { state.flags[encounterFlags[id]] = true; takeStronghold(id); clanCity(id).built.add('market'); }");
+  assert.strictEqual(run('marketCount()'), 2);
+  assert.strictEqual(run("[marketPrice('wood', 'buy'), marketPrice('wood', 'sell')].join()"), '108,44');
+  run("state.skills.estates = 3; for (const id of ['forge', 'council']) { state.flags[encounterFlags[id]] = true; takeStronghold(id); clanCity(id).built.add('market'); }");
+  assert.strictEqual(run('marketBonus()'), 0.4, 'tiene tope');
+  assert(run("Object.keys(MARKET).every(r => marketPrice(r, 'sell') < marketPrice(r, 'buy'))"), 'nunca se gana comprando para vender');
+  run('state.heroStats.level = 3; state.skills = {};');
+  assert(run("skillOffer().includes('estates')"));
+});
+
 test('el gremio enseña los hechizos a Mara en el castillo', ({ run }) => {
   run("state.buildings.add('mageGuild'); state.buildings.add('mageGuild2'); learnFromGuild();");
   assert(run("state.spells.includes('slow') && state.spells.includes('frost') && !state.spells.includes('bolt')"), 'niveles 1 y 2');

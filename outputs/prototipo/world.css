@@ -14,7 +14,10 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: var(--gold
 .map-place-chest { background-image: url("art/mapa/cofre.webp") !important; }
 .map-place-pile { background-image: url("art/mapa/oro.webp") !important; }
 .map-place-raid { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M12 44V4' stroke='%23432' stroke-width='4'/%3E%3Cpath d='M13 6h28l-7 9 7 9H13z' fill='%23a52d1f' stroke='%232a0a06' stroke-width='2'/%3E%3Ccircle cx='24' cy='15' r='5' fill='%23f1e6c8'/%3E%3C/svg%3E") !important; }
-.market-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin: 8px 0; text-transform: capitalize; }
+.market-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; align-items: center; margin: 12px 0; }
+.market-row strong { grid-column: 1; grid-row: 1; text-transform: capitalize; }
+.market-row output { grid-column: 2; grid-row: 1; justify-self: end; font-weight: 700; }
+.market-row input { grid-column: 1 / -1; grid-row: 2; width: 100%; }
 #guild-dialog { width: min(980px, 94vw); max-width: none; }
 #guild-count { font-weight: 700; }
 #guild-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }

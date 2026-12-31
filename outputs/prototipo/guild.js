@@ -3,7 +3,7 @@ const SKILLS = {
   leadership: { name: 'Liderazgo', icon: '⚑', text: '+1 de moral: tus tropas pueden actuar dos veces.' },
   luck: { name: 'Fortuna', icon: '♣', text: '+1 de suerte: golpes de doble daño.' },
   logistics: { name: 'Logística', icon: '➤', text: '+2 de movimiento al día.' },
-  estates: { name: 'Hacienda', icon: '◈', text: '+50 de oro al día.' },
+  estates: { name: 'Mercader', icon: '◈', text: '+50 de oro al día y precios de mercado 10% mejores por rango.' },
   offense: { name: 'Ofensiva', icon: '⚔', text: '+10% de daño cuerpo a cuerpo.' },
   archery: { name: 'Arquería', icon: '➶', text: '+10% de daño a distancia.' },
   armorer: { name: 'Armero', icon: '🛡', text: '6% menos de daño recibido.' },
@@ -23,7 +23,9 @@ function skillOffer() {
   const level = state.heroStats.level;
   const first = open[(level * 3) % open.length];
   const rest = open.filter(id => id !== first);
-  return [first, rest[(level * 7 + 1) % rest.length]].filter(Boolean);
+  // Mercader se ofrece seguro en los niveles 3, 7 y 11; por sorteo tardaría mucho en salir.
+  const second = level % 4 === 3 && rest.includes('estates') ? 'estates' : rest[(level * 7 + 1) % rest.length];
+  return [first, second].filter(Boolean);
 }
 function openLevelUp() {
   if (!state.heroStats.pendingChoice) return;
@@ -155,37 +157,61 @@ function castAdventure(id) {
 
 // --- Mercado ---
 const MARKET = { wood: { name: 'madera', buy: 120, sell: 40 }, stone: { name: 'piedra', buy: 120, sell: 40 }, essence: { name: 'esencia', buy: 350, sell: 120 } };
-function trade(resource, kind) {
-  const price = MARKET[resource];
-  if (kind === 'buy') {
-    if (state.resources.gold < price.buy) return;
-    state.resources.gold -= price.buy;
-    state.resources[resource] += 1;
-  } else {
-    if (state.resources[resource] < 1) return;
-    state.resources[resource] -= 1;
-    state.resources.gold += price.sell;
-  }
+// Cada mercado de más y cada rango de Mercader mejoran los precios a tu favor.
+const MARKET_STEP = 0.1, MARKET_CAP = 0.4; // con más del 40% se ganaría comprando para vender
+const marketCount = () => clanChapter() ? takenStrongholds().filter(castle => clanCity(castle.id).built.has('market')).length : Number(state.buildings.has('market'));
+const marketBonus = () => Math.min(MARKET_CAP, MARKET_STEP * (Math.max(0, marketCount() - 1) + skillRank('estates')));
+function marketPrice(resource, kind) {
+  const base = MARKET[resource][kind], bonus = marketBonus();
+  return kind === 'buy' ? Math.round(base * (1 - bonus)) : Math.round(base * (1 + bonus));
+}
+// Cuánto se puede mover de una vez: lo que se paga al comprar, lo que se tiene al vender.
+const marketLimit = (resource, kind) => kind === 'buy' ? Math.floor(state.resources.gold / marketPrice(resource, 'buy')) : state.resources[resource];
+const marketChosen = {};
+function trade(resource, kind, amount = 1) {
+  const number = Math.min(Math.floor(amount), marketLimit(resource, kind));
+  if (!(number >= 1)) return;
+  const sign = kind === 'buy' ? 1 : -1;
+  state.resources.gold -= sign * number * marketPrice(resource, kind);
+  state.resources[resource] += sign * number;
   if (typeof sfx === 'function') sfx('coin');
   renderResources(); renderMarket(); saveGame(true);
 }
 function renderMarket() {
-  document.querySelector('#market-have').textContent = `Tienes ${state.resources.gold} de oro.`;
-  document.querySelector('#market-list').replaceChildren(...Object.entries(MARKET).map(([resource, price]) => {
+  const markets = marketCount(), rank = skillRank('estates'), bonus = Math.round(marketBonus() * 100);
+  const reasons = [markets > 1 ? `${markets} mercados` : '', rank ? `la habilidad Mercader ${RANK_NAMES[rank - 1].toLowerCase()}` : ''].filter(Boolean).join(' y ');
+  document.querySelector('#market-have').textContent = `Tienes ${state.resources.gold} de oro. ${bonus ? `Precios ${bonus}% a tu favor por ${reasons}.` : 'Con un segundo mercado o la habilidad Mercader, mejores precios.'}`;
+  document.querySelector('#market-list').replaceChildren(...Object.entries(MARKET).map(([resource, info]) => {
     const row = document.createElement('div');
     row.className = 'market-row';
-    const label = document.createElement('span');
-    label.textContent = `${price.name}: ${state.resources[resource]}`;
-    row.append(label);
-    for (const [kind, text, enabled] of [['buy', `Comprar 1 · ${price.buy} oro`, state.resources.gold >= price.buy], ['sell', `Vender 1 · +${price.sell} oro`, state.resources[resource] >= 1]]) {
+    const label = document.createElement('strong');
+    label.textContent = `${info.name}: ${state.resources[resource]}`;
+    const slider = document.createElement('input'), count = document.createElement('output');
+    const most = Math.max(1, marketLimit(resource, 'buy'), marketLimit(resource, 'sell'));
+    Object.assign(slider, { type: 'range', min: 1, max: most, step: 1 });
+    slider.value = Math.min(most, marketChosen[resource] || 1);
+    slider.setAttribute('aria-label', `Cantidad de ${info.name}`);
+    const buttons = [['buy', 'Comprar'], ['sell', 'Vender']].map(([kind, verb]) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = text;
-      button.disabled = !enabled;
       button.dataset.trade = `${kind}-${resource}`;
-      button.addEventListener('click', () => trade(resource, kind));
-      row.append(button);
-    }
+      button.addEventListener('click', () => trade(resource, kind, Number(button.dataset.amount)));
+      return { button, kind, verb };
+    });
+    // Cada botón dice lo que hará de verdad: si no alcanza para tanto, menos.
+    const update = () => {
+      marketChosen[resource] = Number(slider.value) || 1;
+      count.textContent = `× ${marketChosen[resource]}`;
+      for (const { button, kind, verb } of buttons) {
+        const number = Math.min(marketChosen[resource], marketLimit(resource, kind)), price = marketPrice(resource, kind);
+        button.dataset.amount = number;
+        button.disabled = number < 1;
+        button.textContent = `${verb} ${Math.max(1, number)} · ${kind === 'buy' ? '−' : '+'}${price * Math.max(1, number)} oro`;
+      }
+    };
+    slider.addEventListener('input', update);
+    update();
+    row.append(label, slider, count, ...buttons.map(entry => entry.button));
     return row;
   }));
 }
