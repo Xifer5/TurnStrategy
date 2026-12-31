@@ -102,6 +102,7 @@ function tameBeasts(scenario) {
 function beastVictory(battle) {
   const pack = beastPack(battle.scenario), name = BEASTS[pack.kind].name;
   pack.gone = true;
+  tellBeastLore();
   if (beastPath() !== 'mage') return { gold: 100 + 25 * beastStage(), text: `${name} se dispersan. Ganas ${100 + 25 * beastStage()} de oro.` };
   state.drained = (state.drained || 0) + 1;
   let growth = '';
@@ -174,3 +175,19 @@ startHordeChapter = keepHerd(startHordeChapter);
 // En el VII y en el VIII de la Horda el ejército se reparte después de empezar.
 chooseCommand = keepHerd(chooseCommand);
 chooseEightCastles = keepHerd(chooseEightCastles);
+
+// --- Antes del druida ---
+// En el II o en el III, la primera manada vencida le recuerda a Mara algo que todavía no sabe hacer.
+const beastLore = (speaker, line) => ({ title: 'Lo que dicen los animales', lines: [
+  ['Narración', 'La manada no vuelve a levantarse. Mara tarda en apartar la vista.'],
+  [speaker, line],
+  ['Mara', 'Eso me lo dijo alguien. Un verano entero sin enseñarme un solo conjuro: solo a callarme.'],
+  ['Mara', 'Todavía no sé escuchar así. Él habría sabido qué estaban diciendo.']
+] });
+SCENES.c2Beasts = beastLore('Cazador del clan', 'Mi abuela no habría peleado. Apoyaba la vara en el suelo, les hablaba bajo y se echaban. Decía que un animal que hace ruido está diciendo algo.');
+SCENES.c3Beasts = beastLore('Gorak', 'En mi clan había una vieja que no habría peleado. Apoyaba la vara en el suelo, les hablaba bajo y se echaban. Decía que un animal que hace ruido está diciendo algo.');
+function tellBeastLore() {
+  if (state.flags.beastLore || ![2, 3].includes(state.chapter) || beastPath()) return;
+  state.flags.beastLore = true;
+  playScene(`c${state.chapter}Beasts`);
+}

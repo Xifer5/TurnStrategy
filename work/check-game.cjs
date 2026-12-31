@@ -792,6 +792,14 @@ test('la manada domada pasa de capítulo en capítulo', ({ run }) => {
   assert(run('state.army.beastWolf === 5 && state.army.beastBear === 2'));
 });
 
+test('la primera manada del II o del III anticipa al druida, una sola vez', ({ run }) => {
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.wild = { sig: beastSignature(), packs: [{ x: 9, y: 9, kind: 'beastWolf', count: 9, gone: false }] };");
+  run("beastVictory({ scenario: 'beast0' })");
+  assert(run('state.flags.beastLore && state.flags.scene_c2Beasts'));
+  run("startChapterThree(); state.wild.packs[0] = { x: 9, y: 9, kind: 'beastWolf', count: 9, gone: false }; beastVictory({ scenario: 'beast0' });");
+  assert(run('!state.flags.scene_c3Beasts'));
+});
+
 test('las tropas élficas usan su propio dibujo', ({ run }) => {
   assert(run("elfUnits.every(unit => unitSprite(unit.id).style.backgroundImage === `url(\"art/elfos/${unit.id}.webp\")`)"));
   assert(require('fs').readdirSync('outputs/prototipo/art/elfos').length === 12);
