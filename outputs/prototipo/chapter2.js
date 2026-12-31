@@ -15,9 +15,9 @@ for (const unit of clanUnits) unitNameById.set(unit.id, unit.name);
 // Otros pueblos que se añaden en capítulos posteriores.
 const extraUnits = [];
 const armyUnits = () => [...humanFactionData.units, ...clanUnits, ...extraUnits];
-function battleArmy() {
-  return armyUnits().filter(unit => (state.army[unit.id] || 0) > 0).map(unit => ({
-    ...unit.battle, kind: unit.id, name: unit.name, count: state.army[unit.id],
+function battleArmy(counts = state.army) {
+  return armyUnits().filter(unit => (counts[unit.id] || 0) > 0).map(unit => ({
+    ...unit.battle, kind: unit.id, name: unit.name, count: counts[unit.id],
     speed: unit.battle.speed + companionSpeed(unit.id),
     ...(unit.clan ? { morale: isLieutenant() ? Math.max(0, state.clan?.morale ?? 0) : state.clan?.morale ?? -1 } : {})
   }));

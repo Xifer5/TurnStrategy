@@ -112,17 +112,18 @@ function skirmishTitle(scenario) {
 }
 
 // Con «test» es una prueba desde el editor: no se guarda nada.
-function startSkirmish(data, { test = false } = {}) {
+function startSkirmish(data, { test = false, hero = null, foe = null } = {}) {
   const { errors } = MapFormat.check(data);
   if (errors.length) { notify(`Ese mapa no se puede jugar. ${errors[0]}`); return false; }
   const map = JSON.parse(JSON.stringify(data));
-  Object.assign(state, createInitialState(), { chapter: 0, campaignStarted: true, skirmish: { map, owners: {}, test }, clan: { cities: {}, morale: 0 } });
+  Object.assign(state, createInitialState(), { chapter: 0, campaignStarted: true, skirmish: { map, owners: {}, test, hero: hero && { faction: map.jugadores[0].faccion, name: hero }, foe }, clan: { cities: {}, morale: 0 } });
   setChapterMap(0);
   const player = skirmishPlayer(), [x, y] = player.heroeEn;
   Object.assign(state, { hero: { x, y }, selected: { x, y }, lastSafePosition: { x, y } });
   state.resources = { gold: 2000, wood: 10, stone: 10, essence: 2 };
   for (const kind of Object.keys(state.army)) state.army[kind] = 0;
   Object.assign(state.army, SKIRMISH_FACTIONS[player.faccion].army);
+  if (typeof applySkirmishHero === 'function') applySkirmishHero();
   for (const castle of skirmishCastles()) {
     state.skirmish.owners[castle.id] = castle.initialOwner;
     if (castle.initialOwner === player.id) { state.flags[castle.flag] = true; takeStronghold(castle.id); }
@@ -141,7 +142,7 @@ function openSkirmishCard() {
   document.querySelector('#card-label').textContent = `ESCARAMUZA · ${map.ancho} × ${map.alto}`;
   document.querySelector('#card-title').textContent = map.nombre;
   document.querySelector('#card-text').textContent = map.descripcion;
-  document.querySelector('#card-goal').textContent = `Quítale a ${BOSSES.rival.name} todos sus castillos sin perder los tuyos.`;
+  document.querySelector('#card-goal').textContent = `${typeof heroName === 'function' ? heroName() : 'Mara'}: quítale a ${BOSSES.rival.name} todos sus castillos sin perder los tuyos.`;
   if (!dialog.open) dialog.showModal();
 }
 // Sin ejército no se pierde la partida: queda una escolta para volver a empezar.

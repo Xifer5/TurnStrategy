@@ -82,7 +82,7 @@ function construct(castleId, item) {
   const learned = learnFromGuild();
   saveGame(true);
   q(`#tv-plots [data-slot="${slot}"]`)?.classList.add('just-built');
-  setCastleStatus(`✓ ${item.name} ${item.upgradeOf ? 'mejorado' : 'construido'}. ${item.desc}${learned.length ? ` Mara aprende: ${learned.join(', ')}.` : ''}`);
+  setCastleStatus(`✓ ${item.name} ${item.upgradeOf ? 'mejorado' : 'construido'}. ${item.desc}${learned.length ? ` ${leaderName()} aprende: ${learned.join(', ')}.` : ''}`);
 }
 
 function recruit(kind) {
@@ -144,7 +144,7 @@ function evolve(entry) {
   const count = state.army[entry.from] || 0, cost = count * cityData().evolutionCost(entry);
   showCastleDetail({
     title: `${entry.fromName} → ${entry.toName}`, art: unitSprite(entry.to), description: entry.desc,
-    facts: [['Tropas', `${count} ${entry.fromName.toLowerCase()} con Mara`], ['Coste total', `${cost} de oro`]],
+    facts: [['Tropas', `${count} ${entry.fromName.toLowerCase()} con ${leaderName()}`], ['Coste total', `${cost} de oro`]],
     action: `Evolucionar ${count}`,
     reason: evolveBlocked(entry),
     confirm: () => {
@@ -212,7 +212,7 @@ function renderWindow() {
     }
   } else {
     title = 'Evolucionar tropas';
-    note = 'Evoluciona las tropas que viajan con Mara.';
+    note = `Evoluciona las tropas que viajan con ${leaderName()}.`;
     for (const entry of city.evolutions) {
       const count = state.army[entry.from] || 0;
       const blocked = evolveBlocked(entry);
@@ -376,19 +376,19 @@ function transfer(side, kind, count) {
   renderCastle();
   renderArmyCount();
   saveGame(true);
-  setCastleStatus(`✓ ${count} ${unitInfo(kind).name.toLowerCase()} ${side === 'hero' ? 'quedan en la guarnición' : 'se unen a Mara'}.`);
+  setCastleStatus(`✓ ${count} ${unitInfo(kind).name.toLowerCase()} ${side === 'hero' ? 'quedan en la guarnición' : `se unen a ${leaderName()}`}.`);
 }
 function moveSelected(split) {
   const { side, kind } = castleUi.selected;
   const max = movable(side, kind), name = unitInfo(kind).name.toLowerCase();
-  if (!max) { setCastleStatus('Mara debe conservar al menos una tropa.'); return; }
+  if (!max) { setCastleStatus(`${leaderName()} debe conservar al menos una tropa.`); return; }
   castleUi.selected = null;
   if (!split || max === 1) { transfer(side, kind, max); return; }
   let quantity = max;
   renderArmies();
   showCastleDetail({
     title: `Dividir ${name}`, art: unitSprite(kind),
-    description: side === 'hero' ? 'Elige cuántos se quedan en el castillo.' : 'Elige cuántos acompañan a Mara.',
+    description: side === 'hero' ? 'Elige cuántos se quedan en el castillo.' : `Elige cuántos acompañan a ${leaderName()}.`,
     facts: [['Disponibles', armyOf(side)[kind]]], action: 'Trasladar',
     controls: () => quantityControls(max, 'Cantidad', count => {
       quantity = count;

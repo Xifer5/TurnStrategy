@@ -39,6 +39,26 @@ const rewards = {
   towerTwo: { gold: 400, text: 'La torre de la salida cae. El paso hacia territorio orco está abierto.' }
 };
 
+// Si el ataque te pilla dentro de un castillo tuyo, su guarnición pelea a tu lado.
+function reinforcement(scenario) {
+  if (scenario !== 'rival' && !(isWarlordFight(scenario) && !scenario.startsWith('occupied_'))) return null;
+  const castle = takenStrongholds().find(entry => entry.at === key(state.hero.x, state.hero.y));
+  const troops = castle && Object.fromEntries(Object.entries(state.garrisons[castle.id] || {}).filter(([, count]) => count > 0));
+  return troops && Object.keys(troops).length ? { castle: castle.id, troops } : null;
+}
+const withGarrison = scenario => mergeCounts(state.army, reinforcement(scenario)?.troops || {});
+// Al acabar, los supervivientes se reparten en la misma proporción en que entraron.
+function returnGarrison(battle, total) {
+  const help = battle.reinforced;
+  if (!help) return;
+  const back = {};
+  for (const [kind, count] of Object.entries(help.troops)) {
+    const share = Math.floor((total[kind] || 0) * count / (count + (state.army[kind] || 0)));
+    if (share > 0) back[kind] = share;
+    if (kind in total) total[kind] -= share;
+  }
+  state.garrisons[help.castle] = back;
+}
 function startBattle(scenario, returnPosition = state.lastSafePosition, decided = false) {
   if (!decided && isBeastFight(scenario) && !isLieutenant() && beastPath() === 'druid') { openBeastChoice(scenario, returnPosition || homeBase()); return; }
   const blocked = battleBlocked(scenario);
@@ -62,6 +82,8 @@ function startBattle(scenario, returnPosition = state.lastSafePosition, decided 
     seer: seerFor(scenario),
     returnPosition: returnPosition || homeBase()
   });
+  const help = reinforcement(scenario);
+  if (help) state.battle.reinforced = help;
   showScreen('battle');
   playScene(scenario);
   saveGame(true);
@@ -131,6 +153,7 @@ function endBattle(result) {
       total[kind] += back;
       mended += back;
     }
+    returnGarrison(b, total);
     // En la catacumba luchan las tropas de los tres: no se le quedan a Mara.
     if (b.scenario !== 'captain') Object.assign(state.army, total);
   };
@@ -158,6 +181,8 @@ function endBattle(result) {
     if (b.scenario === 'sorcerer' || b.scenario === 'hydroTower') state.flags.pendingEnding = true;
     if (b.scenario === 'towerTwo') { state.flags.chapterComplete = true; state.flags.pendingEnding = true; }
   } else {
+    // Si caes, la guarnición que peleaba contigo cae contigo.
+    if (b.reinforced && result === 'defeat') state.garrisons[b.reinforced.castle] = {};
     if (state.chapter === 0) skirmishAfterBattle(b, result);
     warlordAfterBattle(b, result);
     // Tras un choque, la Jefa se toma un respiro antes de volver a buscarte.
@@ -189,7 +214,7 @@ function endBattle(result) {
     b.summary = fallen ? `${LIEUTENANT.name} cae con sus tropas. Tendrás que contratar a otro. El enemigo sigue en su puesto.` : result === 'retreat'
       ? `${leaderName()} se retira. El enemigo sigue en su puesto y no hay recompensa. Te quedan ${state.move} movimientos.`
       : state.chapter >= 7 ? `${leaderName()} vuelve a su castillo con 10 soldados. El enemigo sigue en su puesto.`
-      : state.chapter === 0 ? `${b.fallen ? `${b.fallen} cae en manos del enemigo. ` : ''}${takenStrongholds().length ? 'Mara se reagrupa con una pequeña escolta.' : 'No te queda nada: has perdido la escaramuza.'}`
+      : state.chapter === 0 ? `${b.fallen ? `${b.fallen} cae en manos del enemigo. ` : ''}${takenStrongholds().length ? `${leaderName()} se reagrupa con una pequeña escolta.` : 'No te queda nada: has perdido la escaramuza.'}`
       : elfChapter() ? 'Mara regresa al Bastión del Anillo con 10 exploradores. El enemigo sigue en su puesto.'
       : state.chapter === 3 ? 'Mara regresa al campamento con 8 saqueadores. El enemigo sigue en su puesto.'
       : state.chapter !== 2 ? 'Mara regresa a Cantoalba con una escolta de 3 lanceros. El enemigo sigue en su puesto.'

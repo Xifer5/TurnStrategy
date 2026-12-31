@@ -164,12 +164,9 @@ function mapCard(data, actions) {
 function playCustomMap(data, test = false) {
   const { errors } = MapFormat.check(data);
   if (errors.length) { editor.note = `No se puede jugar todavía: ${editorMessage(errors[0])}`; return false; }
-  if (!test) {
-    let hasSave = false;
-    try { hasSave = !!localStorage.getItem(SAVE_KEY); } catch { /* jugar sigue permitido */ }
-    if (hasSave && !window.confirm('Jugar este mapa reemplazará el autoguardado (las ranuras manuales se conservan). ¿Continuar?')) return false;
-  }
   editorDialog.close();
+  // Antes de jugar se elige pueblo y héroe; la prueba del editor entra directa.
+  if (!test && typeof openSkirmishSetup === 'function') { openSkirmishSetup(data); return true; }
   setTitleOpen(false);
   startSkirmish(data, { test });
   document.querySelector('#editor-return').hidden = !test;

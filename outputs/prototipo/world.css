@@ -87,3 +87,13 @@ dialog.sheet #chronicle-body .chronicle-index button { width: auto; min-height: 
 #book-page h3 { margin-top: 0; color: var(--ink-900); }
 #book-page summary { cursor: pointer; font-weight: 700; }
 .book-turn { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
+
+/* Elegir pueblo y héroe de la escaramuza. */
+#setup-dialog { width: min(96vw, 900px); max-width: 96vw; }
+.setup-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 12px; }
+.setup-races { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.setup-heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.setup-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; text-align: center; }
+.setup-hero img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-m); }
+.setup-race[aria-pressed="true"], .setup-hero[aria-pressed="true"] { border-color: var(--gold-600); box-shadow: 0 0 0 2px var(--gold-600); }
+@media (max-width: 699px) { .setup-sides { grid-template-columns: 1fr; } }

@@ -692,12 +692,12 @@ function renderBook() {
   if (!cards.length) {
     const empty = document.createElement('p');
     empty.className = 'spell-empty';
-    empty.textContent = 'Mara todavía no ha aprendido ningún hechizo.';
+    empty.textContent = `${leaderName()} todavía no ha aprendido ningún hechizo.`;
     cards.push(empty);
   }
   $('#spell-list').replaceChildren(...cards);
   $('#spell-note').textContent = !battle ? 'Visión y Marcha se lanzan aquí; el resto, en combate. El gremio de magia enseña más.'
-    : battle.spellUsed ? 'Mara ya lanzó su hechizo esta ronda.' : 'Elige un hechizo y después su objetivo. Uno por ronda, sin gastar el turno.';
+    : battle.spellUsed ? `${leaderName()} ya lanzó su hechizo esta ronda.` : 'Elige un hechizo y después su objetivo. Uno por ronda, sin gastar el turno.';
 }
 $('#spellbook').addEventListener('keydown', event => {
   // En combate la tecla C ya la atiende el manejador general.

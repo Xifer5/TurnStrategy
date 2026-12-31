@@ -61,13 +61,13 @@ const rankName = value => ['Sin aprender', 'Iniciado', 'Adepto', 'Maestro'][valu
 const onlyMagic = item => Object.keys(item.bonuses).every(stat => stat === 'power' || stat === 'knowledge');
 
 function maraSheet() {
-  const stats = state.heroStats, morale = heroMorale(), luck = heroLuck();
+  const stats = state.heroStats, morale = heroMorale(), luck = heroLuck(), chosen = typeof skirmishHero === 'function' ? skirmishHero() : null;
   return {
-    level: `Nivel ${stats.level} · ${maraProfile.class}${state.chapter >= 2 && state.clan?.title ? ' · Señora de clan' : ''}`,
+    level: chosen ? `Nivel ${stats.level} · ${chosen[1]}` : `Nivel ${stats.level} · ${maraProfile.class}${state.chapter >= 2 && state.clan?.title ? ' · Señora de clan' : ''}`,
     primary: id => effectiveHeroStat(id),
     bonus: id => equipmentBonus(id),
     traits: [
-      ['🌿', 'Especialidad', 'Voz del bosque', 'Habla con los animales, como le enseñó su maestro druida.'],
+      chosen && chosen[0] !== 'Mara' ? ['★', 'Especialidad', chosen[3] ? SKILLS[chosen[3]].name : chosen[1], chosen[3] ? SKILLS[chosen[3]].text : ''] : ['🌿', 'Especialidad', 'Voz del bosque', 'Habla con los animales, como le enseñó su maestro druida.'],
       ['★', 'Experiencia', `${stats.xp} / ${stats.nextXp}`, `Faltan ${stats.nextXp - stats.xp} puntos para el nivel ${stats.level + 1}.`],
       ['✧', 'Magia', `${state.heroMagic} / ${maxMagic()}`, 'Se recuperan 2 puntos al terminar el día.'],
       ['➤', 'Movimiento', `${state.move} / ${maxMove()}`, 'Pasos que puede dar hoy en el mapa.'],
@@ -125,7 +125,7 @@ function renderHeroSheet() {
   const lieutenant = isLieutenant();
   const sheet = lieutenant ? lieutenantSheet() : maraSheet();
   document.querySelector('#hs-name').textContent = leaderName();
-  document.querySelector('.hs-head .roster-portrait').style.backgroundImage = lieutenant ? `url("${portraitImg(LIEUTENANT.name).src}")` : '';
+  document.querySelector('.hs-head .roster-portrait').style.backgroundImage = lieutenant || typeof skirmishHero === 'function' && skirmishHero() ? `url("${portraitImg(leaderName()).src}")` : '';
   document.querySelector('#hs-level').textContent = sheet.level;
   renderHeroTabs();
 

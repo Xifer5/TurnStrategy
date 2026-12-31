@@ -133,6 +133,7 @@ function centerMapAt(x, y) {
 function renderMap() {
   revealHoldings();
   if (typeof announceChapter === 'function') announceChapter();
+  if (typeof showHeroIdentity === 'function') showHeroIdentity();
   syncBridge();
   syncForts();
   syncBeasts();
@@ -438,7 +439,7 @@ function renderLocation() {
       action.disabled = false;
       action.onclick = travelToSelection;
     } else if (pathTo(state.selected.x, state.selected.y, Infinity)) {
-      desc.textContent = 'Está más lejos de lo que Mara puede andar hoy. Con doble clic o con el botón avanzará lo posible y recordará el destino.';
+      desc.textContent = `Está más lejos de lo que ${leaderName()} puede andar hoy. Con doble clic o con el botón avanzará lo posible y recordará el destino.`;
       action.textContent = state.move < 1 ? 'Sin movimiento hoy · termina el día' : 'Avanzar hacia aquí';
       action.disabled = state.move < 1;
       action.onclick = travelToSelection;
@@ -677,7 +678,7 @@ function openCastle() {
   showScreen('castle');
   if (state.chapter === 1) playScene('arrival');
   const learned = learnFromGuild();
-  if (learned.length) { notify(`Mara aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
+  if (learned.length) { notify(`${leaderName()} aprende en el gremio: ${learned.join(', ')}.`); saveGame(true); }
 }
 document.querySelectorAll('[data-castle]').forEach(button => {
   button.addEventListener('click', openCastle);
@@ -775,7 +776,7 @@ function renderOrders() {
 function toggleSleep() {
   state.asleep = !state.asleep;
   renderOrders(); saveGame(true);
-  notify(state.asleep ? 'Mara descansa: podrás terminar el día sin aviso.' : 'Mara está despierta.');
+  notify(state.asleep ? `${leaderName()} descansa: podrás terminar el día sin aviso.` : `${leaderName()} está en pie.`);
 }
 function moveOrder() {
   const target = orderTarget();

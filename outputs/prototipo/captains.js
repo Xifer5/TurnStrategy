@@ -129,19 +129,20 @@ function warlordAssault(captain, castle, events) {
   const defenders = skirmishTroops(state.garrisons[castle.id] || {});
   let survivors = captain.army;
   if (defenders.length) {
-    const battle = CombatRules.create({ scenario: captain.id, army: warlordTroops(captain.base, captain.army), enemies: defenders, hero: RIVAL_HERO, returnPosition: { x: captain.x, y: captain.y } });
+    // Con la puerta y la torre del castillo, como en los asedios.
+    const battle = CombatRules.create({ scenario: 'towerOne', army: warlordTroops(captain.base, captain.army), enemies: defenders, hero: RIVAL_HERO, returnPosition: { x: captain.x, y: captain.y } });
     CombatRules.begin(battle);
     for (let turn = 0; turn < 1500 && !battle.result; turn++) CombatRules.act(battle, CombatRules.aiAction(battle));
     if (battle.result !== 'victory') {
       state.garrisons[castle.id] = countsOf(battle, 'enemy');
       defeatWarlord(captain);
-      events.lines.push(`La guarnición de ${castle.name} rechaza a ${captain.name}.`);
+      events.lines.push(`La guarnición de ${castle.name} lucha tras las murallas y rechaza a ${captain.name}.`);
       return;
     }
     survivors = countsOf(battle, 'player');
   }
   occupyCastle(castle, captain, survivors);
-  events.lines.push(`¡Has perdido ${castle.name}! ${captain.name} lo ha ocupado.`);
+  events.lines.push(`¡Has perdido ${castle.name}! ${defenders.length ? 'Su guarnición ha caído defendiéndolo. ' : 'No tenía guarnición. '}${captain.name} lo ha ocupado.`);
 }
 function defeatWarlord(captain) {
   Object.assign(captain, { x: null, y: null, army: null, back: state.day + WARLORD_RETURN });

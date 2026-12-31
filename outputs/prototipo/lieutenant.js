@@ -5,9 +5,9 @@ const BENCH_FIELDS = ['hero', 'army', 'move', 'asleep', 'destination', 'lastSafe
 const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [slot, null]));
 // Lo que llevaba puesto un héroe que deja la expedición vuelve a la mochila común.
 function returnBenchItems() { state.inventory.push(...Object.values(state.bench?.equipment || {}).filter(Boolean)); }
-const leaderName = () => isLieutenant() ? LIEUTENANT.name : 'Mara';
+const leaderName = () => isLieutenant() ? LIEUTENANT.name : typeof heroName === 'function' ? heroName() : 'Mara';
 const benchName = () => isLieutenant() ? 'Mara' : LIEUTENANT.name;
-const leaderSprite = lieutenant => unitSprite(lieutenant ? LIEUTENANT.sprite || 'clanBreakers' : 'hero');
+const leaderSprite = lieutenant => unitSprite(lieutenant ? LIEUTENANT.sprite || 'clanBreakers' : typeof skirmishHero === 'function' && skirmishHero()?.[5] || 'hero');
 const lieutenantCombat = () => ({ attack: LIEUTENANT.attack + equipmentBonus('attack'), defense: LIEUTENANT.defense + equipmentBonus('defense'), magic: LIEUTENANT.magic || 0, power: LIEUTENANT.power || 1, schools: { ...LIEUTENANT.schools }, morale: LIEUTENANT.morale || 0, luck: 0, offense: 0, archery: 0, armorer: 0 });
 const maraArmy = () => isLieutenant() ? state.bench.army : state.army;
 const benchAt = k => Boolean(state.bench && key(state.bench.hero.x, state.bench.hero.y) === k);
@@ -59,12 +59,13 @@ function battleBlocked(scenario) {
 // --- Castillos lejanos ---
 // Sin un héroe delante los orcos no obedecen; como señora de clan, Mara ya puede ordenar obras de lejos.
 const remoteOrders = () => (state.chapter === 2 || state.chapter === 3) && Boolean(state.clan?.title);
-// Los castillos humanos obedecen sin héroe. Los orcos también desde el IV de la horda: Mara ya es jefa de clan y la respetan.
+// En la escaramuza todos los castillos obedecen sin héroe. En la campaña, los humanos. Los orcos también desde el IV de la horda: Mara ya es jefa de clan y la respetan.
 const clanRespects = () => state.chapter >= 14 || (state.chapter === 8 && Boolean(state.flags.choseStay));
-const obeysFromAfar = castle => Boolean(castle) && (castle.culture === 'human' || castle.city?.look === 'human' || (!castle.culture && !castle.city && clanRespects()));
+const obeysFromAfar = castle => Boolean(castle) && (state.chapter === 0 || castle.culture === 'human' || castle.city?.look === 'human' || (!castle.culture && !castle.city && clanRespects()));
 const farWarning = () => `Sin ${state.bench ? `Mara ni ${LIEUTENANT.name}` : 'Mara'} ${state.chapter === 3 ? 'en el campamento, nadie entrega reclutas' : 'delante, aquí nadie mueve una piedra'}.`;
 function visitCastle(castle) {
-  if (strongholdHere() === castle) openStronghold();
+  // Por id: en la escaramuza la lista de castillos se crea de nuevo en cada consulta.
+  if (strongholdHere()?.id === castle.id) openStronghold();
   else if (benchAt(castle.at)) { switchHero(); openStronghold(); }
   else if (remoteOrders() || obeysFromAfar(castle)) showStronghold(castle);
   else { focusMissionTarget(castle.at); notify(farWarning()); }

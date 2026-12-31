@@ -761,6 +761,38 @@ test('escaramuzas del juego: cinco pueblos, mapas sin avisos de error y cada cas
   assert(run("skirmishAction(locations[key(state.hero.x, state.hero.y)]).disabled"));
 });
 
+test('escaramuza: se elige pueblo y héroe, con sus atributos, y el enemigo también', ({ run }) => {
+  assert.strictEqual(run("Object.values(HERO_ROSTER).flat().filter(hero => !PORTRAITS[hero[0]]).map(hero => hero[0]).join()"), '');
+  run("openSkirmishSetup(SKIRMISH_ONE_DATA); chooseSide('j1', 'enano', 'Durna'); chooseSide('j2', 'demonio', 'El Azuzador'); startFromSetup(); sceneQueue.length = 0;");
+  assert(run("state.army.dwarfWarriors > 0 && leaderName() === 'Durna' && state.heroStats.defense === 4 && state.skills.armorer === 1 && state.spells.includes('stoneskin')"));
+  assert(run("BOSSES.rival.name === 'El Azuzador' && rival().army.demonImp > 0 && clanCity(takenStrongholds()[0].id).look === 'dwarf'"));
+  run("saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
+  assert(run("leaderName() === 'Durna' && BOSSES.rival.name === 'El Azuzador'"));
+  run('startChapterFourDirect();');
+  assert.strictEqual(run('leaderName()'), 'Mara');
+});
+
+test('escaramuza: los castillos obedecen sin héroe y se salta entre ellos también desde el principal', ({ run }) => {
+  run("startSkirmish(SKIRMISH_MAPS.find(map => map.jugadores[0].faccion === 'orco'), { test: true }); sceneQueue.length = 0; for (const castle of skirmishCastles()) { state.flags[castle.flag] = true; state.skirmish.owners[castle.id] = 'j1'; }");
+  assert(run('takenStrongholds().length > 1 && takenStrongholds().every(castle => clanCity(castle.id).remote)'));
+  run('visitCastle(takenStrongholds().find(castle => castle.at === key(state.hero.x, state.hero.y)));');
+  assert.strictEqual(run('state.screen'), 'castle');
+  assert.strictEqual(run('reachableCastles().length'), run('takenStrongholds().length'));
+  assert.strictEqual(run("document.querySelector('#castle-nav').hidden"), false);
+  run('stepCastle(1);');
+  assert(run('!cityData().present() && cityData().remote'));
+});
+
+test('escaramuza: la guarnición defiende el castillo, sola o junto al héroe', ({ run }) => {
+  run("startSkirmish(SKIRMISH_MAPS.find(map => map.jugadores[0].faccion === 'orco'), { test: true }); sceneQueue.length = 0; var home = takenStrongholds()[0]; var kind = SKIRMISH_TIERS.orco[0];");
+  run("state.hero = { x: 0, y: 0 }; state.garrisons[home.id] = { [kind]: 200 }; rival().army = { [SKIRMISH_TIERS[rivalFaction()][0]]: 5 }; var events = { lines: [] }; rivalFight(home.id, events);");
+  assert(run("state.flags[home.flag] && state.garrisons[home.id][kind] > 0 && events.lines[0].includes('guarnición')"));
+  run("var [x, y] = home.at.split(',').map(Number); state.hero = { x, y }; state.army = { [kind]: 10 }; state.garrisons[home.id] = { [kind]: 30 }; rival().army = { [SKIRMISH_TIERS[rivalFaction()][0]]: 3 }; rival().x = x; rival().y = y; startBattle('rival', { x, y }, true);");
+  assert.strictEqual(run("state.battle.units.filter(unit => unit.side === 'player').reduce((sum, unit) => sum + unit.count, 0)"), 40);
+  run("var total = { [kind]: 20 }; returnGarrison(state.battle, total);");
+  assert(run("total[kind] === 5 && state.garrisons[home.id][kind] === 15"));
+});
+
 test('editor: crear, pintar, colocar, revisar, guardar y probar un mapa sin tocar la partida', ({ run, store }) => {
   run("globalThis.map = editorBlank(20, 12, 'Prueba');");
   assert(run("MapFormat.check(map).errors.length === 0 && MapFormat.check(map).warnings.length === 2"), 'sin minas, avisa a los dos bandos');

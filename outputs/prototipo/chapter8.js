@@ -120,7 +120,7 @@ function captainArmy() {
   for (const army of [state.army, state.bench?.army || {}]) for (const [kind, count] of Object.entries(army)) if (count) total[kind] = (total[kind] || 0) + count;
   return armyUnits().filter(unit => total[unit.id] > 0).map(unit => ({ ...unit.battle, kind: unit.id, name: unit.name, count: total[unit.id] }));
 }
-const armyFor = scenario => state.chapter === 8 && scenario === 'captain' ? captainArmy() : battleArmy();
+const armyFor = scenario => state.chapter === 8 && scenario === 'captain' ? captainArmy() : battleArmy(withGarrison(scenario));
 // Con los tres juntos: la moral de Fujur y el ojo de Ardan.
 const eightHero = (scenario, hero) => state.chapter === 8 && scenario === 'captain' ? { ...hero, attack: hero.attack + 1, defense: hero.defense + 1, morale: (hero.morale || 0) + FUJUR.morale } : hero;
 const fujurAtGate = () => Boolean(state.bench) && Math.abs(state.bench.hero.x - 34) + Math.abs(state.bench.hero.y - 26) <= 2;

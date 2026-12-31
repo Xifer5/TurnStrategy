@@ -13,8 +13,9 @@ const rivalFaction = () => state.skirmish.map.jugadores[1]?.faccion || 'orco';
 BOSSES.rival = { name: RIVALS.orco.name, attack: 2, defense: 2, trait: 'El héroe enemigo de la escaramuza.' };
 function nameRival() {
   const kind = RIVALS[rivalFaction()];
-  BOSSES.rival.name = kind.name;
-  PORTRAITS[kind.name] ||= initialPortrait(kind.letter, '#7a2f26');
+  const hero = typeof heroEntry === 'function' && heroEntry(rivalFaction(), state.skirmish.foe);
+  Object.assign(BOSSES.rival, hero ? { name: hero[0], attack: hero[2][0], defense: hero[2][1] } : { name: kind.name, attack: 2, defense: 2 });
+  if (!hero) PORTRAITS[kind.name] ||= initialPortrait(kind.letter, '#7a2f26');
 }
 encounterFlags.rival = 'sk_rival';
 rewards.rival = { gold: 300, text: 'El héroe enemigo huye sin su ejército. Ganas 300 de oro.' };
@@ -202,7 +203,7 @@ function rivalFight(scenario, events, heroFell = false) {
   }
   if (!won) {
     killRival();
-    events.lines.push(castle ? `${BOSSES.rival.name} se estrella contra ${castle.name} y pierde su ejército.` : `${BOSSES.rival.name} cae ante unos guardianes.`);
+    events.lines.push(castle ? `${mine ? `La guarnición de ${castle.name} lucha tras las murallas y vence. ` : ''}${BOSSES.rival.name} se estrella contra ${castle.name} y pierde su ejército.` : `${BOSSES.rival.name} cae ante unos guardianes.`);
     return false;
   }
   rival().army = survivors;
@@ -215,7 +216,7 @@ function rivalFight(scenario, events, heroFell = false) {
   state.skirmish.guard[castle.id] = guard;
   rival().army = Object.fromEntries(Object.entries(survivors).map(([id, count]) => [id, count - guard[id]]));
   foundClanCity(castle.id);
-  events.lines.push(mine ? `¡Has perdido ${castle.name}! ${BOSSES.rival.name} lo ha tomado.` : `${BOSSES.rival.name} toma ${castle.name}.`);
+  events.lines.push(mine ? `¡Has perdido ${castle.name}! ${enemies.length ? 'Su guarnición ha caído defendiéndolo. ' : 'No tenía guarnición. '}${BOSSES.rival.name} lo ha tomado.` : `${BOSSES.rival.name} toma ${castle.name}.`);
   return true;
 }
 function killRival() {
@@ -324,6 +325,6 @@ function loseSkirmish(events) {
 }
 function openSkirmishDefeat() {
   dialogOf('Derrota', el('p', '', `${BOSSES.rival.name} se queda con «${state.skirmish.map.nombre}». Has resistido ${state.day} días.`),
-    choiceButton('Empezar de nuevo', 'sheet-main', () => { closeChamber(); startSkirmish(state.skirmish.map); }),
+    choiceButton('Empezar de nuevo', 'sheet-main', () => { closeChamber(); startSkirmish(state.skirmish.map, { hero: state.skirmish.hero?.name, foe: state.skirmish.foe }); }),
     choiceButton('Volver al menú principal', 'choice-again', () => { closeChamber(); showOpeningScreen(); }));
 }

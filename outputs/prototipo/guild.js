@@ -52,7 +52,7 @@ function chooseSkill(id, primary) {
   document.querySelector('#level-up-modal').hidden = true;
   learnFromGuild();
   renderMap(); saveGame(true);
-  notify(`Mara aprende ${SKILLS[id].name} y gana +1 ${PRIMARY_NAMES[primary]}.`);
+  notify(`${leaderName()} aprende ${SKILLS[id].name} y gana +1 ${PRIMARY_NAMES[primary]}.`);
 }
 
 // --- Gremio de magia ---
@@ -136,7 +136,7 @@ function renderGuild() {
 function openGuild() {
   const learned = learnFromGuild();
   renderGuild();
-  document.querySelector('#guild-note').textContent = learned.length ? `Mara aprende: ${learned.join(', ')}.` : 'Los hechizos aprendidos aparecen en el libro.';
+  document.querySelector('#guild-note').textContent = learned.length ? `${leaderName()} aprende: ${learned.join(', ')}.` : 'Los hechizos aprendidos aparecen en el libro.';
   saveGame(true);
   document.querySelector('#guild-dialog').showModal();
 }
