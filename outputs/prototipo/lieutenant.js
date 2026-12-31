@@ -81,6 +81,7 @@ function renderHeroRoster() {
   maraSlot.classList.toggle('active', !isLieutenant() && Boolean(state.bench));
   slots.replaceChildren();
   document.querySelector('#map-center-hero').textContent = `◎ ${leaderName()}`;
+  renderHeroCard();
   if (state.chapter < 2 || !state.bench) return;
   const slot = document.createElement('button'), art = document.createElement('span'), info = document.createElement('span');
   const left = isLieutenant() ? state.move : state.bench.move;

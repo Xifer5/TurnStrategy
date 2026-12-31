@@ -29,7 +29,6 @@
         <div class="topbar-right">
           <div class="save-controls"><button type="button" id="open-menu" title="Menú principal" aria-label="Menú principal">☰ <span>Menú</span></button><button type="button" id="open-chronicle" title="Crónica: la historia hasta hoy (J)" aria-label="Crónica">📜 <span>Crónica</span></button><button type="button" id="sound-toggle" aria-label="Sonido">🔊</button><button id="save-game" title="Guardar partida">Guardar</button><button id="load-game" title="Cargar última partida">Cargar</button><small id="save-status">Sin guardado</small></div>
           <div class="day-chip"><span class="day-icon" aria-hidden="true">☼</span><div><small>DÍA DE CAMPAÑA</small><strong id="day-number">01</strong><small class="week-label" id="week-label">SEMANA 1 · DÍA 1</small></div></div>
-          <button class="end-day" id="end-day">Terminar día <span>→</span></button>
         </div>
       </header>
 
@@ -65,6 +64,13 @@
                   </button><div id="lieutenant-roster"></div>
                 </div>
               </div>
+            <div class="map-orders" role="group" aria-label="Órdenes">
+              <button type="button" id="order-sleep" aria-pressed="false" title="Dormir: Mara descansa y no se avisa de sus movimientos sin usar (Z)"><b aria-hidden="true">☾</b><span>Dormir</span></button>
+              <button type="button" id="order-move" title="Mover hacia el destino elegido (M)"><b aria-hidden="true">➤</b><span>Mover</span></button>
+              <button type="button" id="order-spells" title="Libro de hechizos (C)"><b aria-hidden="true">📖</b><span>Hechizos</span></button>
+              <button type="button" id="order-sheet" title="Ficha del héroe (H)"><b aria-hidden="true">♜</b><span>Ficha</span></button>
+              <button class="end-day" id="end-day" title="Terminar el día"><b aria-hidden="true">⌛</b><span>Terminar día</span></button>
+            </div>
               <div class="roster-column">
                 <h3>Castillos</h3>
                 <div id="owned-castles" class="owned-castles roster-slots" aria-label="Castillos propios">
@@ -72,13 +78,9 @@
                 </div>
               </div>
             </div>
-            <div class="map-orders" role="group" aria-label="Órdenes de Mara">
-              <button type="button" id="order-sleep" aria-pressed="false" title="Dormir: Mara descansa y no se avisa de sus movimientos sin usar (Z)"><b aria-hidden="true">☾</b><span>Dormir</span></button>
-              <button type="button" id="order-move" title="Mover hacia el destino elegido (M)"><b aria-hidden="true">➤</b><span>Mover</span></button>
-              <button type="button" id="order-spells" title="Libro de hechizos (C)"><b aria-hidden="true">📖</b><span>Hechizos</span></button>
-            </div>
             <div class="panel-switch" role="group" aria-label="Información del mapa">
-              <button type="button" data-map-panel="location-card" aria-controls="location-card" aria-pressed="true">Lugar</button>
+              <button type="button" data-map-panel="hero-card" aria-controls="hero-card" aria-pressed="true">Héroe</button>
+              <button type="button" data-map-panel="location-card" aria-controls="location-card" aria-pressed="false">Lugar</button>
               <button type="button" data-map-panel="mission-card" aria-controls="mission-card" aria-pressed="false">Misión</button>
             </div>
             <section class="panel-card mission-card" id="mission-card" hidden>
@@ -90,7 +92,15 @@
               <div class="optional-objective" id="optional-objective"></div>
             </section>
 
-            <section class="panel-card location-card" id="location-card">
+            <section class="panel-card hero-card" id="hero-card" aria-label="Héroe activo">
+              <button type="button" id="hc-head" title="Abrir la ficha completa (H)"><span id="hc-face" aria-hidden="true"></span><span><strong id="hc-name">Mara</strong><small id="hc-level"></small></span></button>
+              <dl id="hc-stats"></dl>
+              <div class="hc-meters"><p><span>Movimiento</span><strong id="hc-move"></strong></p><span class="hc-bar" aria-hidden="true"><i id="hc-move-bar"></i></span><p><span>Magia</span><strong id="hc-magic"></strong></p></div>
+              <div id="hc-army" aria-label="Tropas que viajan"></div>
+              <p id="hc-hint" role="status"></p>
+            </section>
+
+            <section class="panel-card location-card" id="location-card" hidden>
               <div class="location-heading"><div id="location-art" hidden></div><div><span id="location-type" class="eyebrow"></span><h3 id="location-name">Tierras desconocidas</h3></div></div>
               <p id="location-outlook" class="outlook" hidden></p>
               <p id="location-description">Selecciona una casilla descubierta para inspeccionar el terreno.</p>

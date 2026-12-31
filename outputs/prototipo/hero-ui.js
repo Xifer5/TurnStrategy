@@ -188,6 +188,39 @@ function renderHeroSheet() {
   renderArmyRow();
 }
 
+// Ficha resumida del héroe que manda, siempre a la vista junto al mapa.
+function renderHeroCard() {
+  const lieutenant = isLieutenant();
+  const sheet = lieutenant ? lieutenantSheet() : maraSheet();
+  const find = selector => document.querySelector(selector);
+  find('#hc-face').replaceChildren(portraitImg(leaderName()));
+  find('#hc-name').textContent = leaderName();
+  find('#hc-level').textContent = sheet.level;
+  find('#hc-stats').replaceChildren(...HERO_STATS.map(([id, name, icon, text]) => {
+    const box = document.createElement('div');
+    box.title = text;
+    box.innerHTML = `<dt>${name}</dt><dd><b aria-hidden="true">${icon}</b> ${sheet.primary(id)}</dd>`;
+    return box;
+  }));
+  const most = maxMove();
+  find('#hc-move').textContent = `${state.move} de ${most}`;
+  find('#hc-move-bar').style.width = `${Math.min(100, state.move / most * 100)}%`;
+  find('#hc-magic').textContent = lieutenant ? (LIEUTENANT.magic ? `${LIEUTENANT.magic} puntos` : 'No usa magia') : `${state.heroMagic} de ${maxMagic()}`;
+  const troops = armyUnits().filter(unit => (state.army[unit.id] || 0) > 0);
+  find('#hc-army').replaceChildren(...Array.from({ length: ARMY_SLOTS }, (_, index) => {
+    const unit = troops[index], slot = document.createElement('span');
+    slot.className = unit ? 'hc-slot' : 'hc-slot empty';
+    if (!unit) return slot;
+    slot.title = `${unit.name}: ${state.army[unit.id]}`;
+    const count = document.createElement('strong');
+    count.textContent = state.army[unit.id];
+    slot.append(unitSprite(unit.id), count);
+    return slot;
+  }));
+  const tired = !canStillMove();
+  find('#hc-hint').textContent = tired ? `${leaderName()} no puede avanzar más hoy. Termina el día.` : 'Un clic marca el destino; doble clic viaja.';
+  find('#end-day').classList.toggle('ready', tired);
+}
 function openHeroSheet() {
   renderHeroSheet();
   heroNote('Pulsa un objeto de la mochila para equiparlo. Pasa el cursor sobre cualquier dato para saber qué hace.');
@@ -196,6 +229,8 @@ function openHeroSheet() {
 
 // Un clic selecciona al héroe; otro sobre el que ya mandas abre su ficha.
 document.querySelector('.hero-selector').addEventListener('click', () => isLieutenant() ? switchHero() : openHeroSheet());
+document.querySelector('#hc-head').addEventListener('click', openHeroSheet);
+document.querySelector('#order-sheet').addEventListener('click', openHeroSheet);
 document.querySelector('#hs-book').addEventListener('click', () => { heroSheet.close(); openSpellbook(); });
 heroSheet.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'h') { event.stopPropagation(); heroSheet.close(); }

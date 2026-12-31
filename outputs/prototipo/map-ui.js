@@ -324,7 +324,7 @@ function selectTile(x, y) {
   if (!state.revealed.has(k)) { notify('Esa zona aún está cubierta por la niebla.'); return; }
   state.selected = {x, y};
   renderMap();
-  selectPanel('map', 'location-card');
+  selectPanel('map', x === state.hero.x && y === state.hero.y && !tileLocation(x, y) ? 'hero-card' : 'location-card');
   if (x === state.hero.x && y === state.hero.y) {
     const loc = tileLocation(x, y);
     if (loc?.type === 'castle') openCastle();
@@ -384,6 +384,7 @@ function arriveAt(steps, target, walked) {
     startBattle(encounter, previousPosition);
     return;
   }
+  selectPanel('map', loc ? 'location-card' : 'hero-card');
   notify(!arrived ? `${leaderName()} avanza hacia su destino. Pulsa Mover cuando recupere movimiento.` : loc ? `Llegaste a ${loc.name}. Revisa la acción disponible en el panel.` : `Movimiento completado. Coste: ${cost}.`);
   saveGame(true);
 }
@@ -432,7 +433,7 @@ function renderLocation() {
       action.onclick = travelToSelection;
     } else if (pathTo(state.selected.x, state.selected.y, Infinity)) {
       desc.textContent = 'Está más lejos de lo que Mara puede andar hoy. Con doble clic o con el botón avanzará lo posible y recordará el destino.';
-      action.textContent = 'Avanzar hacia aquí';
+      action.textContent = state.move < 1 ? 'Sin movimiento hoy · termina el día' : 'Avanzar hacia aquí';
       action.disabled = state.move < 1;
       action.onclick = travelToSelection;
     } else {
@@ -474,7 +475,7 @@ function renderLocation() {
   if (!atHero) {
     if (!route) {
       const long = pathTo(state.selected.x, state.selected.y, Infinity);
-      action.textContent = long ? `Avanzar hacia aquí · ${travelDays(long)} días` : 'Sin ruta disponible';
+      action.textContent = !long ? 'Sin ruta disponible' : state.move < 1 ? 'Sin movimiento hoy · termina el día' : `Avanzar hacia aquí · ${travelDays(long)} días`;
       action.disabled = !long || state.move < 1;
       action.onclick = travelToSelection;
       return;
