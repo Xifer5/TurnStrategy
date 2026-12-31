@@ -12,21 +12,21 @@ const DWARF_KING = 'Bórek';
 // --- Enanos. Pintados por el autor (work/make-dwarf-paint.py). ---
 // [clave, nombre, nivel, coste, por semana, silueta equivalente, papel, combate]
 const DWARF_REGULAR = [
-  ['dwarfWarriors', 'Guerreros enanos', 1, { gold: 55 }, 12, 'spearmen', 'Duros de tumbar', { hp: 11, attack: 5, defense: 6, damage: [2, 3], speed: 4 }],
-  ['dwarfCrossbows', 'Ballesteros', 2, { gold: 90 }, 7, 'archers', 'Disparo que pesa', { hp: 9, attack: 7, defense: 5, damage: [2, 4], speed: 4, shots: 12 }],
-  ['dwarfShields', 'Portaescudos', 3, { gold: 110 }, 6, 'pikes', 'Un muro', { hp: 18, attack: 6, defense: 11, damage: [2, 4], speed: 3 }],
-  ['dwarfRiders', 'Jinetes de carnero', 4, { gold: 190 }, 3, 'knights', 'Embisten', { hp: 30, attack: 9, defense: 9, damage: [5, 8], speed: 6, abilities: ['charge'] }],
+  ['dwarfWarriors', 'Guerreros enanos', 1, { gold: 55 }, 9, 'spearmen', 'Duros de tumbar', { hp: 11, attack: 5, defense: 6, damage: [2, 3], speed: 4 }],
+  ['dwarfCrossbows', 'Ballesteros', 2, { gold: 90 }, 5, 'archers', 'Disparo que pesa', { hp: 9, attack: 7, defense: 5, damage: [2, 4], speed: 4, shots: 12 }],
+  ['dwarfShields', 'Portaescudos', 3, { gold: 110 }, 4, 'pikes', 'Un muro', { hp: 18, attack: 6, defense: 11, damage: [2, 4], speed: 3 }],
+  ['dwarfRiders', 'Jinetes de carnero', 4, { gold: 190 }, 2, 'knights', 'Embisten', { hp: 30, attack: 9, defense: 9, damage: [5, 8], speed: 6, abilities: ['charge'] }],
   ['dwarfCannon', 'Cañón de forja', 5, { gold: 260, wood: 2 }, 1, 'trebuchets', 'Derriba puertas', { hp: 40, attack: 11, defense: 8, damage: [10, 14], speed: 2, shots: 8, abilities: ['noRangePenalty', 'breaker'] }],
   ['dwarfGolem', 'Gólem rúnico', 6, { gold: 480, stone: 2 }, 1, 'griffins', 'No se cansa', { hp: 70, attack: 12, defense: 13, damage: [10, 14], speed: 4 }]
 ];
 // [clave, nombre, desde, precio de mejorar, combate]
 const DWARF_EVOLVED = [
-  ['dwarfBreakers', 'Rompehachas', 'dwarfWarriors', 22, { hp: 14, attack: 8, defense: 7, damage: [3, 4], speed: 5 }],
-  ['dwarfArbalests', 'Ballesteros de hierro', 'dwarfCrossbows', 32, { hp: 11, attack: 9, defense: 6, damage: [3, 5], speed: 4, shots: 18 }],
-  ['dwarfWardens', 'Guardias de la puerta', 'dwarfShields', 34, { hp: 24, attack: 8, defense: 14, damage: [3, 5], speed: 4 }],
-  ['dwarfWarRams', 'Carneros de guerra', 'dwarfRiders', 50, { hp: 40, attack: 11, defense: 11, damage: [6, 10], speed: 7, abilities: ['charge'] }],
-  ['dwarfRuneCannon', 'Cañón rúnico', 'dwarfCannon', 75, { hp: 52, attack: 13, defense: 10, damage: [13, 18], speed: 2, shots: 12, abilities: ['noRangePenalty', 'breaker'] }],
-  ['dwarfColossus', 'Coloso de runas', 'dwarfGolem', 100, { hp: 95, attack: 14, defense: 16, damage: [13, 18], speed: 5 }]
+  ['dwarfBreakers', 'Rompehachas', 'dwarfWarriors', 22, { hp: 12, attack: 6, defense: 7, damage: [2, 4], speed: 5 }],
+  ['dwarfArbalests', 'Ballesteros de hierro', 'dwarfCrossbows', 32, { hp: 10, attack: 8, defense: 6, damage: [3, 4], speed: 4, shots: 16 }],
+  ['dwarfWardens', 'Guardias de la puerta', 'dwarfShields', 34, { hp: 20, attack: 7, defense: 12, damage: [2, 4], speed: 4 }],
+  ['dwarfWarRams', 'Carneros de guerra', 'dwarfRiders', 50, { hp: 34, attack: 10, defense: 10, damage: [5, 9], speed: 7, abilities: ['charge'] }],
+  ['dwarfRuneCannon', 'Cañón rúnico', 'dwarfCannon', 75, { hp: 45, attack: 12, defense: 9, damage: [11, 15], speed: 2, shots: 10, abilities: ['noRangePenalty', 'breaker'] }],
+  ['dwarfColossus', 'Coloso de runas', 'dwarfGolem', 100, { hp: 80, attack: 13, defense: 14, damage: [11, 15], speed: 5 }]
 ];
 const dwarfRegular = id => DWARF_REGULAR.find(entry => entry[0] === id);
 const dwarfUnits = [

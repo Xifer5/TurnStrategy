@@ -18,7 +18,7 @@ const ELF_EVOLVED = [
   ['elfOakwards', 'Custodios del robledal', 'elfGuards', 'pikes', 30, { hp: 19, attack: 7, defense: 11, damage: [3, 5], speed: 4 }],
   ['elfGladeRiders', 'Jinetes del claro', 'elfStags', 'knights', 45, { hp: 30, attack: 11, defense: 8, damage: [6, 8], speed: 9, abilities: ['charge'] }],
   ['elfRootWatch', 'Vigía de raíz', 'elfBallista', 'trebuchets', 70, { hp: 45, attack: 12, defense: 9, damage: [10, 14], speed: 3, shots: 12, abilities: ['noRangePenalty', 'breaker'] }],
-  ['elfAncient', 'Dragón antiguo del dosel', 'elfDragon', 'griffins', 90, { hp: 52, attack: 14, defense: 12, damage: [10, 14], speed: 10, abilities: ['flying'] }]
+  ['elfAncient', 'Dragón antiguo del dosel', 'elfDragon', 'griffins', 90, { hp: 48, attack: 13, defense: 11, damage: [9, 13], speed: 10, abilities: ['flying'] }]
 ];
 const elfUnits = [
   ...ELF_REGULAR.map(([id, name, tier, , , , role, battle]) => ({ id, name, tier, role, battle: { id: `e-${id}`, ...battle } })),

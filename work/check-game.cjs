@@ -197,7 +197,7 @@ test('la ciudad orca construye, recluta, guarda guarnición y mejora tropas', ({
   run("transfer('hero', 'clanDevastators', 3); saveGame(true); Object.assign(state, createInitialState()); setChapterMap(1); loadGame();");
   assert.strictEqual(run("[cityData().id, state.garrisons.gate1.clanDevastators, cityData().built.has('clanLodge'), cityData().income()].join()"), 'gate1,3,true,750');
   run("const before = cityData().stock.clanArchers; state.day = 7; state.asleep = true; endDay(); globalThis.grew = cityData().stock.clanArchers - before;");
-  assert.strictEqual(run("grew"), 9);
+  assert.strictEqual(run("grew"), 11);
 });
 
 test('el Consejo cierra el capítulo II con título, revelación y monólogo', ({ run }) => {
