@@ -19,9 +19,26 @@ const DWARF_REGULAR = [
   ['dwarfCannon', 'Cañón de forja', 5, { gold: 260, wood: 2 }, 1, 'trebuchets', 'Derriba puertas', { hp: 40, attack: 11, defense: 8, damage: [10, 14], speed: 2, shots: 8, abilities: ['noRangePenalty', 'breaker'] }],
   ['dwarfGolem', 'Gólem rúnico', 6, { gold: 480, stone: 2 }, 1, 'griffins', 'No se cansa', { hp: 70, attack: 12, defense: 13, damage: [10, 14], speed: 4 }]
 ];
-const dwarfUnits = DWARF_REGULAR.map(([id, name, tier, , , , role, battle]) => ({ id, name, tier, role, battle: { id: `d-${id}`, ...battle } }));
+// [clave, nombre, desde, precio de mejorar, combate]
+const DWARF_EVOLVED = [
+  ['dwarfBreakers', 'Rompehachas', 'dwarfWarriors', 22, { hp: 14, attack: 8, defense: 7, damage: [3, 4], speed: 5 }],
+  ['dwarfArbalests', 'Ballesteros de hierro', 'dwarfCrossbows', 32, { hp: 11, attack: 9, defense: 6, damage: [3, 5], speed: 4, shots: 18 }],
+  ['dwarfWardens', 'Guardias de la puerta', 'dwarfShields', 34, { hp: 24, attack: 8, defense: 14, damage: [3, 5], speed: 4 }],
+  ['dwarfWarRams', 'Carneros de guerra', 'dwarfRiders', 50, { hp: 40, attack: 11, defense: 11, damage: [6, 10], speed: 7, abilities: ['charge'] }],
+  ['dwarfRuneCannon', 'Cañón rúnico', 'dwarfCannon', 75, { hp: 52, attack: 13, defense: 10, damage: [13, 18], speed: 2, shots: 12, abilities: ['noRangePenalty', 'breaker'] }],
+  ['dwarfColossus', 'Coloso de runas', 'dwarfGolem', 100, { hp: 95, attack: 14, defense: 16, damage: [13, 18], speed: 5 }]
+];
+const dwarfRegular = id => DWARF_REGULAR.find(entry => entry[0] === id);
+const dwarfUnits = [
+  ...DWARF_REGULAR.map(([id, name, tier, , , , role, battle]) => ({ id, name, tier, role, battle: { id: `d-${id}`, ...battle } })),
+  ...DWARF_EVOLVED.map(([id, name, from, , battle]) => ({ id, name, tier: dwarfRegular(from)[2], role: dwarfRegular(from)[6], battle: { id: `d-${id}`, ...battle } }))
+];
 extraUnits.push(...dwarfUnits);
-for (const unit of dwarfUnits) { unitNameById.set(unit.id, unit.name); spriteArt[unit.id] = `art/enanos/${unit.id}.webp`; }
+for (const unit of dwarfUnits) unitNameById.set(unit.id, unit.name);
+for (const unit of dwarfUnits) spriteArt[unit.id] = `art/enanos/${unit.id}.webp`;
+const dwarfEvolutions = DWARF_EVOLVED.map(([id, name, from, perUnit]) => ({
+  from, to: id, perUnit, fromName: dwarfRegular(from)[1], toName: name, desc: '+vida, ataque y defensa'
+}));
 const dwarfTroops = list => ({
   avatar: list[0][0],
   troops: list.map(([kind, count]) => ({ ...dwarfUnits.find(unit => unit.id === kind).battle, kind, name: unitNameById.get(kind), count }))
@@ -31,23 +48,58 @@ const DWARF_DWELLING = [
   ['dwarfForgeHall', 'Sala de escudos', { gold: 380, stone: 4 }], ['dwarfPens', 'Establo de carneros', { gold: 480, wood: 4, stone: 2 }],
   ['dwarfFoundry', 'Fundición', { gold: 700, wood: 4, stone: 6 }], ['dwarfRunes', 'Taller de runas', { gold: 900, stone: 6, essence: 2 }]
 ];
-const dwarfItem = (id, name, desc, cost, effects, extra = {}) => ({ id, name, desc, cost, effects, artFile: `art/enanos/edificio-${id}.webp`, needs: [], ...extra });
-const dwarfChain = levels => levels.map((level, index) => dwarfItem(...level, index ? { upgradeOf: levels[index - 1][0], needs: [levels[index - 1][0]] } : { always: true }));
+// Las barracas mejoradas usan de momento el dibujo de la base (outputs/prompts-enanos.md).
+const DWARF_ART = {
+  dwarfMine2: 'dwarfMine', dwarfRange2: 'dwarfRange', dwarfForgeHall2: 'dwarfForgeHall',
+  dwarfPens2: 'dwarfPens', dwarfFoundry2: 'dwarfFoundry', dwarfRunes2: 'dwarfRunes'
+};
+const dwarfArt = id => `art/enanos/edificio-${DWARF_ART[id] || id}.webp`;
+const dwarfItem = (id, name, desc, cost, effects, extra = {}) => ({ id, name, desc, cost, effects, artFile: dwarfArt(id), needs: [], ...extra });
+function dwarfChain(levels, needs = [], always = false) {
+  return levels.map(([id, name, desc, cost, effects], index) => dwarfItem(id, name, desc, cost, effects,
+    index ? { upgradeOf: levels[index - 1][0], needs: [levels[index - 1][0]] } : { needs, always }));
+}
+// [mejora, tropas extra por semana, coste]
+const DWARF_UPGRADE = [
+  ['Barracas hondas', 4, { gold: 320, wood: 3, stone: 3 }], ['Galería larga', 3, { gold: 350, wood: 4, stone: 2 }],
+  ['Sala del muro', 2, { gold: 450, wood: 4, stone: 4 }], ['Establo de guerra', 1, { gold: 450, wood: 4, stone: 3 }],
+  ['Gran fundición', 1, { gold: 450, wood: 5, stone: 4 }], ['Forja de los antiguos', 1, { gold: 650, wood: 4, stone: 5, essence: 2 }]
+];
 const dwarfBuildings = [
   ...dwarfChain([
     ['dwarfHall', 'Sala del consejo', 'Nivel 1: 500 de oro al día.', {}, { income: 500 }],
     ['dwarfHall2', 'Cámara del oro', 'Nivel 2: 750 de oro al día.', { gold: 500, wood: 2, stone: 2 }, { income: 750 }],
-    ['dwarfHall3', 'Trono bajo la montaña', 'Nivel 3: 1000 de oro al día.', { gold: 1200, wood: 4, stone: 5 }, { income: 1000 }]
-  ]),
+    ['dwarfHall3', 'Trono bajo la montaña', 'Nivel 3: 1000 de oro al día.', { gold: 1200, wood: 4, stone: 5 }, { income: 1000 }],
+    ['dwarfHall4', 'Corona de la montaña', 'Nivel 4: 1500 de oro al día.', { gold: 2800, wood: 6, stone: 8, essence: 2 }, { income: 1500 }]
+  ], [], true),
   ...dwarfChain([
     ['dwarfGate', 'Puerta de piedra', 'Nivel 1: las tropas crecen a su ritmo.', {}, { growthMultiplier: 1 }],
-    ['dwarfGate2', 'Muro de la montaña', 'Nivel 2: +50% de tropas cada semana.', { gold: 900, stone: 8 }, { growthMultiplier: 1.5 }]
-  ]),
-  ...DWARF_DWELLING.map(([id, name, cost, always], index) => dwarfItem(id, name, `Recluta ${DWARF_REGULAR[index][1].toLowerCase()}.`, cost, undefined, always ? { always } : {})),
-  dwarfItem('market', 'Mercado', 'Compra y vende madera, piedra y esencia.', { gold: 400, wood: 3 }, undefined, { needs: ['dwarfHall'] })
+    ['dwarfGate2', 'Muro de la montaña', 'Nivel 2: +50% de tropas cada semana.', { gold: 900, stone: 8 }, { growthMultiplier: 1.5 }],
+    ['dwarfGate3', 'Bastión de granito', 'Nivel 3: +75% de tropas cada semana.', { gold: 1200, wood: 3, stone: 8 }, { growthMultiplier: 1.75 }],
+    ['dwarfGate4', 'Fortaleza del corazón', 'Nivel 4: el doble de tropas cada semana.', { gold: 2000, wood: 6, stone: 8, essence: 1 }, { growthMultiplier: 2 }]
+  ], [], true),
+  ...DWARF_DWELLING.flatMap(([id, name, cost, always], index) => {
+    const [upgrade, extra, upgradeCost] = DWARF_UPGRADE[index];
+    return dwarfChain([
+      [id, name, `Recluta ${DWARF_REGULAR[index][1].toLowerCase()}.`, cost],
+      [`${id}2`, upgrade, `+${extra} por semana.`, upgradeCost, { weeklyGrowth: { [DWARF_REGULAR[index][0]]: extra } }]
+    ], [], always);
+  }),
+  ...dwarfChain([
+    ['dwarfDrill', 'Patio de juramentos', 'Permite mejorar las tropas enanas.', { gold: 400, wood: 3, stone: 4 }],
+    ['dwarfDrill2', 'Gran patio de juramentos', 'Mejorar tropas cuesta un 20% menos.', { gold: 450, wood: 3, stone: 4 }, { evolutionDiscount: 0.2 }]
+  ], ['dwarfMine']),
+  dwarfItem('market', 'Mercado', 'Compra y vende madera, piedra y esencia.', { gold: 400, wood: 3 }, undefined, { needs: ['dwarfHall'] }),
+  ...dwarfChain([
+    ['mageGuild', 'Piedra de runas', 'Enseña los hechizos de nivel 1.', { gold: 500, wood: 3, stone: 3 }],
+    ['mageGuild2', 'Sala de las runas', 'Enseña los hechizos de nivel 2.', { gold: 900, stone: 4, essence: 2 }],
+    ['mageGuild3', 'Archivo tallado', 'Enseña el nivel 3 a quien tenga Erudición básica.', { gold: 1100, stone: 5, essence: 3 }],
+    ['mageGuild4', 'Cámara del eco', 'Enseña el nivel 4 a quien tenga Erudición avanzada.', { gold: 1400, stone: 5, essence: 4 }],
+    ['mageGuild5', 'Corazón rúnico', 'Enseña el nivel 5 a quien tenga Erudición experta.', { gold: 1800, stone: 6, essence: 5 }]
+  ], ['dwarfHall'])
 ];
 const DWARF_CITY = {
-  catalog: dwarfBuildings, evolutions: [], hall: 'dwarfHall', fort: 'dwarfGate', training: null, look: 'dwarf',
+  catalog: dwarfBuildings, evolutions: dwarfEvolutions, hall: 'dwarfHall', fort: 'dwarfGate', training: 'dwarfDrill', look: 'dwarf',
   units: DWARF_REGULAR.map(([id, name, tier, cost, growth], index) => ({ id, name, tier, cost, growth, building: DWARF_DWELLING[index][0] }))
 };
 

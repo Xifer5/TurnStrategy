@@ -275,7 +275,8 @@ const CITY_SCENES = {
   dwarf: {
     dwarfGate: [21, 55, 16], dwarfHall: [45, 54, 20], dwarfRunes: [73, 55, 15],
     dwarfForgeHall: [33, 69, 16], dwarfRange: [63, 68, 16], dwarfFoundry: [83, 71, 18],
-    dwarfMine: [20, 83, 18], dwarfPens: [42, 87, 19], market: [63, 86, 16]
+    dwarfMine: [20, 83, 18], dwarfPens: [42, 87, 19], market: [63, 86, 16],
+    mageGuild: [91, 57, 13], dwarfDrill: [83, 89, 16]
   }
 };
 // Coloca los edificios sobre el fondo tal y como se ve: el mismo recorte que hace `background: cover`.

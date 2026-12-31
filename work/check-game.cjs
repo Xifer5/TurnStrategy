@@ -812,8 +812,15 @@ test('cada edificio élfico tiene su dibujo', ({ run }) => {
 
 test('cada dibujo enano existe', ({ run }) => {
   const files = run("[...dwarfUnits.map(u => spriteArt[u.id]), ...dwarfBuildings.map(item => item.artFile), HORDE_CITY.dwarf.art].join(' ')").split(' ');
-  assert.equal(files.length, 19);
+  assert.equal(files.length, 41);
   for (const file of files) assert(require('fs').existsSync(`outputs/prototipo/${file}`), file);
+});
+
+test('los enanos tienen gremio de cinco niveles y mejoran sus seis tropas', ({ run }) => {
+  assert(run("dwarfEvolutions.length === 6 && DWARF_CITY.training === 'dwarfDrill' && dwarfBuildings.filter(item => item.id.startsWith('mageGuild')).length === 5"));
+  assert(run("dwarfEvolutions.every(e => { const a = dwarfUnits.find(u => u.id === e.from).battle, b = dwarfUnits.find(u => u.id === e.to).battle; return b.hp > a.hp && b.attack > a.attack && b.defense > a.defense; })"));
+  assert(run("dwarfBuildings.every(item => (item.needs || []).every(need => dwarfBuildings.some(other => other.id === need)))"));
+  assert(run("dwarfBuildings.filter(item => !item.upgradeOf).every(item => CITY_SCENES.dwarf[item.id])"));
 });
 
 test('cada retrato con nombre tiene su archivo', ({ run }) => {
