@@ -136,3 +136,41 @@ function openBeastChoice(scenario, returnPosition) {
     el('p', '', `El bastón las reconoce. Puedes calmarlas y sumar ${Math.ceil(pack.count / 2)} a tu ejército; las que caigan no se podrán reclutar.`),
     el('p', 'choice-label', blocked), tame, fight, leave);
 }
+
+// --- La manada viaja con Mara ---
+// Cada capítulo reparte un ejército nuevo; las bestias domadas no son de nadie más y la siguen.
+function herdArmies() { return [state.army, state.bench?.army, ...Object.values(state.garrisons || {})].filter(Boolean); }
+function countHerd() {
+  const herd = { ...(state.herd || {}) };
+  for (const army of herdArmies()) for (const kind of Object.keys(BEASTS)) if (army[kind]) herd[kind] = (herd[kind] || 0) + army[kind];
+  return herd;
+}
+// Las que no quepan esperan en la reserva hasta el siguiente cambio.
+function bringHerd(herd) {
+  for (const army of herdArmies()) for (const kind of Object.keys(BEASTS)) if (army[kind]) army[kind] = 0;
+  state.herd = {};
+  for (const [kind, count] of Object.entries(herd)) {
+    if (hasRoom(state.army, kind)) state.army[kind] = count;
+    else state.herd[kind] = count;
+  }
+}
+const keepHerd = change => function (...args) {
+  const herd = countHerd(), result = change.apply(this, args);
+  if (result === false || !Object.keys(herd).length) return result;
+  bringHerd(herd);
+  renderMap(); saveGame(true);
+  const waiting = Object.keys(state.herd).length ? ' Algunas no caben y esperan.' : '';
+  notify(`Tu manada te sigue.${waiting}`);
+  return result;
+};
+startChapterTwo = keepHerd(startChapterTwo);
+startChapterThree = keepHerd(startChapterThree);
+startChapterFour = keepHerd(startChapterFour);
+startChapterFive = keepHerd(startChapterFive);
+startChapterSix = keepHerd(startChapterSix);
+startChapterSeven = keepHerd(startChapterSeven);
+startChapterEight = keepHerd(startChapterEight);
+startHordeChapter = keepHerd(startHordeChapter);
+// En el VII y en el VIII de la Horda el ejército se reparte después de empezar.
+chooseCommand = keepHerd(chooseCommand);
+chooseEightCastles = keepHerd(chooseEightCastles);

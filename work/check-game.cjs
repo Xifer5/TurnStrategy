@@ -781,6 +781,17 @@ test('cada bestia tiene su dibujo', ({ run }) => {
   for (const id of run("Object.keys(BEASTS).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/${run(`spriteArt['${id}']`)}`), id);
 });
 
+test('la manada domada pasa de capítulo en capítulo', ({ run }) => {
+  run('startChapterTwoDirect(); state.army.beastWolf = 5; state.garrisons.gate1 = { beastBear: 2 }; startChapterThree();');
+  assert(run('state.chapter === 3 && state.army.beastWolf === 5 && state.army.beastBear === 2 && !state.garrisons.gate1.beastBear'));
+  run('startChapterFour();');
+  assert(run('state.army.beastWolf === 5 && state.army.beastBear === 2'));
+  run('startChapterSeven();');
+  assert(run('state.army.beastWolf === 5'), 'tras repartir un ejército nuevo');
+  run("chooseCommand(Object.keys(SEVEN_COMMANDS)[0]);");
+  assert(run('state.army.beastWolf === 5 && state.army.beastBear === 2'));
+});
+
 test('las tropas élficas usan su propio dibujo', ({ run }) => {
   assert(run("elfUnits.every(unit => unitSprite(unit.id).style.backgroundImage === `url(\"art/elfos/${unit.id}.webp\")`)"));
   assert(require('fs').readdirSync('outputs/prototipo/art/elfos').length === 12);

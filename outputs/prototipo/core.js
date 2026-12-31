@@ -28,7 +28,7 @@ function createInitialState() {
     equipment: { helmet: null, armor: null, pants: null, boots: null, gloves: null, rightWeapon: null, leftHand: null, amulet: null, rightRing: null, leftRing: null },
     revealed: new Set(), visited: new Set(), gathered: new Set(), ownedSites: new Set(),
     flags: chapterFlags(), world: initialWorld(), skills: {}, spells: ['spark', 'heal', 'haste', 'shield'],
-    magicSchools: { ...startingHero.magicSchools }, battle: null, clan: null, expedition: null, study: null, skirmish: null, wild: null, drained: 0
+    magicSchools: { ...startingHero.magicSchools }, battle: null, clan: null, expedition: null, study: null, skirmish: null, wild: null, drained: 0, herd: {}
   };
 }
 const state = createInitialState();
