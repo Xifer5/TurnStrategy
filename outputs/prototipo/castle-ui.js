@@ -257,6 +257,12 @@ function plotHint(city, base) {
 // Vista panorámica: cada edificio construido se apoya en una terraza del fondo pintado.
 // [centro, suelo desde arriba, ancho], en % de la imagen de fondo (no de la pantalla).
 const CITY_SCENES = {
+  // [izquierda %, base %, ancho %] de cada edificio sobre el fondo.
+  demon: {
+    demonGate: [17, 55, 20], demonThrone: [52, 50, 19], mageGuild: [82, 61, 16],
+    demonHall: [33, 63, 17], demonForge: [68, 70, 17],
+    demonPit: [13, 84, 18], demonKennel: [38, 95, 17], market: [58, 91, 17], demonRoost: [85, 89, 17]
+  },
   human: {
     fort: [23, 57, 23], townHall: [55, 58, 24], mageGuild: [75, 59, 17],
     barracks: [13, 72, 16], gallery: [35, 69, 16], stables: [66, 72, 17], aerie: [84, 75, 17],

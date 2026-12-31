@@ -1,10 +1,11 @@
 // Editor de mapas y «Mis mapas». Etapa 4 (outputs/diseno-editor-de-mapas.md).
 // Trabaja sobre los datos del formato de mapa; para jugar usa la escaramuza.
 const MAPS_KEY = 'cantoalba-maps-v1';
-const EDITOR_SIZES = [['pequeno', 'Pequeño', 20, 12], ['mediano', 'Mediano', 28, 18], ['grande', 'Grande', 36, 24]];
+const EDITOR_SIZES = [['pequeno', 'Pequeño', 20, 12], ['mediano', 'Mediano', 28, 18], ['grande', 'Grande', 36, 24], ['enorme', 'Enorme', 48, 32]];
 const EDITOR_LETTERS = { '.': ['plains', 'Llanura'], '=': ['road', 'Camino'], F: ['forest', 'Bosque'], H: ['hill', 'Colina'], S: ['marsh', 'Pantano'], '~': ['water', 'Agua'], M: ['mountain', 'Montaña'] };
-const EDITOR_PIECES = [['castillo', 'Castillo'], ['mina', 'Mina'], ['cofre', 'Cofre'], ['recurso', 'Recurso suelto'], ['guardian', 'Guardián']];
-const EDITOR_FACTIONS = [['humano', 'Humanos'], ['orco', 'Orcos'], ['elfo', 'Elfos']];
+const EDITOR_PIECES = [['castillo', 'Castillo'], ['mina', 'Mina'], ['cofre', 'Cofre'], ['recurso', 'Recurso suelto'], ['guardian', 'Guardián'], ['lugar', 'Lugar']];
+const EDITOR_PLACES = [['market', 'Mercado'], ['spring', 'Manantial'], ['house', 'Casa'], ['guardpost', 'Guardia que orienta']];
+const EDITOR_FACTIONS = [['humano', 'Humanos'], ['orco', 'Orcos'], ['elfo', 'Elfos'], ['enano', 'Enanos'], ['demonio', 'Demonios']];
 const EDITOR_STRENGTHS = [['debil', 'Débil'], ['media', 'Media'], ['fuerte', 'Fuerte'], ['muy-fuerte', 'Muy fuerte']];
 const EDITOR_RESOURCES = [['oro', 'Oro'], ['madera', 'Madera'], ['piedra', 'Piedra'], ['esencia', 'Esencia']];
 const EDITOR_UNDO = 60;
@@ -60,6 +61,7 @@ function editorNewPiece(data, tool, [x, y]) {
   if (tool === 'castillo') Object.assign(piece, { faccion: 'humano', fuerza: 'media', nombre: `Castillo ${count}` });
   if (tool === 'mina') piece.recurso = 'oro';
   if (tool === 'cofre') piece.oro = 500;
+  if (tool === 'lugar') piece.clase = 'market';
   if (tool === 'recurso') Object.assign(piece, { recurso: 'madera', cantidad: 5 });
   if (tool === 'guardian') Object.assign(piece, { faccion: 'orco', fuerza: 'debil', nombre: 'Guardianes' });
   return piece;
@@ -124,8 +126,9 @@ function editorSelect(label, options, value, onchange) {
 function editorInput(label, value, type, onchange) {
   const wrap = editorEl('label', 'editor-field'), input = document.createElement('input');
   input.type = type;
+  if (label === 'Descripción') input.dataset.long = '1';
   input.value = value;
-  if (type === 'number') { input.min = 1; input.step = 1; } else input.maxLength = 40;
+  if (type === 'number') { input.min = 1; input.step = 1; } else input.maxLength = label === 'Descripción' ? 240 : 40;
   input.onchange = () => onchange(type === 'number' ? Math.max(1, Math.round(Number(input.value) || 1)) : input.value.replace(/[<>]/g, '').trim());
   wrap.append(editorEl('span', '', label), input);
   return wrap;
@@ -174,7 +177,7 @@ function playCustomMap(data, test = false) {
 }
 function renderMapList() {
   const head = editorEl('header', 'editor-bar'), body = editorEl('div', 'editor-list');
-  head.append(editorEl('h2', '', 'Mis mapas'), editorButton('Cerrar', '', () => editorDialog.close()));
+  head.append(editorEl('h2', '', 'Escaramuza y mis mapas'), editorButton('Cerrar', '', () => editorDialog.close()));
 
   const create = editorEl('section', 'editor-new');
   let size = EDITOR_SIZES[0][0], name = '';
@@ -196,11 +199,14 @@ function renderMapList() {
       renderMapList();
     })
   ]));
-  const template = mapCard(SKIRMISH_ONE_DATA, [editorButton('Copiar y editar', '', () => openEditor(newMapId(), { ...SKIRMISH_ONE_DATA, nombre: `${SKIRMISH_ONE_DATA.nombre} (copia)` }, true))]);
+  const official = SKIRMISH_MAPS.map(data => mapCard(data, [
+    editorButton('Jugar', 'editor-main', () => { if (!playCustomMap(data)) renderMapList(); }),
+    editorButton('Copiar y editar', '', () => openEditor(newMapId(), { ...data, nombre: `${data.nombre} (copia)` }, true))
+  ]));
 
-  body.append(...(editor.note ? [editorEl('p', 'editor-note', editor.note)] : []), create,
-    editorEl('h3', '', 'Guardados en este navegador'), ...(mine.length ? mine : [editorEl('p', '', 'Todavía no hay ninguno.')]),
-    editorEl('h3', '', 'De ejemplo'), template);
+  body.append(...(editor.note ? [editorEl('p', 'editor-note', editor.note)] : []),
+    editorEl('h3', '', 'Escaramuzas del juego'), ...official, create,
+    editorEl('h3', '', 'Guardados en este navegador'), ...(mine.length ? mine : [editorEl('p', '', 'Todavía no hay ninguno.')]));
   editor.note = '';
   editorDialog.replaceChildren(head, body);
 }
@@ -281,8 +287,8 @@ function editorTile(x, y) {
   dressTerrain(tile, x, y, (cx, cy) => editorInside(data, cx, cy) ? EDITOR_LETTERS[data.terreno[cy][cx]][0] : null);
   const labels = [name];
   if (piece) {
-    const type = piece.tipo === 'castillo' ? 'stronghold' : piece.tipo === 'guardian' ? 'orcCamp' : piece.tipo === 'cofre' ? 'chest' : piece.tipo === 'recurso' ? 'pile' : { oro: 'gold', madera: 'wood', piedra: 'stone', esencia: 'essence' }[piece.recurso];
-    tile.append(mapPlaceArt(type, piece.tipo === 'castillo' ? SKIRMISH_FACTIONS[piece.faccion].art : undefined));
+    const type = piece.tipo === 'lugar' ? piece.clase : piece.tipo === 'castillo' ? 'stronghold' : piece.tipo === 'guardian' ? 'orcCamp' : piece.tipo === 'cofre' ? 'chest' : piece.tipo === 'recurso' ? 'pile' : { oro: 'gold', madera: 'wood', piedra: 'stone', esencia: 'essence' }[piece.recurso];
+    tile.append(mapPlaceArt(type, piece.tipo === 'castillo' ? SKIRMISH_FACTIONS[piece.faccion].art : SERVICE_ART[piece.clase] && `art/mapa/${SERVICE_ART[piece.clase][0]}.webp`));
     if (piece.tipo === 'castillo') tile.classList.add(piece.dueno === 'j1' ? 'owner-mine' : piece.dueno ? 'owner-rival' : 'owner-none');
     labels.push(piece.nombre || EDITOR_PIECES.find(entry => entry[0] === piece.tipo)[1]);
   }
@@ -395,6 +401,7 @@ function editorSide() {
       editorSelect(piece.tipo === 'castillo' ? 'Guarnición' : 'Fuerza', EDITOR_STRENGTHS, piece.fuerza || (piece.dueno ? 'fuerte' : 'media'), change(value => { piece.fuerza = value; })));
     if (piece.tipo === 'castillo') side.append(editorSelect('Dueño', [['', 'Sin señor'], ['j1', 'Tú'], ['j2', 'El rival']], piece.dueno || '', change(value => { if (value) piece.dueno = value; else delete piece.dueno; })));
     if (['mina', 'recurso'].includes(piece.tipo)) side.append(editorSelect('Recurso', EDITOR_RESOURCES, piece.recurso, change(value => { piece.recurso = value; })));
+    if (piece.tipo === 'lugar') side.append(editorSelect('Qué es', EDITOR_PLACES, piece.clase, change(value => { piece.clase = value; })));
     if (piece.tipo === 'cofre') side.append(editorInput('Oro', piece.oro, 'number', change(value => { piece.oro = value; })));
     if (piece.tipo === 'recurso') side.append(editorInput('Cantidad', piece.cantidad, 'number', change(value => { piece.cantidad = value; })));
     side.append(editorButton('Quitar pieza', 'editor-danger', () => { editorRemember(); editorRemove(editor.data, piece); editor.selected = null; renderEditor(); }));
@@ -402,6 +409,7 @@ function editorSide() {
     side.append(editorEl('h4', '', 'El mapa'), editorInput('Nombre', data.nombre, 'text', change(value => { data.nombre = value || 'Mapa sin nombre'; })),
       editorSelect('Tu pueblo', EDITOR_FACTIONS, data.jugadores[0].faccion, change(value => editorSetFaction(editor.data, 'j1', value))),
       editorSelect('Pueblo rival', EDITOR_FACTIONS, data.jugadores[1].faccion, change(value => editorSetFaction(editor.data, 'j2', value))),
+      editorInput('Descripción', data.descripcion || '', 'text', change(value => { data.descripcion = value || undefined; })),
       editorEl('p', 'editor-hint', 'Gana quien deje al otro sin castillos.'));
   }
   side.append(editorChecks());

@@ -16,7 +16,7 @@ const CHAPTER_CARDS = {
 };
 // La escaramuza y la rama de la horda arman su ficha con sus propios datos.
 function chapterCard() {
-  if (state.chapter === 0) return { label: 'ESCARAMUZA', region: () => state.skirmish.map.nombre, places: { orcCamp: 'Guardianes', stronghold: 'Castillo' } };
+  if (state.chapter === 0) return { label: 'ESCARAMUZA', region: () => state.skirmish.map.nombre, places: { orcCamp: 'Guardianes', stronghold: 'Castillo' }, action: loc => skirmishAction(loc) };
   if (hordeChapter()) return {
     label: `CAPÍTULO ${hordeData().roman}`, region: () => hordeData().region, action: loc => hordeAction(loc), goals: () => renderHordeObjectives(),
     places: { stronghold: 'Tu castillo', tower: 'Posición', ruins: loc => (loc.extra ? 'Desvío' : 'Destino') }

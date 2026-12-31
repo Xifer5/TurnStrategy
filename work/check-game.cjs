@@ -748,6 +748,19 @@ test('escaramuza: el rival recluta, toma minas y castillos, se le vence y puede 
   assert(run("state.skirmish.over === 'lost'"));
 });
 
+test('escaramuzas del juego: cinco pueblos, mapas sin avisos de error y cada castillo funciona', ({ run }) => {
+  assert.strictEqual(run("SKIRMISH_MAPS.map(map => MapFormat.check(map).errors.join()).join('')"), '');
+  assert.strictEqual(run("[...new Set(SKIRMISH_MAPS.map(map => map.jugadores[0].faccion))].sort().join()"), 'demonio,elfo,enano,humano,orco');
+  run("for (const map of SKIRMISH_MAPS) { startSkirmish(map); sceneQueue.length = 0; for (const castle of skirmishCastles()) { const city = clanCity(castle.id); if (!city.units.length || !garrisonFor(castle.id).troops.length) throw new Error(map.nombre + ' ' + castle.name); } for (let n = 0; n < 8; n++) { state.day += 1; rivalTurn({ lines: [], fight: false }); } }");
+  run("startSkirmish(SKIRMISH_MAPS.find(map => map.jugadores[0].faccion === 'demonio')); sceneQueue.length = 0;");
+  assert(run("state.army.demonImp > 0 && clanCity(skirmishCastles()[0].id).units.length === 5"));
+  run("const house = state.skirmish.map.piezas.find(piece => piece.clase === 'house').en; Object.assign(state.hero, { x: house[0], y: house[1] });");
+  const before = run('JSON.stringify(state.resources)');
+  run("skirmishAction(locations[key(state.hero.x, state.hero.y)]).run();");
+  assert.notStrictEqual(run('JSON.stringify(state.resources)'), before);
+  assert(run("skirmishAction(locations[key(state.hero.x, state.hero.y)]).disabled"));
+});
+
 test('editor: crear, pintar, colocar, revisar, guardar y probar un mapa sin tocar la partida', ({ run, store }) => {
   run("globalThis.map = editorBlank(20, 12, 'Prueba');");
   assert(run("MapFormat.check(map).errors.length === 0 && MapFormat.check(map).warnings.length === 2"), 'sin minas, avisa a los dos bandos');

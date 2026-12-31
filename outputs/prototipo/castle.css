@@ -159,3 +159,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .tv-plot.just-built { animation: none; } }
 @media (max-width: 599px) { #castle-screen[data-castle="clan"] .tv-plot { flex-basis: calc(50% - 8px); } }
+
+#castle-screen[data-castle="demon"] .tv-stage { background: url("art/demonios/fondo.webp") center 75% / cover, var(--ink-900); }
+#castle-screen[data-castle="demon"] #tv-plots.scene .tv-plot .building-art { filter: brightness(1.15) drop-shadow(0 0 6px #ff6a2a55); }

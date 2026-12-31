@@ -2,6 +2,7 @@
 const SKIRMISH_ONE_DATA = {
   formato: 1,
   nombre: 'Los dos pasos',
+  descripcion: 'Dos pasos cruzan la montaña. Un mapa pequeño para aprender: tu villa contra el castillo del Este.',
   ancho: 20,
   alto: 12,
   terreno: [

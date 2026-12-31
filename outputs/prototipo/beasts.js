@@ -57,7 +57,7 @@ function beastSpots() {
 }
 // Se sortean una vez por capítulo y se guardan con la partida, para que recargar no las cambie.
 function syncBeasts(random = Math.random) {
-  if (!beastsEnabled || !state.campaignStarted || !state.chapter || state.wild?.sig === beastSignature()) return;
+  if (!beastsEnabled || !state.campaignStarted || (!state.chapter && !state.skirmish) || state.wild?.sig === beastSignature()) return;
   const pick = list => list[Math.floor(random() * list.length)];
   const spots = beastSpots(), packs = [];
   const wanted = BEAST_LEAST + Math.floor(random() * (BEAST_MOST - BEAST_LEAST + 1));
@@ -75,6 +75,7 @@ function syncBeasts(random = Math.random) {
 // --- El camino de Mara ---
 // El bastón decide; la Horda no tiene bastones y decide la familia de magia del brujo.
 function beastPath() {
+  if (state.chapter === 0 && state.skirmish) return 'druid';
   if (state.study?.staff) return state.study.staff === 'druid' ? 'druid' : 'mage';
   if (state.flags.choseStay && state.study?.family) return state.study.family === 'arcane' ? 'druid' : 'mage';
   return null;
@@ -134,7 +135,7 @@ function openBeastChoice(scenario, returnPosition) {
     renderMap(); saveGame(true);
   }, { once: true });
   dialogOf(`${pack.count} ${BEASTS[pack.kind].name.toLowerCase()}`,
-    el('p', '', `El bastón las reconoce. Puedes calmarlas y sumar ${Math.ceil(pack.count / 2)} a tu ejército; las que caigan no se podrán reclutar.`),
+    el('p', '', `${state.chapter === 0 ? 'La manada te mide.' : 'El bastón las reconoce.'} Puedes calmarlas y sumar ${Math.ceil(pack.count / 2)} a tu ejército; las que caigan no se podrán reclutar.`),
     el('p', 'choice-label', blocked), tame, fight, leave);
 }
 

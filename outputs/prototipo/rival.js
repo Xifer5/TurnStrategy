@@ -5,7 +5,9 @@ const RIVAL_HERO = { attack: 2, defense: 2, magic: 0, power: 1, schools: {} };
 const RIVALS = {
   orco: { name: 'Caudillo Urzag', letter: 'U', army: { clanRaiders: 24, clanArchers: 14, clanBreakers: 6 }, back: { clanRaiders: 16, clanArchers: 8 } },
   humano: { name: 'Señor Aldemar', letter: 'A', army: { spearmen: 24, archers: 14, swordsmen: 6 }, back: { spearmen: 16, archers: 8 } },
-  elfo: { name: 'Dama Saelin', letter: 'S', army: { elfScouts: 24, elfArchers: 14, elfGuards: 6 }, back: { elfScouts: 16, elfArchers: 8 } }
+  elfo: { name: 'Dama Saelin', letter: 'S', army: { elfScouts: 24, elfArchers: 14, elfGuards: 6 }, back: { elfScouts: 16, elfArchers: 8 } },
+  enano: { name: 'Thane Morgrim', letter: 'M', army: { dwarfWarriors: 24, dwarfCrossbows: 14, dwarfShields: 6 }, back: { dwarfWarriors: 16, dwarfCrossbows: 8 } },
+  demonio: { name: 'Señor Vharok', letter: 'V', army: { demonImp: 26, demonHound: 14, demonBrute: 4 }, back: { demonImp: 18, demonHound: 8 } }
 };
 const rivalFaction = () => state.skirmish.map.jugadores[1]?.faccion || 'orco';
 BOSSES.rival = { name: RIVALS.orco.name, attack: 2, defense: 2, trait: 'El héroe enemigo de la escaramuza.' };
@@ -62,6 +64,10 @@ function setupRival() {
   state.skirmish.over = null;
   state.skirmish.rival = { id: enemy?.id || 'nadie', x: enemy ? enemy.heroeEn[0] : null, y: enemy ? enemy.heroeEn[1] : null, army: { ...RIVALS[enemy?.faccion || 'orco'].army }, resources: { gold: 2000, wood: 10, stone: 10, essence: 2 }, sites: [], rest: 0, returnDay: 0, homeless: 0 };
   if (!enemy) return;
+  // En las dificultades altas el héroe enemigo sale con más tropas y más oro.
+  const extra = difficulty().start;
+  for (const id of Object.keys(state.skirmish.rival.army)) state.skirmish.rival.army[id] = Math.round(state.skirmish.rival.army[id] * (1 + extra));
+  state.skirmish.rival.resources.gold += Math.round(extra * 8000);
   for (const castle of skirmishCastles()) if (castle.initialOwner === enemy.id && castle.initialOwner !== player.id) {
     state.skirmish.guard[castle.id] = countsOf({ units: strengthGarrison(castle.faction, castle.strength).troops.map(troop => ({ side: 'enemy', kind: troop.kind, count: troop.count })) }, 'enemy');
     foundClanCity(castle.id);

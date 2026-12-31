@@ -5,9 +5,11 @@ const MapFormat = (() => {
   const TERRAIN = { '.': 'plains', '=': 'road', F: 'forest', H: 'hill', S: 'marsh', '~': 'water', M: 'mountain' };
   const BLOCKED = ['~', 'M'];
   const RESOURCES = { oro: 'gold', madera: 'wood', piedra: 'stone', esencia: 'essence' };
-  const FACTIONS = ['humano', 'orco', 'elfo'];
+  const FACTIONS = ['humano', 'orco', 'elfo', 'enano', 'demonio'];
   // Piezas de historia: solo las usa la campaña, no las ofrece el editor.
   const STORY_PLACES = ['artifact', 'study', 'village', 'trail', 'orcCamp', 'tower', 'frontier'];
+  // Lugares con servicio, que sí se pueden poner en cualquier mapa.
+  const SERVICES = { market: 'Mercado', spring: 'Manantial', house: 'Casa', guardpost: 'Guardia' };
   const STRENGTHS = ['debil', 'media', 'fuerte', 'muy-fuerte'];
   const PIECES = ['castillo', 'mina', 'cofre', 'recurso', 'guardian', 'lugar'];
 
@@ -52,6 +54,7 @@ const MapFormat = (() => {
     const { ancho, alto, terreno } = data;
     if (!isAmount(ancho) || !isAmount(alto) || ancho > 64 || alto > 64) fail('El tamaño del mapa no es válido.');
     else if (!Array.isArray(terreno) || terreno.length !== alto || terreno.some(row => typeof row !== 'string' || row.length !== ancho || [...row].some(letter => !Object.hasOwn(TERRAIN, letter)))) fail('El terreno no coincide con el tamaño o tiene letras desconocidas.');
+    if (data.descripcion !== undefined && !isText(data.descripcion)) fail('La descripción no es válida.');
     if (!Array.isArray(data.jugadores) || !data.jugadores.length) fail('No hay ningún jugador.');
     if (!Array.isArray(data.piezas)) fail('Falta la lista de piezas.');
     if (!['historia', 'castillos'].includes(data.victoria?.tipo)) fail('La condición de victoria no existe.');
@@ -72,7 +75,7 @@ const MapFormat = (() => {
       if (piece.tipo === 'recurso' && !isAmount(piece.cantidad)) fail(`Falta la cantidad${where}.`);
       if (piece.tipo === 'cofre' && !isAmount(piece.oro)) fail(`Falta el oro del cofre${where}.`);
       if (piece.tipo === 'castillo' && !FACTIONS.includes(piece.faccion)) fail(`Facción desconocida${where}.`);
-      if (piece.tipo === 'lugar' && !STORY_PLACES.includes(piece.clase)) fail(`Lugar desconocido${where}.`);
+      if (piece.tipo === 'lugar' && !STORY_PLACES.includes(piece.clase) && !Object.hasOwn(SERVICES, piece.clase)) fail(`Lugar desconocido${where}.`);
       // Un guardián se describe por facción y fuerza; la campaña puede nombrar una guarnición concreta.
       if (piece.tipo === 'guardian' && !piece.guardia && !(FACTIONS.includes(piece.faccion) && STRENGTHS.includes(piece.fuerza))) fail(`A un guardián le faltan facción o fuerza${where}.`);
       if (piece.tipo === 'castillo' && piece.fuerza !== undefined && !STRENGTHS.includes(piece.fuerza)) fail(`Fuerza desconocida${where}.`);
@@ -115,7 +118,7 @@ const MapFormat = (() => {
   function location(piece) {
     const type = { castillo: 'castle', cofre: 'chest', recurso: 'pile', guardian: 'orcCamp' }[piece.tipo]
       || (piece.tipo === 'mina' ? RESOURCES[piece.recurso] : piece.clase);
-    const fallback = { castillo: 'Castillo', mina: `Mina de ${piece.recurso}`, cofre: 'Cofre', recurso: 'Recurso suelto', guardian: 'Guardianes' }[piece.tipo];
+    const fallback = { castillo: 'Castillo', mina: `Mina de ${piece.recurso}`, cofre: 'Cofre', recurso: 'Recurso suelto', guardian: 'Guardianes' }[piece.tipo] || SERVICES[piece.clase];
     return {
       name: piece.nombre || fallback || 'Lugar', type, description: piece.descripcion || '',
       ...(piece.guardia ? { guard: piece.guardia } : {}),
