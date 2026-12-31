@@ -294,3 +294,7 @@
 /* El enemigo en marcha lleva un halo rojo. */
 .map-walker.enemy { filter: drop-shadow(0 0 5px #d8452f) drop-shadow(0 4px 3px #000a); }
 .map-grid .tile.enemy-arriving > .unit-sprite, .map-grid .tile.enemy-arriving > .map-place-art.map-place-raid, .map-grid .tile.enemy-arriving > .map-place-badge.hostile { visibility: hidden; }
+/* Las manadas salvajes: solo la figura del animal, grande y centrada. */
+.map-grid .tile > .map-place-art.map-place-beast { visibility: hidden; }
+.map-grid .tile > .map-place-beast ~ .enemy-map-avatar { right: 8%; bottom: 8%; left: auto; width: 84%; height: 84%; }
+.map-grid .tile.hero-tile > .map-place-beast ~ .enemy-map-avatar { right: auto; left: 0; bottom: 0; width: 58%; height: 58%; }

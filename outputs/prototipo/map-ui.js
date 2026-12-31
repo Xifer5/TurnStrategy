@@ -25,6 +25,7 @@ function dressTerrain(tile, x, y, kindAt) {
 const mapPlaces = {
   castle: { atlas: 0, label: 'Castillo' },
   stronghold: { atlas: 8, label: 'Castillo de clan' },
+  beast: { atlas: 0, label: 'Manada salvaje' },
   camp: { atlas: 8, label: 'Campamento' },
   chamber: { atlas: 0, label: 'La corte' },
   archive: { atlas: 4, label: 'Archivo' },
@@ -128,6 +129,7 @@ function centerMapAt(x, y) {
 function renderMap() {
   syncBridge();
   syncForts();
+  syncBeasts();
   syncEnding();
   hideEnemyPreview();
   document.querySelector('#map-region-label').textContent = chapterCard().label;

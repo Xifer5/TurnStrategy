@@ -35,7 +35,8 @@ function load() {
     vm.runInContext(fs.readFileSync(path.join(root, src), 'utf8'), context, { filename: src });
   }
   const run = code => vm.runInContext(code, context);
-  run('Object.assign(state, createInitialState()); state.campaignStarted = true; revealAround(2, 4);');
+  // Las manadas salen al azar: las pruebas las apagan salvo que las pidan.
+  run('beastsEnabled = false; Object.assign(state, createInitialState()); state.campaignStarted = true; revealAround(2, 4);');
   return { run, node, store };
 }
 
@@ -747,6 +748,37 @@ test('capítulo IV: Cantoalba repone tropas cada semana', ({ run }) => {
   run('startChapterFourDirect(); sceneQueue.length = 0;');
   run('globalThis.before = state.recruitStock.spearmen; for (let i = 0; i < 7; i++) { state.asleep = true; endDay(); }');
   assert(run("state.recruitStock.spearmen === before + weeklyGrowth(recruitData.find(unit => unit.id === 'spearmen'))"));
+});
+
+test('cada capítulo sortea de 3 a 5 manadas que no cierran el paso', ({ run }) => {
+  run('beastsEnabled = true; let seed = 5; syncBeasts(() => (seed = (seed * 16807) % 2147483647) / 2147483647);');
+  assert(run('state.wild.packs.length >= 3 && state.wild.packs.length <= 5'));
+  assert(run("state.wild.packs.every(p => !locations[key(p.x, p.y)] && terrainAt(p.x, p.y) !== 'road' && tileLocation(p.x, p.y).type === 'beast')"));
+  const before = run('JSON.stringify(state.wild.packs)');
+  run('syncBeasts(); saveGame(true); state.wild = null; loadGame();');
+  assert.strictEqual(run('JSON.stringify(state.wild.packs)'), before);
+});
+
+test('el druida doma media manada y la maga se queda con su esencia', ({ run }) => {
+  run("state.wild = { sig: beastSignature(), packs: [{ x: 9, y: 9, kind: 'beastWolf', count: 9, gone: false }, { x: 15, y: 9, kind: 'beastBear', count: 3, gone: false }] }; state.army.spearmen = 60; state.heroMagic = 10;");
+  run("state.study = { family: 'arcane', staff: 'druid' };");
+  assert.strictEqual(run('beastPath()'), 'druid');
+  assert.strictEqual(run("tameBeasts('beast0')"), 5);
+  assert(run('state.army.beastWolf === 5 && state.heroMagic === 6 && state.wild.packs[0].gone && !tileLocation(9, 9)'));
+  run('state.heroMagic = 0;');
+  assert.strictEqual(run("tameBeasts('beast1')"), 0);
+  run("state.study.staff = 'mage'; state.drained = 1; state.heroStats.power = 2;");
+  const reward = run("beastVictory({ scenario: 'beast1' })");
+  assert.strictEqual(reward.essence, 1);
+  assert.strictEqual(run('state.heroStats.power'), 3);
+  run("state.study = { family: 'arcane', staff: null }; state.flags.choseStay = false;");
+  assert.strictEqual(run('beastPath()'), null);
+  run('state.flags.choseStay = true;');
+  assert.strictEqual(run('beastPath()'), 'druid');
+});
+
+test('cada bestia tiene su dibujo', ({ run }) => {
+  for (const id of run("Object.keys(BEASTS).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/${run(`spriteArt['${id}']`)}`), id);
 });
 
 test('las tropas élficas usan su propio dibujo', ({ run }) => {

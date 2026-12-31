@@ -39,7 +39,8 @@ const rewards = {
   towerTwo: { gold: 400, text: 'La torre de la salida cae. El paso hacia territorio orco está abierto.' }
 };
 
-function startBattle(scenario, returnPosition = state.lastSafePosition) {
+function startBattle(scenario, returnPosition = state.lastSafePosition, decided = false) {
+  if (!decided && isBeastFight(scenario) && !isLieutenant() && beastPath() === 'druid') { openBeastChoice(scenario, returnPosition || homeBase()); return; }
   const blocked = battleBlocked(scenario);
   if (blocked) {
     state.hero = { ...(returnPosition || homeBase()) };
@@ -133,16 +134,16 @@ function endBattle(result) {
     if (b.scenario !== 'captain') Object.assign(state.army, total);
   };
   if (result === 'victory') {
-    const reward = rewards[b.scenario];
+    const reward = isBeastFight(b.scenario) ? beastVictory(b) : rewards[b.scenario];
     if (state.chapter === 0) skirmishAfterBattle(b, result);
     if (b.scenario === 'raid') state.world.raid = null;
-    else state.flags[encounterFlags[b.scenario]] = true;
+    else if (!isBeastFight(b.scenario)) state.flags[encounterFlags[b.scenario]] = true;
     revealSector(b.scenario);
     if (b.scenario === 'chief') state.clan.chief = null;
     if (state.chapter === 5) afterElfBattle(b.scenario);
     if (state.chapter === 7) afterSevenBattle(b.scenario);
     if (state.chapter === 8) afterEightBattle(b.scenario);
-    if (hordeChapter() && !b.scenario.startsWith('wild')) state.flags.pendingEnding = true;
+    if (hordeChapter() && !b.scenario.startsWith('wild') && !isBeastFight(b.scenario)) state.flags.pendingEnding = true;
     survivors();
     state.lastSafePosition = { ...state.hero };
     state.resources.gold += reward.gold;

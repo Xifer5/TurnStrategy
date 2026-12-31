@@ -8,6 +8,7 @@ const RESOURCE_NAMES = { gold: 'oro', wood: 'madera', stone: 'piedra', essence: 
 function garrisonFor(scenario) {
   const fielded = skirmishGarrison(scenario);
   if (fielded) return { ...fielded, troops: reinforced(fielded.troops) };
+  if (isBeastFight(scenario)) return { ...beastGarrison(scenario), troops: reinforced(beastGarrison(scenario).troops) };
   if (scenario === 'raid') {
     const troops = state.world.raid?.troops || [];
     return { avatar: troops[0]?.kind || 'raiders', troops: reinforced(troops) };
