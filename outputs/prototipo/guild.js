@@ -70,6 +70,9 @@ const spellLevel = id => GUILD_LEVELS.findIndex(level => level.spells.includes(i
 const spellInfo = id => CombatRules.spells[id] || adventureSpells[id];
 // Elegida una familia de estudios, el gremio ya no enseña la otra.
 const outsideStudies = id => Boolean(state.study?.family && spellInfo(id).family && spellInfo(id).family !== state.study.family);
+// Hasta que Mara elija qué magia estudiar (capítulo IV), el gremio alto no adelanta ninguna de las dos.
+// La Horda elige al empezar su IV (capítulo 14); las escaramuzas no eligen y no se frenan.
+const awaitingStudies = id => [1, 2, 3, 4, 14].includes(state.chapter) && !state.study?.family && spellLevel(id) >= 3;
 // Mara aprende al estar en Cantoalba: basta con visitar el gremio.
 function learnFromGuild() {
   const here = state.chapter === 3 ? heroAtCamp() && castleUi.city : clanChapter() ? strongholdHere()?.id : heroAtCastle() && 'cantoalba';
@@ -79,7 +82,7 @@ function learnFromGuild() {
   for (const level of GUILD_LEVELS) {
     if (!built.has(level.building) || skillRank('scholar') < (level.scholar || 0)) continue;
     for (const id of level.spells) {
-      if (state.spells.includes(id) || outsideStudies(id)) continue;
+      if (state.spells.includes(id) || outsideStudies(id) || awaitingStudies(id)) continue;
       state.spells.push(id);
       const school = spellInfo(id).school;
       state.magicSchools[school] = Math.max(1, state.magicSchools[school]);
@@ -92,6 +95,7 @@ function learnFromGuild() {
 function spellSource(id) {
   if (state.spells.includes(id)) return { status: 'known', text: '✓ Aprendido' };
   if (outsideStudies(id)) return { status: 'closed', text: 'No es de tus estudios' };
+  if (awaitingStudies(id)) return { status: 'locked', text: 'Cuando Mara elija qué magia estudiar' };
   const number = spellLevel(id), level = GUILD_LEVELS[number - 1], needs = [];
   if (!cityData().built.has(level.building)) needs.push(`el gremio de nivel ${number}`);
   if (skillRank('scholar') < (level.scholar || 0)) needs.push(`Erudición ${RANK_NAMES[level.scholar - 1].toLowerCase()}`);

@@ -95,10 +95,12 @@ test('el gremio enseña los hechizos a Mara en el castillo', ({ run }) => {
   assert(run("state.spells.includes('slow') && state.spells.includes('frost') && !state.spells.includes('bolt')"), 'niveles 1 y 2');
   run("for (const n of [3, 4, 5]) state.buildings.add(`mageGuild${n}`); learnFromGuild();");
   assert(run("!state.spells.includes('bolt')"), 'nivel 3 sin Erudición');
-  run('state.skills.scholar = 1; learnFromGuild();');
-  assert(run("state.spells.includes('bolt') && !state.spells.includes('fireball')"));
   run('state.skills.scholar = 3; learnFromGuild();');
-  assert(run("state.spells.includes('fireball') && state.spells.includes('chain')"));
+  assert(run("!state.spells.includes('bolt') && !state.spells.includes('drain')"), 'sin estudios elegidos no hay gremio alto');
+  run("state.study = { family: 'elemental', staff: null }; state.skills.scholar = 1; learnFromGuild();");
+  assert(run("state.spells.includes('bolt') && !state.spells.includes('fireball') && !state.spells.includes('drain')"));
+  run('state.skills.scholar = 3; learnFromGuild();');
+  assert(run("state.spells.includes('fireball') && state.spells.includes('chain') && !state.spells.includes('raise')"));
 });
 
 test('subir de nivel da un atributo y una habilidad', ({ run }) => {
