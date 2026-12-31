@@ -127,6 +127,7 @@ function centerMapAt(x, y) {
   mapCamera.y = Math.max(0, Math.min(H - size.height, y - Math.floor(size.height / 2)));
 }
 function renderMap() {
+  revealHoldings();
   syncBridge();
   syncForts();
   syncBeasts();

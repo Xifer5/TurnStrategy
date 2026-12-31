@@ -108,6 +108,19 @@ test('el mercado mueve cantidades y mejora con más mercados y con Mercader', ({
   assert(run("skillOffer().includes('estates')"));
 });
 
+test('la niebla: el héroe ve a 5 y lo conquistado también abre la vista', ({ run }) => {
+  const dist = "const far = at => { const [x, y] = at.split(',').map(Number); return Math.abs(x - 13) + Math.abs(y - 8); };";
+  run("state.revealed = new Set(); revealAround(13, 8);");
+  assert(run("state.revealed.has('18,8') === false && state.revealed.has('17,9') && state.revealed.has('13,4')"), 'alcance del héroe');
+  assert.strictEqual(run(`(() => { ${dist} return Math.max(...[...state.revealed].map(far)); })()`), 5);
+  run("state.revealed = new Set(); revealHoldings();");
+  assert(run("state.revealed.has('7,4') && !state.revealed.has('9,4')"), 'Cantoalba ve a 6');
+  run("state.revealed = new Set(); state.ownedSites.add('13,8'); revealHoldings();");
+  assert(run("state.revealed.has('15,9') && !state.revealed.has('17,8')"), 'una mina ve a 3');
+  run("startChapterTwoDirect(); sceneQueue.length = 0; state.flags[encounterFlags.gate1] = true; takeStronghold('gate1'); state.revealed = new Set(); renderMap();");
+  assert(run("state.revealed.has('10,11') && state.revealed.has('2,9')"), 'el castillo tomado ve alrededor');
+});
+
 test('el gremio enseña los hechizos a Mara en el castillo', ({ run }) => {
   run("state.buildings.add('mageGuild'); state.buildings.add('mageGuild2'); learnFromGuild();");
   assert(run("state.spells.includes('slow') && state.spells.includes('frost') && !state.spells.includes('bolt')"), 'niveles 1 y 2');

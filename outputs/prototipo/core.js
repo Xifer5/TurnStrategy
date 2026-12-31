@@ -83,7 +83,20 @@ function moveCost(x, y) {
   const terrain = terrainAt(x, y);
   return terrain === 'forest' || terrain === 'hill' ? 2 : terrain === 'marsh' ? 3 : 1;
 }
-function revealAround(x, y, reach = state.chapter === 3 ? 2 : 3) {
+// Cuánto se ve: el héroe (menos en el III, donde se anda más a ciegas) y lo que ya es tuyo.
+const HERO_SIGHT = 5, DIM_SIGHT = 4, CASTLE_SIGHT = 6, FORT_SIGHT = 5, SITE_SIGHT = 3;
+function revealHoldings() {
+  // La pantalla puede redibujarse antes de que carguen los castillos.
+  if (typeof takenStrongholds !== 'function') return;
+  const see = (at, reach) => { const [x, y] = at.split(',').map(Number); revealAround(x, y, reach); };
+  const castles = takenStrongholds().filter(castle => locations[castle.at]?.type === 'stronghold').map(castle => castle.at);
+  for (const [at, place] of Object.entries(locations)) {
+    if (place.type === 'castle' || castles.includes(at)) see(at, CASTLE_SIGHT);
+    else if (place.type === 'tower' && place.guard && state.flags[encounterFlags[place.guard]]) see(at, FORT_SIGHT);
+  }
+  for (const at of state.ownedSites) see(at, SITE_SIGHT);
+}
+function revealAround(x, y, reach = state.chapter === 3 ? DIM_SIGHT : HERO_SIGHT) {
   const side = Math.max(2, reach - 1);
   for (let yy = Math.max(0, y - side); yy <= Math.min(H - 1, y + side); yy++) {
     for (let xx = Math.max(0, x - side); xx <= Math.min(W - 1, x + side); xx++) {
