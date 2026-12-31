@@ -7,7 +7,7 @@ const SKILLS = {
   offense: { name: 'Ofensiva', icon: '⚔', text: '+10% de daño cuerpo a cuerpo.' },
   archery: { name: 'Arquería', icon: '➶', text: '+10% de daño a distancia.' },
   armorer: { name: 'Armero', icon: '🛡', text: '6% menos de daño recibido.' },
-  scholar: { name: 'Erudición', icon: '📚', text: '+3 de magia. Permite aprender los hechizos de nivel 2.' },
+  scholar: { name: 'Erudición', icon: '📚', text: '+3 de magia. Abre el gremio: nivel 3 (básica), 4 (avanzada) y 5 (experta).' },
   elemental: { name: 'Magia elemental', icon: '🔥', text: 'Hechizos elementales más fuertes. En experta, los apoyos van a todo el bando.', school: 'elemental' },
   vital: { name: 'Magia arcana', icon: '✚', text: 'Hechizos arcanos más fuertes. En experta, muchos van a todo el bando.', school: 'vital' }
 };
@@ -59,9 +59,14 @@ const adventureSpells = {
   march: { name: 'Marcha', symbol: '🥾', cost: 4, school: 'umbral', text: '+6 de movimiento hoy.' }
 };
 const GUILD_LEVELS = [
-  { building: 'mageGuild', spells: ['slow', 'bless', 'vision'] },
-  { building: 'mageGuild2', spells: ['bolt', 'curse', 'march'], needsSkill: 'scholar' }
+  { building: 'mageGuild', spells: ['spark', 'heal', 'haste', 'shield', 'slow', 'bless', 'bloodlust', 'dispel', 'vision'] },
+  { building: 'mageGuild2', spells: ['stoneskin', 'precision', 'curse', 'frost', 'march'] },
+  // Como en los clásicos, del tercero en adelante hace falta saber leerlos.
+  { building: 'mageGuild3', spells: ['bolt', 'quake', 'drain', 'ward'], scholar: 1 },
+  { building: 'mageGuild4', spells: ['fireball', 'blind', 'sorrow'], scholar: 2 },
+  { building: 'mageGuild5', spells: ['chain', 'raise'], scholar: 3 }
 ];
+const spellLevel = id => GUILD_LEVELS.findIndex(level => level.spells.includes(id)) + 1;
 const spellInfo = id => CombatRules.spells[id] || adventureSpells[id];
 // Elegida una familia de estudios, el gremio ya no enseña la otra.
 const outsideStudies = id => Boolean(state.study?.family && spellInfo(id).family && spellInfo(id).family !== state.study.family);
@@ -72,7 +77,7 @@ function learnFromGuild() {
   const built = here === 'cantoalba' ? state.buildings : clanCity(here).built;
   const learned = [];
   for (const level of GUILD_LEVELS) {
-    if (!built.has(level.building) || (level.needsSkill && !skillRank(level.needsSkill))) continue;
+    if (!built.has(level.building) || skillRank('scholar') < (level.scholar || 0)) continue;
     for (const id of level.spells) {
       if (state.spells.includes(id) || outsideStudies(id)) continue;
       state.spells.push(id);
@@ -83,18 +88,48 @@ function learnFromGuild() {
   }
   return learned;
 }
+// Cómo se consigue cada hechizo, y si ya se puede hacer algo para lograrlo.
+function spellSource(id) {
+  if (state.spells.includes(id)) return { status: 'known', text: '✓ Aprendido' };
+  if (outsideStudies(id)) return { status: 'closed', text: 'No es de tus estudios' };
+  const number = spellLevel(id), level = GUILD_LEVELS[number - 1], needs = [];
+  if (!cityData().built.has(level.building)) needs.push(`el gremio de nivel ${number}`);
+  if (skillRank('scholar') < (level.scholar || 0)) needs.push(`Erudición ${RANK_NAMES[level.scholar - 1].toLowerCase()}`);
+  return needs.length ? { status: 'locked', text: `Falta ${needs.join(' y ')}` } : { status: 'near', text: `Trae a Mara a ${cityData().name}` };
+}
+let guildTab = 'all';
+function renderGuild() {
+  const entries = Object.entries({ ...CombatRules.spells, ...adventureSpells });
+  const known = entries.filter(([id]) => state.spells.includes(id)).length;
+  document.querySelector('#guild-count').textContent = `${known} de ${entries.length} aprendidos`;
+  const groups = [...BRANCHES, ['aventura', 'Aventura']];
+  const groupOf = id => adventureSpells[id] ? 'aventura' : branchOf(id);
+  document.querySelector('#guild-tabs').replaceChildren(...[['all', 'Todos'], ...groups].map(([id, name]) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(id === guildTab));
+    tab.textContent = name;
+    if (id !== 'all') tab.dataset.branch = id;
+    tab.addEventListener('click', () => { guildTab = id; renderGuild(); document.querySelector('#guild-tabs [aria-selected="true"]')?.focus(); });
+    return tab;
+  }));
+  const order = id => groups.findIndex(([group]) => group === groupOf(id));
+  // Dentro de cada rama, del nivel más bajo al más alto.
+  document.querySelector('#guild-list').replaceChildren(...entries.filter(([id]) => guildTab === 'all' || groupOf(id) === guildTab)
+    .sort(([x], [y]) => order(x) - order(y) || spellLevel(x) - spellLevel(y)).map(([id, spell]) => {
+      const card = document.createElement('li'), source = spellSource(id);
+      const rank = adventureSpells[id] ? 1 : Math.max(1, Math.min(3, state.magicSchools[spell.school] || 1));
+      const cost = adventureSpells[id] ? spell.cost : CombatRules.spellCost(id, rank);
+      card.className = `bf-spell guild-spell ${source.status}`;
+      card.dataset.branch = groupOf(id);
+      card.innerHTML = `<b aria-hidden="true">${spell.symbol}</b><strong>${spell.name}</strong><i aria-label="${cost} de magia">${cost}</i><em>Nivel ${spellLevel(id)} · ${spellType(id)} · ${groups[order(id)][1]}</em><span>${adventureSpells[id] ? spell.text : spellSummary(id, state.magicSchools)}</span><small>${source.text}</small>`;
+      return card;
+    }));
+}
 function openGuild() {
   const learned = learnFromGuild();
-  const body = document.querySelector('#guild-list');
-  body.replaceChildren(...GUILD_LEVELS.flatMap((level, index) => level.spells.map(id => {
-    const spell = spellInfo(id), item = document.createElement('li');
-    const status = state.spells.includes(id) ? '✓ Aprendido'
-      : outsideStudies(id) ? 'No es de tus estudios'
-      : !cityData().built.has(level.building) ? 'Mejora el gremio'
-        : level.needsSkill && !skillRank(level.needsSkill) ? 'Requiere Erudición' : `Mara debe estar en ${cityData().name}`;
-    item.textContent = `${spell.symbol} ${spell.name} · nivel ${index + 1} · ${spell.cost} de magia — ${status}`;
-    return item;
-  })));
+  renderGuild();
   document.querySelector('#guild-note').textContent = learned.length ? `Mara aprende: ${learned.join(', ')}.` : 'Los hechizos aprendidos aparecen en el libro.';
   saveGame(true);
   document.querySelector('#guild-dialog').showModal();

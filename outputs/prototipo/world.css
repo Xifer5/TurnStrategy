@@ -15,7 +15,20 @@ dialog.sheet .sheet-main { width: 100%; margin-top: 10px; background: var(--gold
 .map-place-pile { background-image: url("art/mapa/oro.webp") !important; }
 .map-place-raid { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M12 44V4' stroke='%23432' stroke-width='4'/%3E%3Cpath d='M13 6h28l-7 9 7 9H13z' fill='%23a52d1f' stroke='%232a0a06' stroke-width='2'/%3E%3Ccircle cx='24' cy='15' r='5' fill='%23f1e6c8'/%3E%3C/svg%3E") !important; }
 .market-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin: 8px 0; text-transform: capitalize; }
-#guild-list { padding-left: 4px; list-style: none; }
+#guild-dialog { width: min(980px, 94vw); max-width: none; }
+#guild-count { font-weight: 700; }
+#guild-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+#guild-dialog #guild-tabs button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--gold-600); border-bottom: 4px solid var(--branch, var(--gold-400)); border-radius: 8px; background: var(--gold-700); color: var(--parchment-50); }
+#guild-dialog #guild-tabs button[aria-selected="true"] { background: var(--branch, var(--parchment-50)); color: #fff; font-weight: 700; }
+#guild-dialog #guild-tabs button[aria-selected="true"]:not([data-branch]) { color: var(--leather-700); }
+#guild-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; max-height: 52vh; overflow-y: auto; margin: 0 0 12px; padding: 2px; list-style: none; text-align: left; }
+#guild-list .guild-spell { cursor: default; background: var(--parchment-50); color: var(--leather-700); border-color: color-mix(in srgb, var(--branch) 45%, transparent); }
+#guild-list .guild-spell small { color: var(--leather-700); }
+#guild-list .guild-spell small { font-weight: 700; }
+#guild-list .guild-spell.known { background: color-mix(in srgb, var(--branch) 16%, var(--parchment-50)); border: 2px solid var(--branch); }
+#guild-list .guild-spell.locked, #guild-list .guild-spell.closed { filter: saturate(.5); opacity: .8; }
+#guild-list .guild-spell.closed { opacity: .55; }
+[data-branch="aventura"] { --branch: #6b4a2b; --glow: #f0cf9a; }
 
 .outlook { margin: 6px 0; padding: 6px 8px; border-left: 4px solid currentColor; border-radius: var(--radius-s); background: #0003; font-weight: 700; }
 .outlook.bad { color: var(--danger-300); }

@@ -92,9 +92,13 @@ test('el mercado compra y vende con diferencia de precio', ({ run }) => {
 
 test('el gremio enseña los hechizos a Mara en el castillo', ({ run }) => {
   run("state.buildings.add('mageGuild'); state.buildings.add('mageGuild2'); learnFromGuild();");
-  assert(run("state.spells.includes('slow') && !state.spells.includes('bolt')"), 'nivel 2 sin Erudición');
+  assert(run("state.spells.includes('slow') && state.spells.includes('frost') && !state.spells.includes('bolt')"), 'niveles 1 y 2');
+  run("for (const n of [3, 4, 5]) state.buildings.add(`mageGuild${n}`); learnFromGuild();");
+  assert(run("!state.spells.includes('bolt')"), 'nivel 3 sin Erudición');
   run('state.skills.scholar = 1; learnFromGuild();');
-  assert(run("state.spells.includes('bolt')"));
+  assert(run("state.spells.includes('bolt') && !state.spells.includes('fireball')"));
+  run('state.skills.scholar = 3; learnFromGuild();');
+  assert(run("state.spells.includes('fireball') && state.spells.includes('chain')"));
 });
 
 test('subir de nivel da un atributo y una habilidad', ({ run }) => {
@@ -749,8 +753,8 @@ test('las tropas élficas usan su propio dibujo', ({ run }) => {
 });
 
 test('cada edificio élfico tiene su dibujo', ({ run }) => {
-  assert(run('elfBuildings.length === 25 && elfBuildings.every(item => item.artFile === `art/elfos-edificios/${item.id}.webp`)'));
-  for (const id of run("elfBuildings.map(item => item.id).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/art/elfos-edificios/${id}.webp`), id);
+  assert(run('elfBuildings.length === 28 && elfBuildings.every(item => item.artFile === `art/elfos-edificios/${item.id.replace(/^mageGuild[345]$/, "mageGuild2")}.webp`)'));
+  for (const id of run("elfBuildings.map(item => item.id).join(' ')").split(' ')) assert(require('fs').existsSync(`outputs/prototipo/art/elfos-edificios/${id.replace(/^mageGuild[345]$/, 'mageGuild2')}.webp`), id);
 });
 
 test('cada dibujo enano existe', ({ run }) => {

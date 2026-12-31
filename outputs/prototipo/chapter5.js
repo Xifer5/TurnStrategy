@@ -34,7 +34,7 @@ const elfEvolutions = ELF_EVOLVED.map(([id, name, from, , perUnit]) => ({
 }));
 
 // --- Edificios. Cada uno tiene su dibujo en art/elfos-edificios (work/make-building-art.py). ---
-const elfBuildingArt = id => `art/elfos-edificios/${id}.webp`;
+const elfBuildingArt = id => `art/elfos-edificios/${id.replace(/^mageGuild[345]$/, 'mageGuild2')}.webp`;
 function elfChain(levels, needs = [], always = false) {
   return levels.map(([id, name, desc, cost, effects, extra], index) => ({
     id, name, desc, cost, effects, artFile: elfBuildingArt(id),
@@ -70,8 +70,11 @@ const elfBuildings = [
   ], ['scoutLodge']),
   { id: 'market', name: 'Mercado', desc: 'Compra y vende madera, piedra y esencia.', cost: { gold: 400, wood: 3 }, needs: ['elfHall'], artFile: elfBuildingArt('market') },
   ...elfChain([
-    ['mageGuild', 'Fuente de los cantos', 'Enseña Lentitud, Bendición y Visión.', { gold: 500, wood: 3, stone: 3 }],
-    ['mageGuild2', 'Fuente profunda', 'Enseña Rayo, Maldición y Marcha a quien tenga Erudición.', { gold: 900, stone: 4, essence: 2 }]
+    ['mageGuild', 'Fuente de los cantos', 'Enseña los hechizos de nivel 1.', { gold: 500, wood: 3, stone: 3 }],
+    ['mageGuild2', 'Fuente profunda', 'Enseña los hechizos de nivel 2.', { gold: 900, stone: 4, essence: 2 }],
+    ['mageGuild3', 'Fuente antigua', 'Enseña el nivel 3 a quien tenga Erudición básica.', { gold: 1100, stone: 5, essence: 3 }],
+    ['mageGuild4', 'Fuente de las estrellas', 'Enseña el nivel 4 a quien tenga Erudición avanzada.', { gold: 1400, stone: 5, essence: 4 }],
+    ['mageGuild5', 'Fuente primordial', 'Enseña el nivel 5 a quien tenga Erudición experta.', { gold: 1800, stone: 6, essence: 5 }]
   ], ['elfHall'])
 ];
 const ELF_CITY = { catalog: elfBuildings, units: elfRecruits, evolutions: elfEvolutions, hall: 'elfHall', fort: 'elfFort', training: 'elfDrill', look: 'elf' };

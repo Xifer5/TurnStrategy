@@ -1,6 +1,7 @@
 // Ciudad orca: cada castillo de clan es una ciudad con edificios por niveles, reserva y guarnición,
 // y usa la misma pantalla que Cantoalba (castle-ui.js).
-const orcArt = (name, level) => `art/orc/${name}-${level}.webp`;
+// El gremio tiene cinco niveles y dos dibujos.
+const orcArt = (name, level) => `art/orc/${name}-${name === 'shaman' ? Math.min(level, 2) : level}.webp`;
 // Cadena de mejoras: [id, nombre, descripción, coste, efectos, requisitos extra].
 function chain(art, levels, needs = [], always = false) {
   return levels.map(([id, name, desc, cost, effects, extra], index) => ({
@@ -38,8 +39,11 @@ const clanBuildings = [
   ], ['raiderCamp']),
   { id: 'market', name: 'Mercado', desc: 'Compra y vende madera, piedra y esencia.', cost: { gold: 400, wood: 3 }, needs: ['orcHall'], artFile: orcArt('market', 1) },
   ...chain('shaman', [
-    ['mageGuild', 'Choza del chamán', 'Enseña Lentitud, Bendición y Visión.', { gold: 500, wood: 3, stone: 3 }],
-    ['mageGuild2', 'Círculo de los ancestros', 'Enseña Rayo, Maldición y Marcha a quien tenga Erudición.', { gold: 900, stone: 4, essence: 2 }]
+    ['mageGuild', 'Choza del chamán', 'Enseña los hechizos de nivel 1.', { gold: 500, wood: 3, stone: 3 }],
+    ['mageGuild2', 'Círculo de los ancestros', 'Enseña los hechizos de nivel 2.', { gold: 900, stone: 4, essence: 2 }],
+    ['mageGuild3', 'Círculo de las brasas', 'Enseña el nivel 3 a quien tenga Erudición básica.', { gold: 1100, stone: 5, essence: 3 }],
+    ['mageGuild4', 'Tienda de los augurios', 'Enseña el nivel 4 a quien tenga Erudición avanzada.', { gold: 1400, stone: 5, essence: 4 }],
+    ['mageGuild5', 'Altar de la tormenta', 'Enseña el nivel 5 a quien tenga Erudición experta.', { gold: 1800, stone: 6, essence: 5 }]
   ], ['orcHall'])
 ];
 // Con qué llega cada ciudad al conquistarla.

@@ -3,7 +3,8 @@
 const humanFactionData = contentData.factions.human;
 const buildingData = humanFactionData.buildings;
 // Cada edificio humano tiene su dibujo recortado, para las tarjetas y la vista panorámica.
-for (const building of buildingData) building.artFile = `art/humanos/${building.id}.webp`;
+// Los círculos altos del gremio comparten el dibujo del segundo.
+for (const building of buildingData) building.artFile = `art/humanos/${building.id.replace(/^mageGuild[345]$/, 'mageGuild2')}.webp`;
 const recruitData = humanFactionData.units.filter(unit => unit.recruit).map(unit => ({
   id: unit.id, name: unit.name, building: unit.buildingId, cost: unit.recruit.cost,
   amount: unit.recruit.groupSize, growth: unit.recruit.weeklyGrowth, icon: unit.icon
